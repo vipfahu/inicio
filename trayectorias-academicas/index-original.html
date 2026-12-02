@@ -1682,7 +1682,7 @@ class Component extends DCLogic {
     if (!evs.some(e => e.tipo === "Ingreso" && (e.enlace || e.archivo))) a.push("Sin respaldo del ingreso");
     if (p.estado_jer === "Realizada" && !evs.some(e => e.tipo === "Jerarquización" && (e.acta || e.enlace || e.archivo))) a.push("Jerarquización realizada sin acta ni respaldo");
     if (!p.fuente) a.push("Sin fuente de información del ingreso");
-    const reg = (p.califica_encasillamiento || "").toLowerCase(), est = this.criterios(p, 2026).estim;
+    const reg = (p.califica_encasillamiento || "").toLowerCase(), est = this.criterios(p, new Date().getFullYear()).estim;
     const regN = reg === "sí" || reg === "si" ? "Sí" : reg === "no" ? "No" : reg === "planta" ? "Planta" : "";
     if (regN && regN !== "Planta" && est !== "Sin determinar" && regN !== est) a.push(`Califica registrado «${regN}» difiere de la estimación por criterios («${est}»)`);
     if (p.sancion_5a && !p.sancion_anio) a.push("Sanción registrada sin año: impide estimar el encasillamiento");
@@ -1856,7 +1856,7 @@ class Component extends DCLogic {
     const evsDe = id => st.eventos.filter(e => e.persona === id).map(e => ({ ...e, archivo: conDoc(e) ? (e.archivo || archDe(e.id)[0].ruta) : null }));
     const nombreDe = p => `${p.ap1} ${p.ap2}, ${p.nombres}`.replace(/\s+,/, ",").trim();
     const pct = (a, b) => (b ? Math.round(a / b * 100) : 0) + "%";
-    const HOY = 2026;
+    const HOY = new Date().getFullYear();
 
     const todas = st.personas;
     const esActiva = p => p.activa !== false;
