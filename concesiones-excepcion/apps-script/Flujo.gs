@@ -101,9 +101,21 @@ function resumen_(s) {
 function api_bandeja() {
   const u = requiere_('consulta');
   const cuentas = leer_(HOJAS.cuentas);
+  // Datos de la vista «Por acción» (se agregan a cada fila; la lista y la vista original no los usan): grupo según a quién le toca,
+  // ruta de pasos compacta, días hábiles en el paso y plazo de la analista. La bitácora se recorre una sola vez.
+  const visitados = {};
+  leer_(HOJAS.bitacora).forEach(b => { if (b.tipo === 'estado') (visitados[String(b.folio)] = visitados[String(b.folio)] || []).push(b.estado_nuevo); });
+  const p = parametros_(), feriados = feriados_(), hoy = new Date();
   const lista = leer_(HOJAS.solicitudes).filter(s => puedeVerSolicitud(u, s)).map(s => {
     const r = resumen_(s);
     r.analistaNombre = s.analista ? nombreDe_(s.analista, cuentas) : '';
+    const g = grupoBandeja(s.estado);
+    r.grupo = g.grupo; r.unidad = g.unidad;
+    r.ruta = rutaProceso(s.estado, visitados[String(s.folio)] || []).map(x => x.situacion === 'hecho' ? 'h' : x.situacion === 'actual' ? 'a' : 'p').join('');
+    const desde = s.estado_desde ? new Date(s.estado_desde) : null;
+    r.diasHabiles = g.grupo !== 'cerrada' && desde && !isNaN(desde) ? diasHabilesEntre(desde, hoy, feriados) : null;
+    const pl = g.grupo === 'cerrada' ? null : plazoAnalista(s, hoy, p, feriados);
+    r.plazo = pl ? { tarea: pl.tarea, dias: pl.plazo, transcurridos: pl.transcurridos, situacion: pl.situacion } : null;
     return r;
   });
   return serializar_(lista);

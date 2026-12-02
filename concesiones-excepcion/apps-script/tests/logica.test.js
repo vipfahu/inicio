@@ -517,3 +517,17 @@ test('sin seguimiento en línea: solo correos externos; el párrafo del enlace s
   assert.equal(t.split(L.NOTA_SIN_SEGUIMIENTO).length - 1, 1, 'la nota aparece una sola vez');
   assert.match(t, /Recibimos su solicitud\.\n\nPara consultas[\s\S]*Atentamente,\n\{firmante\}$/);
 });
+
+test('bandeja por acción: cada estado cae en un grupo y solo en uno', () => {
+  const g = id => L.grupoBandeja(id);
+  L.ESTADOS.forEach(e => assert.ok(['equipo', 'vb', 'otra', 'cerrada'].indexOf(g(e.id).grupo) >= 0, e.id));
+  ['recibida', 'revision', 'aceptada', 'aviso_rc', 'rc_notificado', 'resolucion', 'rechazo_vb', 'res_recibida', 'res_rechazo_recibida'].forEach(id => assert.equal(g(id).grupo, 'equipo', id));
+  ['vb', 'vb_rechazo'].forEach(id => assert.equal(g(id).grupo, 'vb', id));
+  assert.deepEqual(g('informe_rc'), { grupo: 'otra', unidad: 'Registro Curricular' });
+  assert.deepEqual(g('programa'), { grupo: 'otra', unidad: 'Programa' });
+  assert.equal(g('firma_decanato').unidad, 'Decanato');
+  assert.equal(g('rechazo_firma_decanato').unidad, 'Decanato');
+  ['resuelto', 'negado', 'rechazada', 'no_procede'].forEach(id => assert.equal(g(id).grupo, 'cerrada', id));
+  // Todo estado abierto con tarea de analista está en «equipo» o en «otra» (seguimiento), nunca en V°B° ni cerrado.
+  Object.keys(L.PLAZOS_ANALISTA).forEach(id => assert.ok(['equipo', 'otra'].indexOf(g(id).grupo) >= 0, id));
+});

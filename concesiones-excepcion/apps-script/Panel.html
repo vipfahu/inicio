@@ -48,7 +48,25 @@
   .fila.enc .ord{cursor:pointer;user-select:none;border-radius:5px;padding:2px 4px;margin:-2px -4px} .fila.enc .ord:hover,.fila.enc .ord:focus-visible{color:var(--tinta);background:#fff;outline:none}
   .fila.enc .ord.act{color:var(--tinta)} .fila.enc .flecha{font-size:8px;margin-left:4px;vertical-align:1px}
   .nom{font:700 13.5px Archivo,sans-serif} .sub{font:400 12px Archivo,sans-serif;color:var(--apagado);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .filtros{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:16px 0}
+  /* Bandeja «Por acción»: grupos según a quién le toca mover la solicitud */
+  .bvs{display:inline-flex;border:1.5px solid var(--campo);border-radius:9px;overflow:hidden;background:#fff}
+  .bvs button{border:0;border-radius:0;background:transparent;padding:8px 14px;font:600 12.5px Archivo,sans-serif;color:var(--tinta2);min-height:0}
+  .bvs button.act{background:var(--teal);color:#fff}
+  .cifras{display:flex;gap:22px;flex-wrap:wrap;margin-top:8px} .cifras div{font:400 12px Archivo,sans-serif;color:var(--apagado)} .cifras b{display:block;font:800 22px/1.1 Archivo,sans-serif;color:var(--tinta)} .cifras .mal b{color:#8A3D2E}
+  .gr{margin-top:18px} .gr-t{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px} .gr-t h3{font:800 15px Archivo,sans-serif;margin:0} .gr-t .n{font:600 12px 'IBM Plex Mono',monospace;color:var(--apagado)} .gr-t .ay{font:400 12px Archivo,sans-serif;color:var(--apagado)}
+  .gr details summary{cursor:pointer;font:800 15px Archivo,sans-serif;padding:6px 0}
+  .af{display:grid;grid-template-columns:76px minmax(0,1.5fr) minmax(190px,1.2fr) minmax(0,.9fr) 132px;gap:12px;padding:12px 20px;border-bottom:1px solid var(--fila);align-items:center;cursor:pointer;transition:background-color .12s ease-out}
+  .af:hover,.af:focus-visible{background:var(--fcampo);outline:none} .af:last-child{border-bottom:0}
+  .af .paso{font:400 11.5px Archivo,sans-serif;color:var(--apagado);margin-bottom:4px} .af .track{margin-bottom:4px;max-width:230px}
+  .af .dd{text-align:right;font:600 12px 'IBM Plex Mono',monospace;color:var(--tinta2)} .af .dd small{display:block;font:400 11px Archivo,sans-serif;color:var(--apagado);margin-top:2px}
+  .af .dd.mal,.af .dd.mal small{color:#8A3D2E} .af .dd.just small{color:#94571B}
+  .af .un{font:600 12px Archivo,sans-serif;color:var(--tinta)}
+  @media (max-width:760px){
+    .af{grid-template-columns:70px minmax(0,1fr) auto;row-gap:6px;padding:12px 14px}
+    .af>:nth-child(3){grid-column:1/4;grid-row:2} .af>:nth-child(4){grid-column:1/3;grid-row:3} .af>:nth-child(5){grid-column:3;grid-row:1}
+    .af .track{max-width:none} .bvs button{min-height:44px} .cifras{gap:16px}
+  }
+  .filtros{display:grid;grid-template-columns:var(--cols,2fr 1fr 1fr 1fr);gap:10px;margin:16px 0}
   .grid2{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:26px;align-items:start}
   .pila>*+*{margin-top:16px}
   .lado{position:sticky;top:16px}
@@ -140,6 +158,7 @@
   .resaltado-tag .tag{animation:anillo 1.8s ease-out}
   #app[aria-busy="true"] .pila,#app[aria-busy="true"] .lado{opacity:.6;transition:opacity .15s ease-out}
   @media (prefers-reduced-motion:reduce){
+    .af{transition:none}
     #dlg,#visor.abierto .vmarco,#toast{animation-name:soloEntrar} #toast.saliendo{animation-name:soloSalir}
     button,nav button,.fila,.prow,.lista-item,.chipf,.pan-nav a,#app[aria-busy="true"] .pila,#app[aria-busy="true"] .lado{transition:none}
   }
@@ -172,7 +191,7 @@ const URL_SALIR_GOOGLE = 'https://accounts.google.com/Logout';
 const CLAVE_SESION = 'cae_sesion';
 const sesionGuardada = () => { try { return sessionStorage.getItem(CLAVE_SESION) || ''; } catch (e) { return ''; } };
 const guardarSesion = v => { try { v ? sessionStorage.setItem(CLAVE_SESION, v) : sessionStorage.removeItem(CLAVE_SESION); } catch (e) { /* sin almacenamiento: se pedirá ingresar en cada carga */ } };
-const S = { ini: null, vista: 'bandeja', bandeja: [], filtro: { q: '', grupo: 'curso', programa: '', analista: '' }, orden: { campo: 'fecha_recepcion', dir: -1 }, exp: null, plantillas: [], plSel: '', plModo: 'editar', cuentas: null, config: null };
+const S = { ini: null, vista: 'bandeja', banVista: (() => { try { return localStorage.getItem('cae_bandeja_vista') === 'lista' ? 'lista' : 'accion'; } catch (e) { return 'accion'; } })(), bandeja: [], filtro: { q: '', grupo: 'curso', programa: '', analista: '' }, orden: { campo: 'fecha_recepcion', dir: -1 }, exp: null, plantillas: [], plSel: '', plModo: 'editar', cuentas: null, config: null };
 
 /* ── utilidades ── */
 const h = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -293,8 +312,8 @@ function cargarBandeja() {
   $('app').innerHTML = '<div class="cargando">Cargando solicitudes…</div>';
   return run('api_bandeja').then(l => { S.bandeja = l; pintarBandeja(); }).catch(fallo);
 }
-function filtrar() {
-  const f = S.filtro, q = f.q.trim().toLowerCase();
+function filtrar(sinEstado) {
+  const f = sinEstado ? Object.assign({}, S.filtro, { grupo: 'todas' }) : S.filtro, q = f.q.trim().toLowerCase();
   return S.bandeja.filter(s => {
     if (f.grupo === 'curso' && cierre(s.estado)) return false;
     if (f.grupo === 'vb' && !enVb(s.estado)) return false;
@@ -326,20 +345,24 @@ function ordenarPor(campo) {
 }
 function pintarBandeja() {
   const l = S.bandeja, curso = l.filter(s => !cierre(s.estado)).length, vb = l.filter(s => enVb(s.estado)).length, rev = l.filter(s => s.revisar === 'SÍ').length;
+  const acc = S.banVista === 'accion', venc = l.filter(s => s.plazo && s.plazo.situacion === 'vencido').length;
   const progs = [...new Set(l.map(s => s.programa))].sort();
   const sel = (id, ops, val) => '<select id="' + id + '">' + ops.map(o => '<option value="' + h(o[0]) + '"' + (o[0] === val ? ' selected' : '') + '>' + h(o[1]) + '</option>').join('') + '</select>';
   $('app').innerHTML =
     '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h2>Bandeja de solicitudes <span class="mono" style="font-size:12px;color:var(--apagado)" id="cont"></span></h2>' +
-    '<div class="resumen">' + curso + ' en curso · ' + vb + ' pendientes de V°B° · ' + (l.length - curso) + ' cerradas' + (rev ? ' · <b style="color:#94571B">' + rev + ' por revisar (migración)</b>' : '') + '</div></div>' +
-    (nivel('edicion') ? '<button id="reg_correo" title="Para solicitudes de personas sin cuenta @usach.cl, recibidas en el correo del Vicedecanato">＋ Registrar solicitud recibida por correo</button>' : '') + '</div>' +
-    '<div class="tarjeta filtros" style="padding:14px 16px"><input id="fq" placeholder="Buscar por folio, nombre, RUN o tipo…" value="' + h(S.filtro.q) + '">' +
-    sel('fg', [['todas', 'Todos los estados'], ['curso', 'En curso'], ['vb', 'Pendiente V°B°'], ['cerradas', 'Cerradas'], ['revisar', 'Por revisar']], S.filtro.grupo) +
+    (acc ? '<div class="cifras"><div><b>' + curso + '</b>en curso</div><div><b>' + vb + '</b>esperan V°B°</div><div class="' + (venc ? 'mal' : '') + '"><b>' + venc + '</b>con plazo vencido</div><div><b>' + (l.length - curso) + '</b>cerradas</div>' + (rev ? '<div><b style="color:#94571B">' + rev + '</b>por revisar (migración)</div>' : '') + '</div>'
+      : '<div class="resumen">' + curso + ' en curso · ' + vb + ' pendientes de V°B° · ' + (l.length - curso) + ' cerradas' + (rev ? ' · <b style="color:#94571B">' + rev + ' por revisar (migración)</b>' : '') + '</div>') + '</div>' +
+    '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="bvs" role="group" aria-label="Forma de ver la bandeja">' + [['accion', 'Por acción'], ['lista', 'Lista']].map(v => '<button data-bv="' + v[0] + '" class="' + (S.banVista === v[0] ? 'act' : '') + '" aria-pressed="' + (S.banVista === v[0]) + '">' + v[1] + '</button>').join('') + '</div>' +
+    (nivel('edicion') ? '<button id="reg_correo" title="Para solicitudes de personas sin cuenta @usach.cl, recibidas en el correo del Vicedecanato">＋ Registrar solicitud recibida por correo</button>' : '') + '</div></div>' +
+    '<div class="tarjeta filtros" style="padding:14px 16px' + (acc ? ';--cols:2fr 1fr 1fr' : '') + '"><input id="fq" placeholder="Buscar por folio, nombre, RUN o tipo…" value="' + h(S.filtro.q) + '">' +
+    (acc ? '' : sel('fg', [['todas', 'Todos los estados'], ['curso', 'En curso'], ['vb', 'Pendiente V°B°'], ['cerradas', 'Cerradas'], ['revisar', 'Por revisar']], S.filtro.grupo)) +
     sel('fp', [['', 'Todos los programas']].concat(progs.map(p => [p, p])), S.filtro.programa) +
     sel('fa', [['', 'Todas las analistas'], ['__sin', 'Sin asignar']].concat(S.ini.analistas.map(a => [a.correo, a.nombre])), S.filtro.analista) + '</div>' +
-    '<div class="tabla" id="tabla"></div>';
+    (acc ? '<div id="tabla"></div>' : '<div class="tabla" id="tabla"></div>');
+  $('app').querySelectorAll('button[data-bv]').forEach(b => b.onclick = () => { S.banVista = b.dataset.bv; try { localStorage.setItem('cae_bandeja_vista', S.banVista); } catch (e) {} pintarBandeja(); });
   if ($('reg_correo')) $('reg_correo').onclick = dialogoRegistroCorreo;
   $('fq').oninput = e => { S.filtro.q = e.target.value; pintarFilas(); };
-  $('fg').onchange = e => { S.filtro.grupo = e.target.value; pintarFilas(); };
+  if ($('fg')) $('fg').onchange = e => { S.filtro.grupo = e.target.value; pintarFilas(); };
   $('fp').onchange = e => { S.filtro.programa = e.target.value; pintarFilas(); };
   $('fa').onchange = e => { S.filtro.analista = e.target.value; pintarFilas(); };
   pintarFilas();
@@ -398,7 +421,35 @@ function dialogoRegistroCorreo() {
     }).catch(err => { fallo(err); boton.disabled = false; boton.textContent = 'Registrar solicitud'; });
   };
 }
+/* Bandeja «Por acción»: tres grupos según a quién le toca mover la solicitud (lo decide `grupoBandeja` en el servidor) y las
+   cerradas plegadas. Dentro de cada grupo van primero las de plazo vencido y luego las que llevan más días en el paso. */
+function pintarAccion() {
+  const l = filtrar(true);
+  $('cont').textContent = l.length + ' de ' + S.bandeja.length;
+  const dd_ = s => s.plazo ? s.plazo.transcurridos : s.diasHabiles;
+  const peso = s => (s.plazo ? { vencido: 3, vence_hoy: 2, por_vencer: 1 }[s.plazo.situacion] || 0 : 0);
+  const orden = (a, b) => peso(b) - peso(a) || (dd_(b) || 0) - (dd_(a) || 0) || String(a.fecha_recepcion).localeCompare(String(b.fecha_recepcion));
+  const pista = r => '<div class="track" aria-hidden="true">' + String(r || '').split('').map((c, i) => (i ? '<b class="' + (c === 'p' ? '' : 'h') + '"></b>' : '') + '<i class="' + (c === 'p' ? '' : c) + '"></i>').join('') + '</div>';
+  const fila = s => {
+    const r = String(s.ruta || ''), k = r.indexOf('a') + 1, pl = s.plazo, cerr = s.grupo === 'cerrada';
+    const sit = pl ? pl.situacion : '', dh = dd_(s); // con plazo, los días son los que cuenta ese plazo
+    const dd = cerr ? '<div class="dd">—</div>'
+      : '<div class="dd' + (sit === 'vencido' ? ' mal' : sit === 'vence_hoy' || sit === 'por_vencer' ? ' just' : '') + '">' + (dh === null || dh === undefined ? '—' : dh + ' d. hábiles') +
+        '<small>' + (pl ? (sit === 'vencido' ? 'plazo vencido (era de ' + pl.dias + ')' : sit === 'vence_hoy' ? 'vence hoy · plazo de ' + pl.dias : 'de ' + pl.dias + ' de plazo') : 'en el paso') + '</small></div>';
+    return '<div class="af" data-f="' + h(s.folio) + '" tabindex="0" role="button"><div class="mono" style="font-weight:600;font-size:12px">' + h(s.folio) + (s.revisar === 'SÍ' ? ' <span title="Revisar (migración)" style="color:#94571B">●</span>' : '') + '</div>' +
+      '<div style="min-width:0"><div class="nom">' + h(s.nombre) + '</div><div class="sub">' + h(s.tipo) + ' · ' + h(s.programa) + '</div></div>' +
+      '<div>' + (cerr ? '' : pista(r) + '<div class="paso">Paso ' + k + ' de ' + r.length + (pl ? ' · ' + h(pl.tarea) : '') + '</div>') + tag(s.estado) + '</div>' +
+      '<div>' + (s.grupo === 'otra' || s.grupo === 'vb' ? '<div class="un">' + h(s.unidad) + '</div>' : '') + '<div class="sub">' + (s.grupo === 'otra' || s.grupo === 'vb' ? 'Seguimiento: ' : '') + h(s.analistaNombre || 'Sin asignar') + '</div></div>' + dd + '</div>';
+  };
+  const G = [['equipo', 'Le toca al equipo de análisis', 'La analista del caso debe registrar el paso siguiente.'], ['vb', 'Esperan V°B° del Vicedecano/a', 'Solo el Vicedecano/a puede resolverlas.'], ['otra', 'Esperan a otra unidad', 'El equipo hace seguimiento; la respuesta depende de la unidad indicada.']];
+  const cerradas = l.filter(s => s.grupo === 'cerrada').sort((a, b) => String(b.fecha_recepcion).localeCompare(String(a.fecha_recepcion)));
+  $('tabla').innerHTML = G.map(g => { const x = l.filter(s => s.grupo === g[0]).sort(orden);
+      return '<section class="gr"><div class="gr-t"><h3>' + g[1] + '</h3><span class="n">' + x.length + '</span><span class="ay">' + g[2] + '</span></div><div class="tabla">' + (x.length ? x.map(fila).join('') : '<div class="cargando" style="padding:16px">Ninguna.</div>') + '</div></section>'; }).join('') +
+    '<section class="gr"><details' + (S.filtro.q.trim() && cerradas.length ? ' open' : '') + '><summary>Cerradas <span class="mono" style="font-size:12px;font-weight:600;color:var(--apagado)">' + cerradas.length + '</span></summary><div class="tabla">' + (cerradas.length ? cerradas.map(fila).join('') : '<div class="cargando" style="padding:16px">Ninguna.</div>') + '</div></details></section>';
+  $('tabla').querySelectorAll('.af[data-f]').forEach(r => { r.onclick = () => abrir(r.dataset.f); r.onkeydown = e => { if (e.key === 'Enter') abrir(r.dataset.f); }; });
+}
 function pintarFilas() {
+  if (S.banVista === 'accion') return pintarAccion();
   const l = filtrar();
   $('cont').textContent = l.length + ' de ' + S.bandeja.length;
   const enc = Object.keys(ORDENES).map(k => { const act = S.orden.campo === k; return '<div class="ord' + (act ? ' act' : '') + '" data-o="' + k + '" role="button" tabindex="0" title="Ordenar por ' + h(ORDENES[k].titulo) + '" aria-sort="' + (act ? (S.orden.dir > 0 ? 'ascending' : 'descending') : 'none') + '">' + h(ORDENES[k].titulo) + (act ? '<span class="flecha">' + (S.orden.dir > 0 ? '▲' : '▼') + '</span>' : '') + '</div>'; }).join('');

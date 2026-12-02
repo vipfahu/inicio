@@ -17,3 +17,15 @@ Tipo: diseño
 - **Capturas del panel:** el arnés de `tests/escenario.js` + Playwright (ver scripts de sesiones anteriores) tarda unos 3 min
   por la carga de fuentes; correrlo en segundo plano y sin tubería (`| tail` deja el archivo vacío hasta el final).
 - **Publicación:** la persona debe ejecutar `actualizar.command`; desde la nube solo se deja en `main`.
+
+## Bandeja «Por acción» (2026-12-02)
+- La bandeja abre agrupada por a quién le toca mover la solicitud: equipo de análisis · V°B° del Vicedecano/a · otra unidad
+  (con el nombre de la unidad en cada fila) · cerradas plegadas. Convive con la «Lista» de siempre (selector en la bandeja;
+  la elección se recuerda por navegador en `localStorage`, clave `cae_bandeja_vista`).
+- La clasificación vive en el servidor (`grupoBandeja` en `Logica.gs`, con prueba que recorre todos los estados): un estado
+  nuevo cae en «equipo» salvo que se agregue a `ESPERA_OTRA_UNIDAD`. «Informe de Registro Curricular» va en «otra unidad»
+  (decisión de la persona): el equipo hace seguimiento, pero la respuesta no depende de él.
+- `api_bandeja` solo **agrega** campos (`grupo`, `unidad`, `ruta`, `diasHabiles`, `plazo`): `PanelOriginal.html` usa la misma
+  API y no debe romperse. Por qué importa: la vista original no tiene servidor propio.
+- Con plazo de analista, los días que se muestran son los de ese plazo (`plazo.transcurridos`), no los días en el estado:
+  mostrar ambos contadores daba «0 días · plazo vencido».

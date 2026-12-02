@@ -567,6 +567,21 @@ function plazoAnalista(sol, hoy, p, feriados) {
   return { tarea: d.tarea, plazo: plazo, transcurridos: transcurridos, restantes: restantes, vence: vence, situacion: situacion, desde: fi };
 }
 
+/**
+ * Bandeja «Por acción» (2026-12-02, decisiones de la persona): a quién le toca mover el caso en cada estado.
+ *   equipo  → la analista tiene una tarea propia.            vb → espera la decisión del Vicedecano/a.
+ *   otra    → espera a otra unidad (se indica cuál); aquí solo se registra o se recuerda.   cerrada → sin pasos siguientes.
+ * «Informe de Registro Curricular» va en «otra»: el caso no avanza hasta que Registro Curricular responde.
+ */
+const ESPERA_OTRA_UNIDAD = { informe_rc: 'Registro Curricular', programa: 'Programa', firma_decanato: 'Decanato', rechazo_firma_decanato: 'Decanato' };
+function grupoBandeja(estado) {
+  const e = estadoPorId(estado);
+  if (!e || !(e.siguientes || []).length) return { grupo: 'cerrada', unidad: '' };
+  if (estado === 'vb' || estado === 'vb_rechazo') return { grupo: 'vb', unidad: 'Vicedecano/a' };
+  if (ESPERA_OTRA_UNIDAD[estado]) return { grupo: 'otra', unidad: ESPERA_OTRA_UNIDAD[estado] };
+  return { grupo: 'equipo', unidad: '' };
+}
+
 /** Lista de casos en texto para el recordatorio a una analista (una línea por caso, vencidos primero). */
 function listaCasosAnalista(casos) {
   const orden = { vencido: 0, vence_hoy: 1, por_vencer: 2, en_plazo: 3 };
@@ -721,7 +736,7 @@ function validarSolicitud(d, ctx) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { origenRechazoPropuesto, esRenuncia, textoRenunciaPrograma, asegurarIndicacionRenuncia, capitalizarNombre, rutaProceso, RUTA_PRINCIPAL, esRolRC, ROLES_RC, tipoVista, mimePorNombre, entradaZipUtil, encargoDe, requiereVicedecano, normalizarRun, normalizarPasaporte, feriadosDesdeEventos, OCULTOS_AL_ESTUDIANTE, sumarDiasHabiles, recordatorioPendiente, RECORDATORIOS, camposRequeridos,
+  module.exports = { origenRechazoPropuesto, esRenuncia, textoRenunciaPrograma, asegurarIndicacionRenuncia, capitalizarNombre, rutaProceso, RUTA_PRINCIPAL, grupoBandeja, esRolRC, ROLES_RC, tipoVista, mimePorNombre, entradaZipUtil, encargoDe, requiereVicedecano, normalizarRun, normalizarPasaporte, feriadosDesdeEventos, OCULTOS_AL_ESTUDIANTE, sumarDiasHabiles, recordatorioPendiente, RECORDATORIOS, camposRequeridos,
     ESTADOS, CAMPOS_REQUERIDOS, TIPOS_CATALOGO, NIVELES, ROLES, estadoPorId, esCierre, transicionValida, eventoTransicion,
     normalizarFolio, siguienteFolio, estadoMigrado, separarTipos, rellenar, variablesSinResolver, resolverDestinatarios,
     diasHabilesEntre, necesitaRecordatorio, nivelSuficiente, puedeVerSolicitud, validarCuenta, esSi, listaRoles, validarSolicitud, resumenCuenta, RECORDATORIO_MANUAL, recordatorioManual, PLAZOS_ANALISTA, plazoAnalista, listaCasosAnalista, sinSeguimientoEnLinea, quitarSeguimiento, NOTA_SIN_SEGUIMIENTO, VARIABLES_OPCIONALES, describirCambioTexto, ROTULOS_GESTION

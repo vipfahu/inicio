@@ -386,6 +386,12 @@ sesiones y disparadores (`tests/simulador.js`), con un escenario sintético que 
 reemplaza la prueba real del paso 7.
 
 
+## Bandeja «Por acción» (dic 2026)
+La bandeja del panel abre agrupada según a quién le toca mover cada solicitud («Le toca al equipo de análisis», «Esperan V°B° del
+Vicedecano/a», «Esperan a otra unidad», y «Cerradas» plegadas), con la pista de pasos, el paso k de n, la tarea pendiente y los días
+hábiles frente al plazo (vencidos primero). El selector «Por acción / Lista» conserva la tabla ordenable anterior; la elección se
+recuerda en cada navegador. La clasificación de estados está en `grupoBandeja` (`Logica.gs`).
+
 ## Vista original (dic 2026)
 
 `…/exec?vista=original` (y `?v=solicitud&vista=original`, `?v=seguimiento&vista=original`) sirve la versión anterior al rediseño del 2 de diciembre de 2026 desde `PanelOriginal.html`, `SolicitudOriginal.html` y `SeguimientoOriginal.html`. Usa las mismas funciones `api_*` y los mismos permisos. Estos tres archivos no se reemplazan en rediseños posteriores.

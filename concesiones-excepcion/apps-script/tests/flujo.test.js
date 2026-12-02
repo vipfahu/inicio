@@ -2014,3 +2014,23 @@ test('actualización desde el panel: solo administración, deja constancia y el 
   const b = tabla(env, 'Bitácora').filter(x => /Actualización aplicada desde el panel/.test(x.texto));
   assert.equal(b.length, 1); assert.equal(b[0].quien, 'vice@usach.cl');
 });
+
+test('bandeja: cada fila trae grupo, ruta y plazo para la vista «Por acción», sin datos sensibles', () => {
+  const env = instalar(preparar());
+  const { ctx, estado } = env;
+  estado.usuario = 'analista.uno@usach.cl';
+  const l = ctx.api_bandeja();
+  assert.equal(l.length, 6);
+  l.forEach(s => {
+    assert.ok(['equipo', 'vb', 'otra', 'cerrada'].indexOf(s.grupo) >= 0, s.folio);
+    assert.match(s.ruta, /^[hap]+$/);
+    assert.equal((s.ruta.match(/a/g) || []).length, 1, 'un solo paso actual');
+    assert.equal(s.fundamentacion, undefined);
+    if (s.grupo === 'cerrada') { assert.equal(s.plazo, null); assert.equal(s.diasHabiles, null); }
+  });
+  const recibida = l.find(s => s.estado === 'recibida');
+  assert.equal(recibida.grupo, 'equipo');
+  assert.equal(recibida.plazo.tarea, 'Iniciar la revisión de admisibilidad');
+  const programa = l.find(s => s.estado === 'programa');
+  assert.deepEqual([programa.grupo, programa.unidad], ['otra', 'Programa']);
+});
