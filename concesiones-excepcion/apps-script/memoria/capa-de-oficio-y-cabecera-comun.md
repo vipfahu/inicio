@@ -27,3 +27,7 @@ Las páginas interiores del portal enlazan `comun/oficio.css` (detalles de inter
   Cuando dude entre dos vistas válidas, ofrecer que convivan es una salida que esta persona valora.
 - **Comisiones estaba vacía** (9 comisiones, 0 integrantes, 0 resoluciones) y sin ingreso Google: para revisar páginas con
   sesión se ejecuta la página local con Supabase simulado y datos de ejemplo inventados, declarándolo.
+- **Cursos (2026-12-02):** la persona autorizó las dos alternativas «que convivan con la matriz»: selector Semana / Por programa /
+  Matriz (`cf_vista`, por omisión Semana), filtros en franja superior (solo CSS sobre el `aside`), panel de gráficos plegado tras
+  «Ver gráficos», ficha del curso en diálogo desde la semana. La vista de fichas paginadas quedó solo en la Original.
+  En plantillas DC el texto `{{ x }}` se envuelve en un `<span>`: usar selectores hijos (`.a > span`), no descendientes.

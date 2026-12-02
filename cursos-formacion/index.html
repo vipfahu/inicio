@@ -18,7 +18,7 @@
 </script>
 <meta charset="utf-8">
 <title>Cursos de Formación Multidisciplinar · FAHU USACH</title>
-<script src="../comun/vista.js?v=20261202b"></script>
+<script src="../comun/vista.js?v=20261202b" data-par="/cursos-formacion/index-original.html"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js?v=1788842524401"></script>
 <link rel="stylesheet" href="../comun/oficio.css?v=20261202">
@@ -27,7 +27,7 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&amp;family=Spectral:ital,wght@0,400;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#F6F4EF}a{color:#007E80}a:hover{color:#EF7A00}input:focus,select:focus{outline:none;border-color:#00A0A0}
 @media screen and (max-width:1260px){
@@ -40,13 +40,89 @@ body{margin:0;background:#F6F4EF}a{color:#007E80}a:hover{color:#EF7A00}input:foc
 @media screen and (max-width:900px){
   table th:nth-child(5),table td:nth-child(5){display:none}
 }
-@media screen and (min-width:1001px) and (max-width:1260px){
-  [style*="250px minmax"]{grid-template-columns:clamp(190px,18vw,250px) minmax(0,1fr) !important}
-  aside[style*="border-right"]{padding:30px 16px 60px !important}
+/* Rediseño dic 2026: filtros en franja superior, texto sin serif y tres vistas (semana, por programa, matriz). */
+[style*="Spectral"]{font-family:Archivo,"Helvetica Neue",Arial,sans-serif !important;font-style:normal !important}
+[style*="250px minmax"]{grid-template-columns:minmax(0,1fr) !important}
+aside[style*="border-right"]{border-right:none !important;border-bottom:1px solid #E8E4DA !important;padding:20px clamp(20px,4vw,44px) 18px !important;display:grid !important;grid-template-columns:minmax(200px,1fr) minmax(220px,1.3fr) repeat(3,minmax(140px,auto));gap:4px 26px;align-items:start}
+aside[style*="border-right"] [data-fac]{min-width:0}
+aside[style*="border-right"] [data-fac] > div:last-child{margin-bottom:0 !important}
+aside[style*="border-right"] [data-fac="programa"] > div:last-child{max-height:150px;overflow-y:auto}
+aside[style*="border-right"] > p,aside[style*="border-right"] > sc-if,aside[style*="border-right"] > button:not([data-fbtn]){grid-column:1 / -1;margin-top:6px !important}
+.cf{--salida:cubic-bezier(.16,1,.3,1);--mono:'IBM Plex Mono',ui-monospace,monospace;font-family:Archivo,"Helvetica Neue",Arial,sans-serif;color:#2C343E;font-variant-numeric:tabular-nums}
+.cf-intro{margin-bottom:22px}
+.cf-ceja{font:600 11px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#C85F00;margin:0 0 12px}
+.cf-intro h1{margin:0 0 12px;font:800 clamp(26px,3.7vw,50px)/1.02 Archivo,sans-serif;font-stretch:108%;letter-spacing:-.035em;color:#3A4450;max-width:21ch;text-wrap:balance}
+.cf-lead{margin:0;font-size:clamp(15.5px,1.25vw,17.5px);line-height:1.5;max-width:68ch;color:#3A4450;text-wrap:pretty}
+.cf-cifras{margin:14px 0 0;font:400 12.5px/1.7 var(--mono);color:#7A7366;display:flex;flex-wrap:wrap;gap:2px 18px}
+.cf-cifras b{font:600 18px var(--mono);color:#3A4450;letter-spacing:-.02em;margin-right:5px}
+.cf-seg{display:inline-flex;border:1.5px solid #E0DCD0;border-radius:9px;overflow:hidden;background:#fff}
+.cf-seg button{all:unset;cursor:pointer;font:600 12px/1 Archivo,sans-serif;color:#3A4450;padding:10px 13px;transition:background-color .3s var(--salida),color .3s var(--salida)}
+.cf-seg button[aria-pressed="true"]{background:#3A4450;color:#fff}
+.cf-seg button:focus-visible{outline:2px solid #EF7A00;outline-offset:-2px}
+.cf-graf{all:unset;cursor:pointer;font:600 12px/1 Archivo,sans-serif;color:#007E80;border:1.5px solid #E0DCD0;background:#fff;border-radius:9px;padding:10px 13px}
+.cf-tipo{font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;border-radius:99px;padding:4px 8px;white-space:nowrap;background:#EFECE4;color:#5A6470}
+.cf-tipo.ob{background:#FCEBD9;color:#A85500}
+.cf-cu{font:600 11px var(--mono);color:#C85F00;white-space:nowrap}
+.cf-rot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font:600 11px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#7A7366;padding-bottom:11px;border-bottom:1px solid #3A4450;margin-top:28px}
+.cf-rot b{font:800 clamp(17px,1.9vw,23px)/1.1 Archivo,sans-serif;font-stretch:106%;letter-spacing:-.025em;text-transform:none;color:#007E80}
+.cf-vacio{border:1.5px dashed #E0DCD0;border-radius:12px;padding:28px;text-align:center;color:#7A7366;font:400 14px Archivo,sans-serif}
+/* Vista semana */
+.sem{display:grid;border-top:1px solid #3A4450}
+.sem-dia{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#7A7366;padding:12px 10px;border-bottom:1px solid #DDD8CB}
+.sem-dia b{color:#3A4450;margin-left:6px}
+.sem-franja{padding:14px 10px 14px 0;border-bottom:1px solid #DDD8CB;display:flex;flex-direction:column;gap:4px}
+.sem-franja b{font:800 17px/1.1 Archivo,sans-serif;letter-spacing:-.02em;color:#3A4450}
+.sem-franja > span{font:400 11.5px var(--mono);color:#7A7366}
+.sem-celda{padding:10px 5px;border-bottom:1px solid #DDD8CB;border-left:1px solid #DDD8CB;display:flex;flex-direction:column;gap:8px;min-width:0}
+.sem-nada{color:#C9C2B2;font:400 14px var(--mono);padding:6px}
+.sem-curso{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:3px;background:#FFFEFB;border:1px solid #DDD8CB;border-left:3px solid #007E80;border-radius:4px;padding:9px 10px;min-width:0;transition:transform .45s var(--salida),box-shadow .45s var(--salida),border-color .3s var(--salida)}
+.sem-curso:hover{transform:translateY(-3px);box-shadow:0 14px 26px -18px rgba(58,68,80,.5);border-color:#007E80}
+.sem-curso:focus-visible{outline:2px solid #EF7A00;outline-offset:2px}
+.sem-curso .h{font:600 11px/1.2 var(--mono);color:#007E80}
+.sem-curso b{font:700 13.5px/1.25 Archivo,sans-serif;color:#3A4450;overflow-wrap:anywhere}
+.sem-curso .p{font-size:12px;line-height:1.3;color:#7A7366}
+.sem-curso .ab{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}
+.sem-sin{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;padding-top:14px}
+.sem-sin .sem-curso{border-left-color:#C9C2B2}
+/* Vista por programa */
+.pro{list-style:none;margin:0;padding:0}
+.pro li{border-bottom:1px solid #DDD8CB}
+.pro-cab{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:minmax(0,1fr) 190px 96px 84px 22px;gap:clamp(10px,1.8vw,24px);align-items:center;padding:13px 4px;transition:background-color .3s var(--salida)}
+.pro-cab:hover{background:rgba(0,126,128,.05)}
+.pro-cab:focus-visible{outline:2px solid #EF7A00;outline-offset:-2px}
+.pro-q b{display:block;font:700 clamp(15.5px,1.3vw,17.5px)/1.25 Archivo,sans-serif;letter-spacing:-.01em;color:#3A4450}
+.pro-q > span{display:block;font-size:13.5px;color:#56606B;margin-top:2px}
+.pro-cuando{font:600 12px/1.4 var(--mono);color:#3A4450}
+.pro-cu{font:400 11.5px var(--mono);color:#7A7366;text-align:right}
+.pro-cu b{font:600 17px var(--mono);color:#C85F00;margin-right:2px}
+.pro-mas{font:400 21px/1 var(--mono);color:#7A7366;text-align:center}
+.cf-det{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);padding:2px 4px 20px}
+.cf-det p{margin:0 0 8px;font-size:15px;line-height:1.55;max-width:66ch;color:#2C343E}
+.cf-det dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;align-content:start}
+.cf-det dt{font:600 10.5px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#7A7366}
+.cf-det dd{margin:1px 0 0;font:600 14px/1.35 Archivo,sans-serif;color:#3A4450;overflow-wrap:anywhere}
+/* Ficha de un curso abierta desde la semana */
+.cf-velo{position:fixed;inset:0;z-index:60;background:rgba(44,52,62,.6);display:flex;align-items:flex-start;justify-content:center;padding:clamp(12px,6vh,70px) 16px;overflow-y:auto}
+.cf-ficha{width:100%;max-width:820px;background:#FFFEFB;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.3);padding:clamp(18px,3vw,30px)}
+.cf-ficha h2{margin:8px 0 4px;font:800 clamp(20px,2.4vw,28px)/1.1 Archivo,sans-serif;letter-spacing:-.025em;color:#3A4450;text-wrap:balance}
+.cf-ficha .sub{font-size:14px;color:#56606B;margin:0 0 16px}
+.cf-ficha .cf-det{padding:0}
+.cf-cerrar{all:unset;cursor:pointer;float:right;font:600 12px/1 Archivo,sans-serif;color:#3A4450;border:1.5px solid #E0DCD0;border-radius:8px;padding:9px 12px;margin:0 0 8px 12px}
+.cf-cerrar:focus-visible{outline:2px solid #EF7A00;outline-offset:2px}
+@media screen and (max-width:900px){
+  .sem{grid-template-columns:minmax(0,1fr) !important}
+  .sem-dia{display:none}
+  .sem-franja{flex-direction:row;align-items:baseline;gap:10px;border-bottom:none;padding-bottom:0;margin-top:8px}
+  .sem-celda{border-left:none;padding:8px 0}
+  .sem-celda::before{content:attr(data-dia);font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#7A7366}
+  .sem-celda[data-vacia="1"]{display:none}
+  .pro-cab{grid-template-columns:minmax(0,1fr) auto 22px;row-gap:6px}
+  .pro-cuando{grid-column:1;grid-row:2} .pro-cab .cf-tipo{grid-column:1;grid-row:3;justify-self:start} .pro-cu{grid-column:2;grid-row:1} .pro-mas{grid-column:3;grid-row:1}
+  .cf-det{grid-template-columns:minmax(0,1fr)}
 }
 @media screen and (max-width:1000px){
   [style*="250px minmax"]{grid-template-columns:minmax(0,1fr) !important}
-  aside[style*="border-right"]{border-right:none !important;border-bottom:1px solid #E8E4DA !important;padding:22px clamp(20px,4vw,44px) 24px !important;display:grid !important;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 22px;align-items:start}
+  aside[style*="border-right"]{border-right:none !important;border-bottom:1px solid #E8E4DA !important;padding:22px clamp(20px,4vw,44px) 24px !important;display:grid !important;grid-template-columns:repeat(auto-fit,minmax(210px,1fr)) !important;gap:4px 22px;align-items:start}
   [data-fac]{min-width:0}
   [data-fac] > div:last-child{margin-bottom:0 !important}
   [data-fac="programa"]{grid-row:span 2}
@@ -164,7 +240,14 @@ body{margin:0;background:#F6F4EF}a{color:#007E80}a:hover{color:#EF7A00}input:foc
       <p style="font:italic 400 11.5px/1.5 Spectral,serif;color:#8A8272;margin:22px 0 0">{{ fuenteNota }}</p>
     </aside>
 
-    <main style="padding:30px clamp(20px,4vw,44px) 70px">
+    <main class="cf" style="padding:30px clamp(20px,4vw,44px) 70px">
+      <div class="cf-intro">
+        <p class="cf-ceja">{{ panoramaNota }}</p>
+        <h1>Cursos que puede tomar en otro programa</h1>
+        <p class="cf-lead">Oferta de postgrado de la Facultad de Humanidades e IDEA abierta a estudiantes de otros programas, con cupos, horario y descriptor de cada curso.</p>
+        <p class="cf-cifras"><sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4"><span><b>{{ k.n }}</b>{{ k.label }}</span></sc-for></p>
+      </div>
+      <sc-if value="{{ panoramaAbierto }}" hint-placeholder-val="{{ false }}">
       <div style="background:#1F6F70;border-radius:16px;padding:22px 28px 20px;margin-bottom:22px;color:#fff">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px">
           <div>
@@ -258,13 +341,14 @@ body{margin:0;background:#F6F4EF}a{color:#007E80}a:hover{color:#EF7A00}input:foc
         </sc-if>
       </div>
 
+      </sc-if>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap">
-        <h1 style="font:800 22px Archivo,sans-serif;color:#3A4450;letter-spacing:-.01em;margin:0">Cursos ofrecidos</h1>
+        <h2 style="font:800 22px Archivo,sans-serif;color:#3A4450;letter-spacing:-.01em;margin:0">{{ periodoEtiqueta }}</h2>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
           <span style="font:600 12px IBM Plex Mono,monospace;color:#8A8272">{{ count }} {{ cursosPal }} · {{ cuposCount }} {{ cuposPal }}</span>
-          <div style="display:flex;border:1.5px solid #E0DCD0;border-radius:8px;overflow:hidden">
-            <button onClick="{{ verLista }}" style="cursor:pointer;border:none;padding:7px 12px;font:600 11.5px Archivo,sans-serif;background:{{ vistaListaBg }};color:{{ vistaListaFg }}">Fichas</button>
-            <button onClick="{{ verMatriz }}" style="cursor:pointer;border:none;border-left:1.5px solid #E0DCD0;padding:7px 12px;font:600 11.5px Archivo,sans-serif;background:{{ vistaMatrizBg }};color:{{ vistaMatrizFg }}">Matriz</button>
+          <sc-if value="{{ panoramaCerrado }}" hint-placeholder-val="{{ true }}"><button class="cf-graf" onClick="{{ togglePanorama }}">Ver gráficos ▾</button></sc-if>
+          <div class="cf-seg" role="group" aria-label="Forma de ver la oferta">
+            <sc-for list="{{ vistas }}" as="v" hint-placeholder-count="3"><button type="button" aria-pressed="{{ v.on }}" onClick="{{ v.pick }}">{{ v.label }}</button></sc-for>
           </div>
         </div>
       </div>
@@ -315,59 +399,60 @@ body{margin:0;background:#F6F4EF}a{color:#007E80}a:hover{color:#EF7A00}input:foc
           </div>
         </div>
       </sc-if>
-      <sc-if value="{{ esLista }}" hint-placeholder-val="{{ true }}">
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-        <span style="font:700 10px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8A8272">Ordenar por</span>
-        <select value="{{ listaOrdKey }}" onChange="{{ setListaOrd }}" style="padding:8px 10px;border:1.5px solid #E0DCD0;border-radius:8px;font:600 11.5px Archivo,sans-serif;background:#fff;color:#3A4450">
-          <sc-for list="{{ listaOrdOpc }}" as="o" hint-placeholder-count="8"><option value="{{ o.k }}">{{ o.label }}</option></sc-for>
-        </select>
-        <button onClick="{{ listaOrdInvertir }}" title="Invertir el orden" style="cursor:pointer;border:1.5px solid #E0DCD0;background:#fff;color:#007E80;border-radius:8px;padding:8px 12px;font:600 11.5px Archivo,sans-serif">{{ listaOrdDir }}</button>
-      </div>
-      <div style="background:#fff;border:1px solid #E8E4DA;border-radius:14px;overflow:hidden">
-        <sc-if value="{{ vacio }}" hint-placeholder-val="{{ false }}">
-          <div style="padding:44px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px">
-            <div style="font:700 14px Archivo,sans-serif;color:#3A4450">No hay cursos que coincidan con este filtro</div>
-            <button onClick="{{ limpiar }}" style="cursor:pointer;border:1.5px solid #E0DCD0;background:#FAF9F5;color:#007E80;border-radius:9px;padding:9px 16px;font:600 12.5px Archivo,sans-serif">Limpiar filtros</button>
+      <sc-if value="{{ esSemana }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ vacio }}" hint-placeholder-val="{{ false }}"><div class="cf-vacio">No hay cursos que coincidan con este filtro</div></sc-if>
+        <sc-if value="{{ haySemana }}" hint-placeholder-val="{{ true }}">
+        <div class="sem" style="grid-template-columns:{{ semCols }}">
+          <div class="sem-dia"></div>
+          <sc-for list="{{ semDias }}" as="d" hint-placeholder-count="5"><div class="sem-dia">{{ d.label }}<b>{{ d.n }}</b></div></sc-for>
+          <sc-for list="{{ semFranjas }}" as="f" hint-placeholder-count="2">
+            <div class="sem-franja"><b>{{ f.nombre }}</b><span>{{ f.rango }}</span></div>
+            <sc-for list="{{ f.celdas }}" as="x" hint-placeholder-count="5">
+              <div class="sem-celda" data-dia="{{ x.dia }}" data-vacia="{{ x.vacia }}">
+                <sc-for list="{{ x.cursos }}" as="c" hint-placeholder-count="2">
+                  <button type="button" class="sem-curso" onClick="{{ c.abrir }}"><span class="h">{{ c.hora }}</span><b>{{ c.nombre }}</b><span class="p">{{ c.progCorto }}</span><span class="ab"><span class="{{ c.tipoCls }}">{{ c.tipo }}</span><span class="cf-cu">{{ c.cupos }} {{ c.cuposLabel }}</span></span></button>
+                </sc-for>
+                <sc-if value="{{ x.sinCursos }}" hint-placeholder-val="{{ false }}"><span class="sem-nada">—</span></sc-if>
+              </div>
+            </sc-for>
+          </sc-for>
+        </div>
+        </sc-if>
+        <sc-if value="{{ haySin }}" hint-placeholder-val="{{ false }}">
+          <div class="cf-rot"><span>Sin horario informado</span><span>{{ sinN }}</span></div>
+          <div class="sem-sin">
+            <sc-for list="{{ semSin }}" as="c" hint-placeholder-count="3">
+              <button type="button" class="sem-curso" onClick="{{ c.abrir }}"><b>{{ c.nombre }}</b><span class="p">{{ c.progCorto }} · {{ c.profesor }}</span><span class="ab"><span class="{{ c.tipoCls }}">{{ c.tipo }}</span><span class="cf-cu">{{ c.cupos }} {{ c.cuposLabel }}</span></span></button>
+            </sc-for>
           </div>
         </sc-if>
-        <sc-for list="{{ cursos }}" as="c" hint-placeholder-count="6">
-          <div style="border-bottom:1px solid #F0EDE4">
-            <div onClick="{{ c.toggle }}" style="cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:18px;align-items:start;padding:16px 22px" style-hover="background:#FAF9F5">
-              <div style="min-width:0">
-                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
-                  <span style="font:600 10px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#007E80;background:#E4F2F2;border-radius:6px;padding:4px 8px">{{ c.programa }}</span>
-                  <span style="font:600 10px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:{{ c.tipoFg }};background:{{ c.tipoBg }};border-radius:6px;padding:4px 8px">{{ c.tipo }}</span>
-                  <sc-if value="{{ c.noVigente }}" hint-placeholder-val="{{ false }}"><span style="font:600 10px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8A3D2E;background:#F9EDE9;border-radius:6px;padding:4px 8px">No vigente</span></sc-if>
-                </div>
-                <div style="font:700 15px/1.3 Archivo,sans-serif;color:#3A4450;text-wrap:pretty">{{ c.nombre }}</div>
-                <div style="font:400 12.5px Archivo,sans-serif;color:#5A6470;margin-top:4px">{{ c.profesor }}<span style="color:#8A8272"> · {{ c.horarioLinea }}</span></div>
-              </div>
-              <div style="text-align:right;display:flex;flex-direction:column;gap:3px;align-items:flex-end">
-                <span style="font:600 16px IBM Plex Mono,monospace;color:#EF7A00">{{ c.cupos }}</span>
-                <span style="font:400 10.5px Archivo,sans-serif;color:#8A8272">{{ c.cuposLabel }}</span>
-                <span style="font:600 12px Archivo,sans-serif;color:#007E80;margin-top:6px">{{ c.arrow }}</span>
-              </div>
-            </div>
-            <sc-if value="{{ c.open }}" hint-placeholder-val="{{ false }}">
-              <div style="padding:4px 22px 22px 22px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px">
-                <div>
-                  <div style="font:700 10px Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8A8272;margin-bottom:8px">Descriptor · Resultado de aprendizaje</div>
-                  <p style="font:400 13.5px/1.6 Spectral,serif;color:#3A4450;margin:0;text-wrap:pretty">{{ c.descriptor }}</p>
-                  <sc-if value="{{ c.hayComentario }}" hint-placeholder-val="{{ false }}"><p style="font:italic 400 12.5px/1.5 Spectral,serif;color:#5A6470;margin:12px 0 0">{{ c.comentarios }}</p></sc-if>
-                </div>
-                <div style="background:#F6F4EF;border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px;align-content:start">
-                  <sc-for list="{{ c.ficha }}" as="f" hint-placeholder-count="6">
-                    <div style="min-width:0">
-                      <div style="font:600 9.5px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8A8272">{{ f.k }}</div>
-                      <div lang="es" style="font:600 12.5px Archivo,sans-serif;color:#3A4450;margin-top:2px;overflow-wrap:break-word;hyphens:auto">{{ f.v }}</div>
-                    </div>
-                  </sc-for>
-                </div>
-              </div>
-            </sc-if>
-          </div>
+      </sc-if>
+      <sc-if value="{{ esPrograma }}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{ vacio }}" hint-placeholder-val="{{ false }}"><div class="cf-vacio">No hay cursos que coincidan con este filtro</div></sc-if>
+        <sc-for list="{{ proBloques }}" as="b" hint-placeholder-count="3">
+          <div class="cf-rot"><b>{{ b.nombre }}</b><span>{{ b.resumen }}</span></div>
+          <ol class="pro">
+            <sc-for list="{{ b.cursos }}" as="c" hint-placeholder-count="3">
+              <li>
+                <button type="button" class="pro-cab" aria-expanded="{{ c.open }}" onClick="{{ c.toggle }}"><span class="pro-q"><b>{{ c.nombre }}</b><span>{{ c.profesor }}</span></span><span class="pro-cuando">{{ c.cuando }}</span><span class="{{ c.tipoCls }}">{{ c.tipo }}</span><span class="pro-cu"><b>{{ c.cupos }}</b> {{ c.cuposLabel }}</span><span class="pro-mas" aria-hidden="true">{{ c.signo }}</span></button>
+                <sc-if value="{{ c.open }}" hint-placeholder-val="{{ false }}"><div class="cf-det"><div><p>{{ c.descriptor }}</p><sc-if value="{{ c.hayComentario }}" hint-placeholder-val="{{ false }}"><p><i>{{ c.comentarios }}</i></p></sc-if></div>
+                <dl><sc-for list="{{ c.ficha }}" as="f" hint-placeholder-count="6"><div><dt>{{ f.k }}</dt><dd lang="es">{{ f.v }}</dd></div></sc-for></dl></div></sc-if>
+              </li>
+            </sc-for>
+          </ol>
         </sc-for>
-      </div>
+      </sc-if>
+      <sc-if value="{{ hayDetalle }}" hint-placeholder-val="{{ false }}">
+        <div class="cf-velo" onClick="{{ cerrarDetalle }}">
+          <div class="cf-ficha" role="dialog" aria-modal="true" aria-label="{{ det.nombre }}" onClick="{{ noCerrar }}">
+            <button type="button" class="cf-cerrar" onClick="{{ cerrarDetalle }}">Cerrar ✕</button>
+            <span class="{{ det.tipoCls }}">{{ det.tipo }}</span>
+            <h2>{{ det.nombre }}</h2>
+            <p class="sub">{{ det.programa }} · {{ det.profesor }} · {{ det.cuando }} · {{ det.cupos }} {{ det.cuposLabel }}</p>
+            <sc-for list="{{ detLista }}" as="c" hint-placeholder-count="1"><div class="cf-det"><div><p>{{ c.descriptor }}</p><sc-if value="{{ c.hayComentario }}" hint-placeholder-val="{{ false }}"><p><i>{{ c.comentarios }}</i></p></sc-if></div>
+                <dl><sc-for list="{{ c.ficha }}" as="f" hint-placeholder-count="6"><div><dt>{{ f.k }}</dt><dd lang="es">{{ f.v }}</dd></div></sc-for></dl></div></sc-for>
+          </div>
+        </div>
       </sc-if>
       <sc-if value="{{ hayPaginas }}" hint-placeholder-val="{{ false }}">
         <div style="display:flex;justify-content:center;align-items:center;gap:14px;margin-top:18px">
@@ -386,7 +471,7 @@ body{margin:0;background:#F6F4EF}a{color:#007E80}a:hover{color:#EF7A00}input:foc
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { q: "", periodo: null, programa: null, unidad: null, tipo: null, jornada: null, dia: null, metrica: "cursos", open: {}, pag: 1, fuente: "cargando", periodos: [], cursos: [], vista: (typeof localStorage !== "undefined" && localStorage.getItem("cf_vista")) || (typeof window !== "undefined" && window.innerWidth <= 760 ? "lista" : "matriz"), sortKey: "programa", sortDir: 1, panorama: false, filtros: false };
+  state = { q: "", periodo: null, programa: null, unidad: null, tipo: null, jornada: null, dia: null, metrica: "cursos", open: {}, pag: 1, fuente: "cargando", periodos: [], cursos: [], vista: (() => { let v = null; try { v = localStorage.getItem("cf_vista"); } catch (e) {} return ["semana", "programa", "matriz"].includes(v) ? v : "semana"; })(), detalle: null, sortKey: "programa", sortDir: 1, panorama: false, filtros: false };
   POR = 12;
 
   tip(e, html) {
@@ -456,6 +541,45 @@ class Component extends DCLogic {
     if (p) this.setState({ periodo: p.id, periodoElegido: true, pag: 1, open: {}, programa: null, unidad: null, tipo: null, jornada: null, dia: null });
   }
 
+  // Vistas «Semana» y «Por programa» (dic 2026): reparten la oferta filtrada por día y franja, o por programa.
+  vistasNuevas(filtrados, st) {
+    const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+    const horaDe = c => c.hora_inicio ? c.hora_inicio + (c.hora_fin ? "–" + c.hora_fin : "") : "";
+    const corto = p => String(p || "").replace(/^Magíster en /, "Mg. ").replace(/^Doctorado en /, "Dr. ");
+    const item = c => {
+      const open = !!st.open[c.id];
+      return { id: c.id, nombre: c.nombre_curso, programa: c.programa, progCorto: corto(c.programa), profesor: c.profesor || "Docente por confirmar", hora: horaDe(c),
+        cuando: c.dia && c.hora_inicio ? c.dia + " · " + horaDe(c) : (c.dia || "Horario por informar"),
+        tipo: c.tipo || "Sin tipo", tipoCls: "cf-tipo" + (c.tipo === "Obligatorio" ? " ob" : ""),
+        cupos: c.cupos != null ? c.cupos : "—", cuposLabel: c.cupos === 1 ? "cupo" : "cupos",
+        open, signo: open ? "–" : "+", toggle: () => this.setState(s => ({ open: { ...s.open, [c.id]: !s.open[c.id] } })),
+        abrir: () => this.setState({ detalle: c.id }),
+        descriptor: c.descriptor || "Sin descriptor informado.", hayComentario: !!c.comentarios, comentarios: c.comentarios || "",
+        ficha: [["Asignatura", c.nombre_asignatura], ["Unidad", c.unidad], ["Jornada", c.jornada], ["Modalidad", c.modalidad], ["Día y horario", [c.dia, horaDe(c)].filter(Boolean).join(" · ")], ["Sala", c.sala],
+          ["Créditos SCT", c.sct != null ? String(c.sct) : ""], ["Semestre del plan", c.semestre_programa != null ? String(c.semestre_programa) : ""], ["Código asignatura", c.codigo_asignatura], ["Contacto", c.contacto]]
+          .map(([k, v]) => ({ k, v: v || "—" })) };
+    };
+    const porNombre = (a, b) => String(a.hora_inicio || "").localeCompare(String(b.hora_inicio || "")) || this.norm(a.nombre_curso).localeCompare(this.norm(b.nombre_curso));
+    const conHora = filtrados.filter(c => c.dia && c.hora_inicio), sin = filtrados.filter(c => !(c.dia && c.hora_inicio));
+    const dias = DIAS.filter(d => conHora.some(c => c.dia === d) || (d !== "Sábado" && conHora.length));
+    // Franjas según la hora de inicio; solo se muestran las que tienen cursos.
+    const FR = [["Mañana", "antes de las 13:00", h => h < "13:00"], ["Tarde", "13:00 – 18:15", h => h >= "13:00" && h < "18:15"], ["Vespertino", "desde las 18:15", h => h >= "18:15"]];
+    const franjas = FR.filter(([, , f]) => conHora.some(c => f(c.hora_inicio))).map(([nombre, rango, f]) => ({ nombre, rango,
+      celdas: dias.map(d => { const cs = conHora.filter(c => c.dia === d && f(c.hora_inicio)).sort(porNombre).map(item); return { dia: d, cursos: cs, sinCursos: !cs.length, vacia: cs.length ? "0" : "1" }; }) }));
+    const grupos = {}; filtrados.forEach(c => { (grupos[c.programa || "Sin programa"] = grupos[c.programa || "Sin programa"] || []).push(c); });
+    const det = st.detalle != null ? filtrados.concat(st.cursos).find(c => c.id === st.detalle) : null;
+    const detItem = det ? item(det) : null;
+    return {
+      haySemana: franjas.length > 0, semCols: "118px repeat(" + dias.length + ", minmax(0,1fr))",
+      semDias: dias.map(d => ({ label: d, n: conHora.filter(c => c.dia === d).length })), semFranjas: franjas,
+      haySin: sin.length > 0, sinN: String(sin.length).padStart(2, "0"), semSin: sin.sort(porNombre).map(item),
+      proBloques: Object.keys(grupos).sort((a, b) => a.localeCompare(b, "es")).map(p => { const cs = grupos[p]; const cu = cs.reduce((n, c) => n + (c.cupos || 0), 0);
+        return { nombre: p, resumen: cs.length + (cs.length === 1 ? " curso · " : " cursos · ") + cu + (cu === 1 ? " cupo" : " cupos"), cursos: [...cs].sort((a, b) => this.norm(a.nombre_curso).localeCompare(this.norm(b.nombre_curso))).map(item) }; }),
+      hayDetalle: !!detItem, det: detItem || {}, detLista: detItem ? [detItem] : [],
+      cerrarDetalle: () => this.setState({ detalle: null }), noCerrar: e => e.stopPropagation()
+    };
+  }
+
   renderVals() {
     const st = this.state;
     const T = "#1F6F70", NAR = "#EF7A00";
@@ -470,7 +594,7 @@ class Component extends DCLogic {
       (!st.dia || c.dia === st.dia) &&
       (!q || this.norm([c.nombre_curso, c.nombre_asignatura, c.profesor, c.descriptor, c.programa, c.unidad, c.sala].join(" ")).includes(q)));
     const esMatriz = st.vista === "matriz";
-    const totalPag = esMatriz ? 1 : Math.max(1, Math.ceil(filtrados.length / this.POR));
+    const totalPag = 1; // las tres vistas muestran toda la oferta filtrada, sin paginar
     const pag = Math.min(Math.max(1, st.pag), totalPag);
     const DIAORD = { Lunes: 1, Martes: 2, "Miércoles": 3, Jueves: 4, Viernes: 5, "Sábado": 6 };
     const sortVal = c => { const k = st.sortKey; if (k === "dia") return DIAORD[c.dia] || 9; if (k === "horario") return c.hora_inicio || "99"; if (k === "vigente") return c.vigente ? 0 : 1; if (k === "cupos" || k === "sct") return c[k] == null ? -1 : c[k]; return this.norm(c[k] || ""); };
@@ -589,8 +713,10 @@ class Component extends DCLogic {
       count: filtrados.length, cuposCount: sum(filtrados, "cupos"), matSct: sum(filtrados, "sct"),
       cursosPal: filtrados.length === 1 ? "curso" : "cursos", cuposPal: sum(filtrados, "cupos") === 1 ? "cupo" : "cupos",
       vacio: filtrados.length === 0 && st.fuente !== "cargando",
-      esMatriz, esLista: !esMatriz,
-      verLista: setVista("lista"), verMatriz: setVista("matriz"),
+      esMatriz, esSemana: st.vista === "semana", esPrograma: st.vista === "programa",
+      vistas: [["semana", "Semana"], ["programa", "Por programa"], ["matriz", "Matriz"]].map(([v, label]) => ({ label, on: String(st.vista === v), pick: setVista(v) })),
+      panoramaCerrado: !st.panorama,
+      ...this.vistasNuevas(filtrados, st),
       vistaListaBg: esMatriz ? "#fff" : T, vistaListaFg: esMatriz ? "#3A4450" : "#fff",
       vistaMatrizBg: esMatriz ? T : "#fff", vistaMatrizFg: esMatriz ? "#fff" : "#3A4450",
       listaOrdOpc: LISTA_ORD.map(([k, label]) => ({ k, label })),
