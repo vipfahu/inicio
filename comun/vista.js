@@ -4,8 +4,8 @@
    · Páginas rediseñadas: existen dos archivos, «x.html» (actual) y «x-original.html». Esta etiqueta lleva data-par con la ruta
      absoluta de la otra versión; si la preferencia no coincide con la página abierta, se redirige conservando ?consulta y #ancla.
    · Páginas que solo recibieron la capa de detalles (comun/oficio.css): en vista original se desactiva esa hoja.
-   Para un rediseño futuro: copiar la página vigente como «…-original.html», agregar esta etiqueta con data-par en ambas y anotar
-   el cambio en README («Vistas original y actual»). Se incluye en <head>, sin defer, para redirigir antes de pintar. */
+   Para un rediseño futuro: si la página aún no tiene «…-original.html», copiar la vigente con ese nombre y agregar esta etiqueta
+   con data-par en ambas; si ya lo tiene, NO reemplazarlo: «Original» es siempre la primera versión. Anotar el cambio en README. Se incluye en <head>, sin defer, para redirigir antes de pintar. */
 (function () {
   var CLAVE = "vip_vista", guion = document.currentScript, par = guion && guion.getAttribute("data-par");
   var pref = null, hayAlmacen = true;
