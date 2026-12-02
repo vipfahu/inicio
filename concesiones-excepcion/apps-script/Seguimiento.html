@@ -4,10 +4,10 @@
 <base target="_top">
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Spectral:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box}
-  body{margin:0;background:#F6F4EF;color:#3A4450;font-family:Spectral,Georgia,serif}
+  body{margin:0;background:#F6F4EF;color:#3A4450;font-family:Archivo,Arial,sans-serif}
   a{color:#007E80}
   header{background:#fff;border-bottom:1px solid #E8E4DA;padding:18px clamp(16px,5vw,60px);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
   .navp{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -18,13 +18,13 @@
   main{max-width:720px;margin:0 auto;padding:34px clamp(16px,5vw,24px) 70px}
   .kicker{font:600 11px Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#EF7A00}
   h1{font:800 clamp(26px,3.8vw,34px)/1.12 Archivo,sans-serif;margin:8px 0}
-  .intro{font:400 16px/1.6 Spectral,serif;color:#5A6470}
+  .intro{font:400 16px/1.6 Archivo,sans-serif;color:#5A6470}
   .tarjeta{background:#fff;border:1px solid #E8E4DA;border-radius:14px;padding:22px;margin-top:18px}
   .pill{display:inline-block;font:600 10.5px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:5px 10px}
   .paso{display:flex;gap:14px;position:relative;padding-bottom:16px}
   .paso .pt{width:16px;height:16px;border-radius:50%;flex:none;margin-top:2px;position:relative;z-index:1}
   .paso:not(:last-child)::after{content:'';position:absolute;left:7px;top:18px;bottom:0;width:2px;background:#F0EDE4}
-  .paso b{font:700 13.5px Archivo,sans-serif;display:block} .paso span{font:400 13px Spectral,serif;color:#5A6470}
+  .paso b{font:700 13.5px Archivo,sans-serif;display:block} .paso span{font:400 13px Archivo,sans-serif;color:#5A6470}
   footer{border-top:1px solid #E8E4DA;padding:18px clamp(16px,5vw,60px);font:400 12px Archivo,sans-serif;color:#8A8272}
   /* Movimiento: hover suave; sin transiciones con «reducir movimiento». */
   button,a,.boton,.toggle button{transition:background-color .12s ease-out,border-color .12s ease-out,color .12s ease-out}
@@ -50,7 +50,7 @@
   <p class="intro">Aquí aparecen las solicitudes enviadas desde su cuenta USACH.</p>
   <div id="app"><div class="tarjeta sub">Cargando…</div></div>
 </main>
-<footer>Vicedecanato de Investigación y Postgrado · Facultad de Humanidades · Universidad de Santiago de Chile</footer>
+<footer>Vicedecanato de Investigación y Postgrado · Facultad de Humanidades · Universidad de Santiago de Chile <a href="<?= url ?>?v=seguimiento&vista=original" style="color:inherit">Vista original</a></footer>
 <script>
 const h = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fecha = iso => { if (!iso) return ''; const d = new Date(iso); return isNaN(d) ? '' : ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear(); };

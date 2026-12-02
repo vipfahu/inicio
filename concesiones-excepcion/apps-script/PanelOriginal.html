@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Spectral:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--tinta:#3A4450;--tinta2:#5A6470;--apagado:#8A8272;--deshab:#A8A192;--borde:#E8E4DA;--campo:#E0DCD0;--fila:#F0EDE4;
+    --fondo:#F1EFE8;--fcampo:#FAF9F5;--teal:#007E80;--teal2:#00A0A0;--naranja:#EF7A00;--verde:#2F6B4F;--rojo:#8A3D2E}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fondo);color:var(--tinta);font-family:Spectral,Georgia,serif}
+  a{color:var(--teal)} a:hover{color:var(--naranja)}
+  button{font:600 12px Archivo,sans-serif;cursor:pointer;border-radius:8px;padding:9px 13px;border:1.5px solid var(--campo);background:#fff;color:var(--teal)}
+  button:hover{border-color:var(--teal2);background:var(--fcampo)}
+  button.prim{background:var(--teal);border-color:var(--teal);color:#fff} button.prim:hover{background:var(--naranja);border-color:var(--naranja)}
+  button.ambar{background:#FCEBD9;border-color:#F5D3B0;color:#8A5A00}
+  button.rojo{background:var(--rojo);border-color:var(--rojo);color:#fff} button.rojo:hover{background:#6E2F23;border-color:#6E2F23;color:#fff}
+  button:disabled{opacity:.5;cursor:default}
+  input,select,textarea{font:400 13px Archivo,sans-serif;padding:10px 12px;border:1.5px solid var(--campo);border-radius:9px;background:var(--fcampo);color:var(--tinta);width:100%}
+  textarea{font:400 14px/1.6 Spectral,serif;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal2)}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--teal2);outline-offset:2px}
+  .mono{font-family:'IBM Plex Mono',monospace}
+  header{background:var(--tinta);padding:14px clamp(16px,5vw,60px);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  header img{height:48px;filter:brightness(0) invert(1)}
+  .htit{font:800 15px Archivo,sans-serif;color:#fff} .hsub{font:400 11.5px Archivo,sans-serif;color:rgba(255,255,255,.65)}
+  .sesion{font:600 11px Archivo,sans-serif;color:rgba(255,255,255,.75)}
+  nav{background:#fff;border-bottom:1px solid var(--borde);padding:0 clamp(16px,5vw,60px);display:flex;gap:4px;overflow-x:auto}
+  nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--apagado);font:600 13px Archivo,sans-serif;padding:14px 16px}
+  nav button.act{border-bottom-color:var(--teal);color:var(--tinta)}
+  main{max-width:1200px;margin:0 auto;padding:26px clamp(16px,5vw,60px) 70px}
+  h2{font:800 19px Archivo,sans-serif;margin:0} h3{font:800 15px Archivo,sans-serif;margin:0 0 12px}
+  .tarjeta{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:20px}
+  .et{font:700 9.5px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--apagado);margin:0 0 6px;display:block}
+  .kicker{font:600 11px Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--naranja)}
+  .resumen{font:400 13.5px/1.6 Spectral,serif;color:var(--tinta2)}
+  .tag{display:inline-block;font:600 9.5px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:3px 7px}
+  .t-adm{color:#5A6470;background:#EFECE4} .t-tra{color:#007E80;background:#E4F2F2} .t-vb{color:#8A5A00;background:#FCEBD9}
+  .t-ok{color:#2F6B4F;background:#E7F3EB} .t-no{color:#8A3D2E;background:#F9EDE9}
+  .tabla{background:#fff;border:1px solid var(--borde);border-radius:14px;overflow:hidden}
+  .g2r{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px} @media(max-width:560px){.g2r{grid-template-columns:1fr}}
+  .plz-fila{display:grid;grid-template-columns:22px 72px minmax(0,1fr) 120px 150px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--fila)}
+  .plz-fila input[type=checkbox]{width:16px;height:16px;margin:0}
+  .fila{display:grid;grid-template-columns:76px 1.3fr 1.1fr 170px 140px 96px 52px;gap:10px;padding:13px 20px;border-bottom:1px solid var(--fila);align-items:center;cursor:pointer}
+  .fila:hover{background:var(--fcampo)} .fila.enc{cursor:default;background:var(--fcampo);font:600 10.5px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--apagado)}
+  .fila.enc .ord{cursor:pointer;user-select:none;border-radius:5px;padding:2px 4px;margin:-2px -4px} .fila.enc .ord:hover,.fila.enc .ord:focus-visible{color:var(--tinta);background:#fff;outline:none}
+  .fila.enc .ord.act{color:var(--tinta)} .fila.enc .flecha{font-size:8px;margin-left:4px;vertical-align:1px}
+  .nom{font:700 13.5px Archivo,sans-serif} .sub{font:400 12px Archivo,sans-serif;color:var(--apagado);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .filtros{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:16px 0}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:26px;align-items:start}
+  .pila>*+*{margin-top:16px}
+  .lado{position:sticky;top:16px}
+  .dl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .bit{border-left:2px solid var(--fila);margin-left:5px;padding-left:16px}
+  .bit .it{position:relative;padding-bottom:14px} .bit .it::before{content:'';position:absolute;left:-22px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--c,#C9C2B0)}
+  .bit .meta{font:400 11px 'IBM Plex Mono',monospace;color:var(--apagado)} .bit .tx{font:400 13.5px/1.55 Spectral,serif;white-space:pre-line}
+  .chip{display:inline-block;margin-top:4px;font:600 11px Archivo,sans-serif;color:var(--teal);background:#E4F2F2;border-radius:6px;padding:3px 8px}
+  .aviso{font:600 12px Archivo,sans-serif;border-radius:10px;padding:10px 12px}
+  .a-amb{background:#FBEEDD;color:#94571B} .a-rojo{background:#F9EBE8;color:#B0483A} .a-teal{background:#E4F2F2;color:#1F5C5E}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .kpi{background:#fff;border:1px solid var(--borde);border-top:4px solid var(--c);border-radius:14px;padding:18px}
+  .kpi b{display:block;font:600 34px/1 'IBM Plex Mono',monospace} .kpi span{font:600 11px Archivo,sans-serif;text-transform:uppercase;color:var(--apagado)}
+  .barra{height:5px;background:var(--fila);border-radius:3px;margin:4px 0 10px} .barra i{display:block;height:5px;background:var(--teal2);border-radius:3px}
+  #fondo{position:fixed;inset:0;background:rgba(58,68,80,.45);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:10}
+  #dlg{background:#fff;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.3);padding:24px 26px 22px;max-width:680px;width:100%}
+  #toast{position:fixed;right:20px;bottom:20px;background:var(--tinta);color:#fff;font:600 12.5px Archivo,sans-serif;border-radius:10px;padding:11px 16px;box-shadow:0 12px 32px rgba(58,68,80,.25);display:none;max-width:420px;z-index:20}
+  #toast.err{background:#8A3D2E}
+  #visor{position:fixed;inset:0;background:rgba(36,42,50,.72);display:none;flex-direction:column;align-items:center;padding:20px 16px;z-index:15}
+  #visor.abierto{display:flex}
+  #visor .vmarco{background:#fff;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.35);width:100%;max-width:1040px;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  #visor .vcab{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--fila)}
+  #visor .vcab b{flex:1;min-width:0;font:700 14px Archivo,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #v_cuerpo{flex:1;overflow:auto;background:#E9E6DE;padding:16px;text-align:center}
+  #v_cuerpo canvas,#v_cuerpo img{display:block;margin:0 auto 14px;max-width:100%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  #v_cuerpo pre{text-align:left;white-space:pre-wrap;background:#fff;padding:20px;border-radius:8px;font:400 13px/1.5 'IBM Plex Mono',monospace;margin:0 auto;max-width:900px}
+  .cargando{font:400 14px Spectral,serif;color:var(--apagado);padding:40px 0;text-align:center}
+  .lista-item{padding:13px 18px;border-left:3px solid transparent;border-bottom:1px solid var(--fila);cursor:pointer}
+  .lista-item.sel{border-left-color:var(--teal);background:var(--fcampo)}
+  .pan-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+  .pan-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0;font:600 12.5px Archivo,sans-serif} .pan-nav a{color:var(--teal);text-decoration:none;padding:6px 10px;border:1px solid var(--borde);border-radius:8px;background:#fff} .pan-nav a.off{color:var(--deshab);pointer-events:none;border-color:var(--fila)}
+  .chipf{border:1px solid var(--borde);background:#fff;border-radius:999px;padding:6px 12px;font:600 12px Archivo,sans-serif;color:var(--tinta)}
+  .chipf.act{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+  .chipf span{font-family:'IBM Plex Mono',monospace;font-weight:600;opacity:.7;margin-left:4px}
+  .prow{display:grid;grid-template-columns:1.25fr 1fr 1.7fr 1fr;gap:14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--fila);cursor:pointer}
+  .prow:hover,.prow:focus-visible{background:var(--fcampo)}
+  .prow .sub{white-space:normal}
+  .track{display:flex;align-items:center;margin-bottom:5px}
+  .track i{width:10px;height:10px;border-radius:50%;flex-shrink:0;border:2px solid #D8D3C5;background:#fff;box-sizing:border-box}
+  .track i.h{background:var(--teal2);border-color:var(--teal2)}
+  .track i.a{background:var(--naranja);border-color:var(--naranja);width:14px;height:14px}
+  .track i.n{background:#8A3D2E;border-color:#8A3D2E;width:14px;height:14px}
+  .track b{flex:1;height:2px;background:#E0DCD0;min-width:4px} .track b.h{background:var(--teal2)}
+  @media(max-width:760px){.prow{grid-template-columns:1fr;gap:6px}}
+  @media(max-width:760px){.plz-fila{grid-template-columns:22px 64px minmax(0,1fr)}.plz-fila>div:nth-child(4),.plz-fila>div:nth-child(5){grid-column:3}}
+  .vars code{font:400 11px 'IBM Plex Mono',monospace;background:#EFECE4;border-radius:4px;padding:2px 5px;margin:2px;display:inline-block}
+  .acciones{display:flex;gap:8px;flex-wrap:wrap}
+  label.chk{display:flex;gap:8px;align-items:center;font:400 13px Archivo,sans-serif;margin:4px 0} label.chk input{width:auto}
+  .sesion-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header button.salir{background:transparent;border-color:rgba(255,255,255,.35);color:#fff;padding:7px 12px}
+  header button.salir:hover{background:rgba(255,255,255,.12);border-color:#fff}
+  .ingreso{max-width:460px;margin:clamp(24px,8vh,80px) auto;background:#fff;border:1px solid var(--borde);border-radius:16px;padding:32px 30px 26px}
+  .ingreso h2{font:800 22px Archivo,sans-serif;margin:8px 0 6px}
+  .ingreso .cuenta{display:flex;align-items:center;gap:12px;background:var(--fcampo);border:1px solid var(--borde);border-radius:12px;padding:12px 14px;margin:18px 0 16px}
+  .ingreso .avatar{width:38px;height:38px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font:800 15px Archivo,sans-serif;flex:none}
+  .ingreso .btn-g{display:block;width:100%;text-align:center;font:600 13px Archivo,sans-serif;padding:12px;border-radius:9px;text-decoration:none}
+  .ingreso .btn-g.prim{background:var(--teal);color:#fff;border:1.5px solid var(--teal)} .ingreso .btn-g.prim:hover{background:var(--naranja);border-color:var(--naranja);color:#fff}
+  .ingreso .btn-g.sec{border:1.5px solid var(--campo);color:var(--teal);margin-top:10px} .ingreso .btn-g.sec:hover{border-color:var(--teal2);background:var(--fcampo)}
+  .ingreso .nota{font:400 12px/1.5 Archivo,sans-serif;color:var(--apagado);margin-top:18px;border-top:1px solid var(--fila);padding-top:14px}
+  @media (max-width:760px){
+    .grid2,.filtros,.kpis,.dl{grid-template-columns:minmax(0,1fr)}
+    .fila{grid-template-columns:70px 1fr;}
+    .fila>:nth-child(n+3){display:none}
+    .lado{position:static}
+    button,select,input{min-height:44px}
+  }
+  /* ── Movimiento ── Corto y con propósito: entrada de diálogos y avisos, suavizado de hover y resaltado de lo que cambió tras una
+     acción. Con «reducir movimiento» en el sistema no hay desplazamientos: solo fundidos de opacidad y el resaltado de color. */
+  button,nav button,.fila,.prow,.lista-item,.chipf,.pan-nav a{transition:background-color .12s ease-out,border-color .12s ease-out,color .12s ease-out}
+  @keyframes entrarFondo{from{opacity:0}to{opacity:1}}
+  @keyframes entrarCaja{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+  @keyframes entrarAviso{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes salirAviso{from{opacity:1;transform:none}to{opacity:0;transform:translateY(6px)}}
+  @keyframes soloEntrar{from{opacity:0}to{opacity:1}}
+  @keyframes soloSalir{from{opacity:1}to{opacity:0}}
+  @keyframes resalte{0%,25%{background-color:#FCEBD9}100%{background-color:transparent}}
+  @keyframes anillo{0%,30%{box-shadow:0 0 0 4px rgba(239,122,0,.45)}100%{box-shadow:0 0 0 4px rgba(239,122,0,0)}}
+  #fondo{animation:entrarFondo .16s ease-out}
+  #dlg{animation:entrarCaja .2s cubic-bezier(.2,.8,.2,1)}
+  #visor.abierto{animation:entrarFondo .16s ease-out} #visor.abierto .vmarco{animation:entrarCaja .22s cubic-bezier(.2,.8,.2,1)}
+  #toast{animation:entrarAviso .2s cubic-bezier(.2,.8,.2,1)} #toast.saliendo{animation:salirAviso .16s ease-in forwards}
+  #toast{display:none;align-items:flex-start;gap:12px} #toast .cerrar{all:unset;cursor:pointer;opacity:.7;font:600 15px/1 Archivo,sans-serif;padding:0 2px} #toast .cerrar:hover,#toast .cerrar:focus-visible{opacity:1;outline:1px solid rgba(255,255,255,.6);border-radius:4px}
+  .resaltado{animation:resalte 1.8s ease-out;border-radius:6px}
+  .resaltado-tag .tag{animation:anillo 1.8s ease-out}
+  #app[aria-busy="true"] .pila,#app[aria-busy="true"] .lado{opacity:.6;transition:opacity .15s ease-out}
+  @media (prefers-reduced-motion:reduce){
+    #dlg,#visor.abierto .vmarco,#toast{animation-name:soloEntrar} #toast.saliendo{animation-name:soloSalir}
+    button,nav button,.fila,.prow,.lista-item,.chipf,.pan-nav a,#app[aria-busy="true"] .pila,#app[aria-busy="true"] .lado{transition:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div style="display:flex;align-items:center;gap:14px">
+    <a href="https://vipfahu.netlify.app/" title="Ir al portal Gestión de Información VIP" aria-label="Ir al portal Gestión de Información VIP" target="_top" style="display:inline-block;line-height:0"><img src="https://vipfahu.netlify.app/assets/logo-fahu.png" alt="Facultad de Humanidades USACH"></a>
+    <div><div class="htit">Concesiones Académicas de Excepción</div><div class="hsub">Panel de gestión · Vicedecanato de Investigación y Postgrado</div></div>
+  </div>
+  <div class="sesion-box"><a href="<?= url ?>" target="_top" style="font:600 11px Archivo,sans-serif;color:rgba(255,255,255,.75)">Vista actual</a><div class="sesion" id="sesion"></div><button class="salir" id="salir" hidden>Cerrar sesión</button></div>
+</header>
+<nav id="nav"></nav>
+<div id="act_aviso" hidden style="background:#FBEEDD;color:#94571B;font:600 13px/1.5 Archivo,sans-serif;padding:10px clamp(16px,5vw,60px);border-bottom:1px solid #EBD3AE"></div>
+<main id="app"><div class="cargando">Cargando…</div></main>
+<div id="fondo"><div id="dlg" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+<div id="visor" role="dialog" aria-modal="true" aria-labelledby="v_nombre"><div class="vmarco">
+  <div class="vcab"><button id="v_volver" style="display:none">← Contenido del ZIP</button><b id="v_nombre"></b><button id="v_desc">Descargar</button><button id="v_cerrar" class="prim">Cerrar</button></div>
+  <div id="v_cuerpo"></div>
+</div></div>
+
+<script>
+const FOLIO_INICIAL = '<?= folioInicial ?>';
+const URL_PANEL = '<?= url ?>';
+// Google identifica a la persona (cuenta @usach.cl); la plataforma no maneja contraseñas.
+const URL_OTRA_CUENTA = 'https://accounts.google.com/AccountChooser?continue=' + encodeURIComponent(URL_PANEL || '');
+const URL_SALIR_GOOGLE = 'https://accounts.google.com/Logout';
+const CLAVE_SESION = 'cae_sesion';
+const sesionGuardada = () => { try { return sessionStorage.getItem(CLAVE_SESION) || ''; } catch (e) { return ''; } };
+const guardarSesion = v => { try { v ? sessionStorage.setItem(CLAVE_SESION, v) : sessionStorage.removeItem(CLAVE_SESION); } catch (e) { /* sin almacenamiento: se pedirá ingresar en cada carga */ } };
+const S = { ini: null, vista: 'bandeja', bandeja: [], filtro: { q: '', grupo: 'curso', programa: '', analista: '' }, orden: { campo: 'fecha_recepcion', dir: -1 }, exp: null, plantillas: [], plSel: '', plModo: 'editar', cuentas: null, config: null };
+
+/* ── utilidades ── */
+const h = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+function run(fn) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  return new Promise((ok, mal) => google.script.run.withSuccessHandler(ok).withFailureHandler(mal)[fn].apply(null, args));
+}
+function toast(msg, err) {
+  const t = $('toast');
+  clearTimeout(toast._t); clearTimeout(toast._s);
+  t.innerHTML = '<span>' + h(msg) + '</span><button class="cerrar" type="button" aria-label="Cerrar aviso">×</button>';
+  t.className = err ? 'err' : '';
+  t.style.display = 'none'; void t.offsetWidth; t.style.display = 'flex'; // reinicia la animación de entrada si ya estaba visible
+  t.querySelector('.cerrar').onclick = cerrarToast;
+  toast._t = setTimeout(cerrarToast, err ? 7000 : 4200);
+}
+function cerrarToast() {
+  const t = $('toast'); if (t.style.display === 'none') return;
+  clearTimeout(toast._t); t.classList.add('saliendo');
+  toast._s = setTimeout(() => { t.style.display = 'none'; t.classList.remove('saliendo'); }, 170);
+}
+function fallo(e) { toast(String(e && e.message || e).replace(/^Error:\s*/, '').replace(/^(SIN_ACCESO|SIN_IDENTIDAD):\s*/, ''), true); }
+const fecha = iso => { if (!iso) return '—'; const d = new Date(iso); return isNaN(d) ? String(iso) : ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear(); };
+const fechaHora = iso => { if (!iso) return 'sin fecha · migrado'; const d = new Date(iso); return isNaN(d) ? String(iso) : fecha(iso) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
+const dias = iso => iso ? Math.max(0, Math.round((Date.now() - new Date(iso)) / 864e5)) : '';
+const etq = id => (S.ini.estados.find(e => e.id === id) || {}).etiqueta || id;
+const cierre = id => ['resuelto', 'rechazada', 'no_procede', 'negado'].indexOf(id) >= 0;
+/** Pasos que esperan el V°B° del Vicedecano/a: a la respuesta del Comité o a un rechazo propuesto. */
+const enVb = id => id === 'vb' || id === 'vb_rechazo';
+function clase(id) {
+  if (id === 'resuelto') return 't-ok';
+  if (['rechazada', 'no_procede', 'negado'].indexOf(id) >= 0) return 't-no';
+  if (id === 'vb' || id === 'vb_rechazo') return 't-vb';
+  if (id === 'rechazo_vb' || id === 'rechazo_firma_decanato' || id === 'res_rechazo_recibida') return 't-no';
+  if (id === 'recibida' || id === 'revision') return 't-adm';
+  return 't-tra';
+}
+const tag = (id, grande) => '<span class="tag ' + clase(id) + '"' + (grande ? ' style="font-size:10.5px;border-radius:999px;padding:5px 10px"' : '') + '>' + h(etq(id)) + '</span>';
+const nivel = n => ['sin_acceso', 'consulta', 'edicion', 'administracion'].indexOf(S.ini.usuario.nivel) >= ['sin_acceso', 'consulta', 'edicion', 'administracion'].indexOf(n);
+
+/* ── arranque: página de ingreso y cierre de sesión ── */
+run('api_inicio').then(r => {
+  S.ini = r;
+  if (r.acceso && sesionGuardada() === r.usuario.correo) return entrar();
+  pantallaIngreso(r);
+}).catch(fallo);
+
+function pantallaIngreso(r) {
+  $('nav').innerHTML = ''; $('sesion').textContent = ''; $('salir').hidden = true;
+  const correo = r.acceso ? r.usuario.correo : (r.correo || '');
+  const nombre = r.acceso ? (r.usuario.nombre || r.usuario.correo) : '';
+  let cuerpo;
+  if (r.acceso) {
+    cuerpo = '<p class="resumen">Acceso exclusivo para el equipo del Vicedecanato de Investigación y Postgrado.</p>' +
+      '<div class="cuenta"><div class="avatar">' + h(nombre.trim().charAt(0).toUpperCase()) + '</div><div style="min-width:0"><div class="nom">' + h(nombre) + '</div>' +
+      '<div class="sub">' + h(correo) + ' · ' + h(r.usuario.rol || '') + ' · ' + h(({ consulta: 'Consulta', edicion: 'Edición', administracion: 'Administración' })[r.usuario.nivel] || '') + '</div></div></div>' +
+      '<button class="prim btn-g" id="entrar" style="width:100%;padding:12px">Ingresar como ' + h(nombre) + '</button>' +
+      '<a class="btn-g sec" href="' + h(URL_OTRA_CUENTA) + '" target="_top">Usar otra cuenta USACH</a>';
+  } else if (r.motivo === 'sin_acceso') {
+    cuerpo = '<p class="resumen">La cuenta con que está conectado no tiene acceso a la plataforma o está desactivada.</p>' +
+      '<div class="cuenta"><div class="avatar" style="background:var(--deshab)">?</div><div style="min-width:0"><div class="nom">Sin acceso</div><div class="sub">' + h(correo) + '</div></div></div>' +
+      '<a class="btn-g prim" href="' + h(URL_OTRA_CUENTA) + '" target="_top">Ingresar con otra cuenta USACH</a>' +
+      '<p class="resumen" style="font-size:12.5px;margin-top:12px">Si necesita acceso, solicítelo al Vicedecanato.</p>';
+  } else {
+    cuerpo = '<p class="resumen">Google no entregó su correo. Ingrese con su cuenta <b>@usach.cl</b>.</p>' +
+      '<a class="btn-g prim" href="' + h(URL_OTRA_CUENTA) + '" target="_top">Iniciar sesión con cuenta USACH</a>';
+  }
+  $('app').innerHTML = '<div class="ingreso"><div class="kicker">Panel de gestión</div><h2>Iniciar sesión</h2>' + cuerpo +
+    '<div class="nota">El ingreso usa su cuenta institucional de Google; la plataforma no guarda contraseñas. Si tiene varias cuentas de Google abiertas y la página no carga, use una ventana de incógnito.</div></div>';
+  if ($('entrar')) $('entrar').onclick = () => { guardarSesion(r.usuario.correo); entrar(); };
+}
+
+function entrar() {
+  const r = S.ini;
+  $('sesion').textContent = (r.usuario.nombre || r.usuario.correo) + ' · ' + ({ consulta: 'Consulta', edicion: 'Edición', administracion: 'Administración' })[r.usuario.nivel];
+  $('salir').hidden = false;
+  $('salir').onclick = dialogoSalir;
+  // El Vicedecano/a parte con la planilla completa (todos los estados); «Pendiente V°B°» queda como filtro y en el resumen.
+  if (r.usuario.rol === 'Vicedecano/a') S.filtro.grupo = 'todas';
+  pintarNav();
+  cargarBandeja().then(() => { if (/^\d{2}\/\d{4}$/.test(FOLIO_INICIAL)) abrir(FOLIO_INICIAL); });
+}
+
+function dialogoSalir() {
+  $('dlg').innerHTML = '<div class="kicker" style="color:var(--apagado)">Cerrar sesión</div><h3 style="margin-top:6px">¿Cómo desea salir?</h3>' +
+    '<button class="prim" id="salir-panel" style="width:100%;text-align:left;margin-bottom:8px">Salir del panel<br><span style="font-weight:400">Vuelve a la página de ingreso. Su cuenta de Google sigue abierta en este navegador.</span></button>' +
+    '<a href="' + h(URL_SALIR_GOOGLE) + '" target="_top" id="salir-google" style="display:block;text-decoration:none;border:1.5px solid var(--campo);border-radius:8px;padding:9px 13px;font:600 12px Archivo,sans-serif;color:var(--rojo)">Cerrar sesión de Google en este equipo<br><span style="font-weight:400;color:var(--tinta2)">Recomendado en computadores compartidos. Cierra todas las cuentas de Google abiertas en este navegador (también Gmail y Drive).</span></a>' +
+    '<div class="acciones" style="justify-content:flex-end;margin-top:14px"><button id="cancelar">Cancelar</button></div>';
+  $('fondo').style.display = 'flex';
+  $('cancelar').onclick = cerrarDlg;
+  $('salir-panel').onclick = () => { guardarSesion(''); cerrarDlg(); S.vista = 'bandeja'; S.exp = null; pantallaIngreso(S.ini); };
+  $('salir-google').onclick = () => guardarSesion('');
+}
+
+function pintarNav() {
+  pintarAvisoActualizacion();
+  const tabs = [['bandeja', 'Bandeja'], ['panorama', 'Panorama'], ['indicadores', 'Indicadores']];
+  if (nivel('edicion')) tabs.push(['plantillas', 'Plantillas de correo']);
+  tabs.push(['config', 'Configuración']);
+  if (nivel('administracion')) { tabs.splice(2, 0, ['plazos', 'Plazos de analistas']); tabs.push(['cuentas', 'Cuentas']); }
+  $('nav').innerHTML = tabs.map(t => '<button data-v="' + t[0] + '" class="' + (S.vista === t[0] || (S.vista === 'exp' && t[0] === 'bandeja') ? 'act' : '') + '">' + t[1] + '</button>').join('');
+  $('nav').querySelectorAll('button').forEach(b => b.onclick = () => ir(b.dataset.v));
+}
+function ir(v) {
+  S.vista = v; pintarNav();
+  if (v === 'bandeja') return cargarBandeja();
+  if (v === 'panorama') return cargarPanorama();
+  if (v === 'indicadores') return pintarIndicadores();
+  if (v === 'plantillas') return cargarPlantillas();
+  if (v === 'cuentas') return cargarCuentas();
+  if (v === 'config') return cargarConfig();
+  if (v === 'plazos') return cargarPlazos();
+}
+
+/* ── Bandeja ── */
+function cargarBandeja() {
+  $('app').innerHTML = '<div class="cargando">Cargando solicitudes…</div>';
+  return run('api_bandeja').then(l => { S.bandeja = l; pintarBandeja(); }).catch(fallo);
+}
+function filtrar() {
+  const f = S.filtro, q = f.q.trim().toLowerCase();
+  return S.bandeja.filter(s => {
+    if (f.grupo === 'curso' && cierre(s.estado)) return false;
+    if (f.grupo === 'vb' && !enVb(s.estado)) return false;
+    if (f.grupo === 'cerradas' && !cierre(s.estado)) return false;
+    if (f.grupo === 'revisar' && s.revisar !== 'SÍ') return false;
+    if (f.programa && s.programa !== f.programa) return false;
+    if (f.analista === '__sin' ? !!s.analista : (f.analista && s.analista !== f.analista)) return false;
+    return !q || [s.folio, s.nombre, s.run, s.programa, s.tipo].join(' ').toLowerCase().indexOf(q) >= 0;
+  }).sort(comparador());
+}
+/* Columnas por las que se ordena la Bandeja (clic en el encabezado; segundo clic invierte). */
+const ORDENES = {
+  folio: { titulo: 'Folio', clave: s => { const m = /^(\d+)\/(\d{4})$/.exec(s.folio || ''); return m ? Number(m[2]) * 1000 + Number(m[1]) : 0; } },
+  nombre: { titulo: 'Solicitante', clave: s => String(s.nombre || '').toLowerCase() },
+  programa: { titulo: 'Programa · tipo', clave: s => String(s.programa || '').toLowerCase() + '|' + String(s.tipo || '').toLowerCase() },
+  estado: { titulo: 'Estado', clave: s => { const i = S.ini.estados.findIndex(e => e.id === s.estado); return i < 0 ? 999 : i; } },
+  analista: { titulo: 'Analista', clave: s => String(s.analistaNombre || '').toLowerCase() || '~' },
+  fecha_recepcion: { titulo: 'Recibida', clave: s => String(s.fecha_recepcion || '') },
+  dias: { titulo: 'Días', clave: s => cierre(s.estado) ? -1 : dias(s.estado_desde) || 0 }
+};
+function comparador() {
+  const o = ORDENES[S.orden.campo] || ORDENES.fecha_recepcion, dir = S.orden.dir || -1;
+  return (a, b) => { const x = o.clave(a), y = o.clave(b); const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y)); return (c || String(b.fecha_recepcion).localeCompare(String(a.fecha_recepcion))) * (c ? dir : 1); };
+}
+function ordenarPor(campo) {
+  if (S.orden.campo === campo) S.orden.dir = -S.orden.dir;
+  else S.orden = { campo: campo, dir: campo === 'fecha_recepcion' || campo === 'dias' || campo === 'folio' ? -1 : 1 };
+  pintarFilas();
+}
+function pintarBandeja() {
+  const l = S.bandeja, curso = l.filter(s => !cierre(s.estado)).length, vb = l.filter(s => enVb(s.estado)).length, rev = l.filter(s => s.revisar === 'SÍ').length;
+  const progs = [...new Set(l.map(s => s.programa))].sort();
+  const sel = (id, ops, val) => '<select id="' + id + '">' + ops.map(o => '<option value="' + h(o[0]) + '"' + (o[0] === val ? ' selected' : '') + '>' + h(o[1]) + '</option>').join('') + '</select>';
+  $('app').innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h2>Bandeja de solicitudes <span class="mono" style="font-size:12px;color:var(--apagado)" id="cont"></span></h2>' +
+    '<div class="resumen">' + curso + ' en curso · ' + vb + ' pendientes de V°B° · ' + (l.length - curso) + ' cerradas' + (rev ? ' · <b style="color:#94571B">' + rev + ' por revisar (migración)</b>' : '') + '</div></div>' +
+    (nivel('edicion') ? '<button id="reg_correo" title="Para solicitudes de personas sin cuenta @usach.cl, recibidas en el correo del Vicedecanato">＋ Registrar solicitud recibida por correo</button>' : '') + '</div>' +
+    '<div class="tarjeta filtros" style="padding:14px 16px"><input id="fq" placeholder="Buscar por folio, nombre, RUN o tipo…" value="' + h(S.filtro.q) + '">' +
+    sel('fg', [['todas', 'Todos los estados'], ['curso', 'En curso'], ['vb', 'Pendiente V°B°'], ['cerradas', 'Cerradas'], ['revisar', 'Por revisar']], S.filtro.grupo) +
+    sel('fp', [['', 'Todos los programas']].concat(progs.map(p => [p, p])), S.filtro.programa) +
+    sel('fa', [['', 'Todas las analistas'], ['__sin', 'Sin asignar']].concat(S.ini.analistas.map(a => [a.correo, a.nombre])), S.filtro.analista) + '</div>' +
+    '<div class="tabla" id="tabla"></div>';
+  if ($('reg_correo')) $('reg_correo').onclick = dialogoRegistroCorreo;
+  $('fq').oninput = e => { S.filtro.q = e.target.value; pintarFilas(); };
+  $('fg').onchange = e => { S.filtro.grupo = e.target.value; pintarFilas(); };
+  $('fp').onchange = e => { S.filtro.programa = e.target.value; pintarFilas(); };
+  $('fa').onchange = e => { S.filtro.analista = e.target.value; pintarFilas(); };
+  pintarFilas();
+}
+/* Registro de una solicitud recibida por correo (persona sin cuenta @usach.cl): la analista transcribe el formulario PDF y adjunta
+   lo recibido. Crea la solicitud (folio, analista, avisos) y luego sube los archivos a la ficha, uno por uno. */
+function dialogoRegistroCorreo() {
+  const hoy = new Date(), iso = hoy.getFullYear() + '-' + ('0' + (hoy.getMonth() + 1)).slice(-2) + '-' + ('0' + hoy.getDate()).slice(-2);
+  const c = (id, rot, extra) => '<div><label class="et" for="rc_' + id + '">' + rot + ' *</label><input id="rc_' + id + '"' + (extra || '') + '></div>';
+  $('dlg').innerHTML = '<div class="kicker" style="color:var(--apagado)">Persona sin cuenta @usach.cl</div><div style="font:800 18px Archivo,sans-serif;margin:6px 0 10px">Registrar solicitud recibida por correo</div>' +
+    '<div class="aviso a-teal" style="white-space:normal;margin-bottom:12px">Transcriba el formulario PDF que llegó al correo del Vicedecanato y adjunte ese formulario y los antecedentes. Al registrar se asigna el folio y se envían los avisos de siempre: recepción a la persona (a su correo de contacto), aviso al equipo y asignación a la analista.</div>' +
+    '<div style="max-height:58vh;overflow:auto;padding-right:4px">' +
+    '<div class="g2r">' + c('apellido1', 'Primer apellido') + c('apellido2', 'Segundo apellido') + '</div><div style="margin-top:10px">' + c('nombres', 'Nombres') + '</div>' +
+    '<div class="g2r"><div><label class="et" for="rc_tipo_documento">Documento *</label><select id="rc_tipo_documento"><option value="RUN">RUN (cédula chilena)</option><option value="Pasaporte">Pasaporte</option></select></div>' + c('run', 'Número de documento', ' class="mono" placeholder="12.345.678-5"') + '</div>' +
+    '<div class="g2r">' + c('correo', 'Correo de contacto', ' type="email" placeholder="correo de la persona"') + c('telefono', 'Teléfono', ' class="mono"') + '</div>' +
+    '<label class="et" for="rc_programa" style="margin-top:10px">Programa *</label><select id="rc_programa"><option value="">Seleccione un programa…</option>' + (S.ini.programasActivos || S.ini.programas).map(p => '<option>' + h(p) + '</option>').join('') + '</select>' +
+    '<div class="g2r"><div><label class="et" for="rc_anio">Año asociado *</label><input id="rc_anio" class="mono" type="number" value="' + hoy.getFullYear() + '"></div>' +
+      '<div><label class="et" for="rc_semestre">Semestre asociado *</label><select id="rc_semestre"><option value="">—</option><option>Semestre I</option><option>Semestre II</option></select></div></div>' +
+    '<span class="et" style="margin-top:10px">Solicita autorización para *</span>' + (S.ini.tipos || []).map(t => '<label class="chk"><input type="checkbox" class="rc_tp" value="' + h(t) + '"> ' + h(t) + '</label>').join('') +
+    '<label class="et" for="rc_otro" style="margin-top:8px">Otros</label><input id="rc_otro">' +
+    '<label class="et" for="rc_fundamentacion" style="margin-top:10px">Fundamentación *</label><textarea id="rc_fundamentacion" rows="6"></textarea>' +
+    '<div class="g2r"><div><label class="et" for="rc_fecha">Fecha en que llegó el correo *</label><input id="rc_fecha" type="date" max="' + iso + '" value="' + iso + '"><div class="sub" style="white-space:normal">Los plazos se cuentan desde esta fecha.</div></div>' +
+      '<div><label class="et" for="rc_archivos">Formulario PDF y antecedentes</label><input id="rc_archivos" type="file" multiple><div class="sub" style="white-space:normal">Máx. ' + h(S.ini.maxMb) + ' MB cada uno. Quedan en la ficha como «Recibido por correo».</div></div></div>' +
+    '</div><div class="acciones" style="justify-content:flex-end;margin-top:16px"><button id="cancelar">Cancelar</button><button class="prim" id="confirmar">Registrar solicitud</button></div>';
+  $('fondo').style.display = 'flex';
+  $('cancelar').onclick = cerrarDlg;
+  $('confirmar').onclick = () => {
+    const v = id => $('rc_' + id).value.trim();
+    const d = { tipos: [...document.querySelectorAll('.rc_tp:checked')].map(x => x.value), fecha_correo: v('fecha') };
+    ['apellido1', 'apellido2', 'nombres', 'tipo_documento', 'run', 'correo', 'telefono', 'programa', 'anio', 'semestre', 'otro', 'fundamentacion'].forEach(k => { d[k] = v(k); });
+    const archivos = [...$('rc_archivos').files];
+    const grande = archivos.find(f => f.size > S.ini.maxMb * 1048576);
+    if (grande) return toast('«' + grande.name + '» supera ' + S.ini.maxMb + ' MB', true);
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(d.correo)) return toast('Revise el correo de contacto', true);
+    if (!confirm('Se registrará la solicitud y se enviará el correo de recepción a ' + d.correo + '. ¿Continuar?')) return;
+    const boton = $('confirmar'); boton.disabled = true; boton.textContent = 'Registrando…';
+    const registrar = extra => run('api_registrarPorCorreo', Object.assign({}, d, extra || {}));
+    registrar().catch(err => {
+      const m = String(err && err.message || err);
+      if (/REPETIDA:/.test(m) && confirm(m.replace(/^.*REPETIDA:\s*/, '') + '\n\n¿Registrar de todos modos?')) return registrar({ confirmarRepetida: true });
+      throw err;
+    }).then(r => {
+      // La solicitud ya existe: un fallo al subir un archivo no la deshace; se avisa cuál faltó para subirlo desde la ficha.
+      const fallidos = [];
+      const subirUno = f => new Promise(ok => {
+        const lector = new FileReader();
+        lector.onload = () => run('api_subirArchivo', r.folio, f.name, f.type, String(lector.result).split(',')[1], 'recibido_correo').then(ok, () => { fallidos.push(f.name); ok(); });
+        lector.onerror = () => { fallidos.push(f.name); ok(); };
+        lector.readAsDataURL(f);
+      });
+      return archivos.reduce((p, f, i) => p.then(() => { boton.textContent = 'Subiendo archivo ' + (i + 1) + ' de ' + archivos.length + '…'; return subirUno(f); }), Promise.resolve()).then(() => {
+        cerrarDlg();
+        toast('Solicitud ' + r.folio + ' registrada' + (fallidos.length ? ' · no se pudo subir: ' + fallidos.join(', ') + ' (súbalo desde la ficha)' : '') + (r.sinSeguimiento ? ' · sin seguimiento en línea' : ''), fallidos.length > 0);
+        return run('api_bandeja').then(l => { S.bandeja = l; abrir(r.folio); });
+      });
+    }).catch(err => { fallo(err); boton.disabled = false; boton.textContent = 'Registrar solicitud'; });
+  };
+}
+function pintarFilas() {
+  const l = filtrar();
+  $('cont').textContent = l.length + ' de ' + S.bandeja.length;
+  const enc = Object.keys(ORDENES).map(k => { const act = S.orden.campo === k; return '<div class="ord' + (act ? ' act' : '') + '" data-o="' + k + '" role="button" tabindex="0" title="Ordenar por ' + h(ORDENES[k].titulo) + '" aria-sort="' + (act ? (S.orden.dir > 0 ? 'ascending' : 'descending') : 'none') + '">' + h(ORDENES[k].titulo) + (act ? '<span class="flecha">' + (S.orden.dir > 0 ? '▲' : '▼') + '</span>' : '') + '</div>'; }).join('');
+  $('tabla').innerHTML = '<div class="fila enc">' + enc + '</div>' +
+    (l.length ? l.map(s => '<div class="fila" data-f="' + h(s.folio) + '" tabindex="0"><div class="mono" style="font-weight:600;font-size:12px">' + h(s.folio) + (s.revisar === 'SÍ' ? ' <span title="Revisar (migración)" style="color:#94571B">●</span>' : '') + '</div>' +
+      '<div><div class="nom">' + h(s.nombre) + '</div><div class="sub mono">' + h(s.run) + '</div></div>' +
+      '<div style="min-width:0"><div class="sub" style="color:var(--tinta);font-weight:600">' + h(s.programa) + '</div><div class="sub">' + h(s.tipo) + '</div></div>' +
+      '<div>' + tag(s.estado) + '</div><div class="sub">' + h(s.analistaNombre || 'Sin asignar') + '</div>' +
+      '<div class="mono" style="font-size:11.5px;color:var(--apagado)">' + fecha(s.fecha_recepcion) + '</div>' +
+      '<div class="mono" style="font-weight:600;font-size:12px;color:' + (cierre(s.estado) ? 'var(--deshab)' : 'var(--naranja)') + '">' + (cierre(s.estado) ? '—' : dias(s.estado_desde)) + '</div></div>').join('')
+      : '<div class="cargando">Sin solicitudes con estos filtros.</div>');
+  $('tabla').querySelectorAll('.fila[data-f]').forEach(r => { r.onclick = () => abrir(r.dataset.f); r.onkeydown = e => { if (e.key === 'Enter') abrir(r.dataset.f); }; });
+  $('tabla').querySelectorAll('[data-o]').forEach(c => { c.onclick = () => ordenarPor(c.dataset.o); c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ordenarPor(c.dataset.o); } }; });
+}
+
+/* ── Expediente ── */
+function abrir(folio) {
+  // Si la ficha ya está en pantalla (se vuelve a abrir tras una acción), se redibuja en su lugar: sin pantalla intermedia, en la misma
+  // posición de lectura, y se resalta lo que cambió (estado, entradas nuevas de la bitácora, archivos nuevos).
+  const enSitio = S.vista === 'exp' && S.exp && S.exp.folio === folio && !!$('volver');
+  const previo = enSitio ? { y: window.scrollY, estado: S.exp.estado, nbit: (S.exp.bitacora || []).length, narch: (S.exp.archivos || []).length } : null;
+  S.vista = 'exp'; pintarNav();
+  if (enSitio) $('app').setAttribute('aria-busy', 'true');
+  else $('app').innerHTML = '<div class="cargando">Abriendo expediente ' + h(folio) + '…</div>';
+  return run('api_expediente', folio).then(e => {
+    S.exp = e; pintarExp(); $('app').removeAttribute('aria-busy');
+    if (enSitio) { window.scrollTo(0, previo.y); resaltarCambios(previo); } else window.scrollTo(0, 0);
+  }).catch(e => { $('app').removeAttribute('aria-busy'); fallo(e); if (!enSitio) ir('bandeja'); });
+}
+function resaltarCambios(previo) {
+  const marcar = el => { if (!el) return; el.classList.remove('resaltado'); void el.offsetWidth; el.classList.add('resaltado'); };
+  if (S.exp.estado !== previo.estado && $('exp_estado')) { $('exp_estado').classList.add('resaltado-tag'); }
+  const its = document.querySelectorAll('.bit .it');
+  for (let i = previo.nbit; i < its.length; i++) marcar(its[i]);
+  const arch = document.querySelectorAll('.arch-fila');
+  for (let i = previo.narch; i < arch.length; i++) marcar(arch[i]);
+}
+function pintarExp() {
+  const e = S.exp, edita = nivel('edicion');
+  const nombre = [e.nombres, e.apellido1, e.apellido2].filter(Boolean).join(' ');
+  // Orden de registro (cronológico); las notas migradas sin fecha quedan junto a su caso.
+  const bit = e.bitacora.map(b => {
+    const color = b.tipo === 'estado' ? '#EF7A00' : b.tipo === 'nota' ? '#C9C2B0' : b.tipo === 'archivo' ? '#2F6B4F' : b.tipo === 'gestion' ? '#7A6BB5' : '#00A0A0';
+    return '<div class="it" style="--c:' + color + '"><div class="meta">' + h(fechaHora(b.fecha)) + ' · ' + h(b.quien) + '</div><div class="tx">' + h(b.texto) + '</div>' +
+      (b.evento && b.para ? '<span class="chip">✉ ' + h(b.asunto || b.evento) + ' → ' + h(b.para) + (b.cc ? ' · cc ' + h(b.cc) : '') + (b.editado === 'SÍ' ? ' · texto editado' : '') + '</span>' : '') + '</div>';
+  }).join('');
+  const archivos = (e.archivos || []).map(a => '<div class="arch-fila" style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--fila)"><div><div style="font:600 13px Archivo,sans-serif">' + h(a.nombre) + '</div><div class="sub">' + h(a.categoria) + ' · ' + h(a.tamano_mb) + ' MB · ' + fecha(a.fecha) + '</div></div><div style="display:flex;gap:6px;flex-shrink:0">' + (a.vista ? '<button class="prim" data-ver="' + h(a.id) + '" data-nombre="' + h(a.nombre) + '">' + (a.vista === 'zip' ? 'Ver contenido' : 'Ver') + '</button>' : '') + '<button data-arch="' + h(a.id) + '">Descargar</button>' + (nivel('administracion') ? '<button data-elim="' + h(a.id) + '" data-nombre="' + h(a.nombre) + '" title="Eliminar (solo administración)" style="color:#8A3D2E">Eliminar</button>' : '') + '</div></div>').join('') || '<div class="sub">Sin archivos.</div>';
+  const cats = Object.keys(S.ini.categorias).filter(k => k !== 'antecedentes_formulario' && k !== 'formulario_solicitud');
+  $('app').innerHTML =
+    '<a href="#" id="volver" style="font:600 12px Archivo,sans-serif">← Volver a la bandeja</a>' +
+    '<div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:12px 0 20px"><div><div class="kicker">Folio ' + h(e.folio) + (/correo/i.test(e.origen || '') ? ' · <span style="color:var(--tinta2)">Recibida por correo</span>' : '') + '</div>' +
+    '<h1 style="font:800 clamp(22px,3vw,28px) Archivo,sans-serif;margin:4px 0">' + h(nombre) + '</h1><div class="resumen">' + h(e.programa) + ' · ' + h(e.semestre) + ' ' + h(e.anio) + '</div></div>' +
+    '<div style="text-align:right"><span id="exp_estado">' + tag(e.estado, true) + '</span><div class="mono" style="font-size:11.5px;color:var(--apagado);margin-top:8px">Recibida ' + fecha(e.fecha_recepcion) + (cierre(e.estado) ? '' : ' · ' + dias(e.estado_desde) + ' días en este estado') + '</div></div></div>' +
+    (e.revisar === 'SÍ' ? '<div class="aviso a-amb" style="margin-bottom:16px">Revisar (migración): ' + h(e.nota_migracion) + '</div>' : '') +
+    '<div class="grid2"><div class="pila">' +
+      '<div class="tarjeta"><h3>I. Persona solicitante</h3><div class="dl"><div><span class="et">RUN o pasaporte</span><div class="mono">' + h(e.run || '—') + '</div></div>' +
+      '<div><span class="et">Correo</span><a href="mailto:' + h(e.correo) + '">' + h(e.correo) + '</a>' + (nivel('administracion') ? ' <button id="cambiar_correo" title="Cambiar el correo del estudiante (solo administración); el estudiante recibe en la dirección nueva el aviso de su registro" style="padding:3px 8px;margin-left:4px">Cambiar</button>' : '') + '</div><div><span class="et">Teléfono</span><div class="mono">' + h(e.telefono || '—') + '</div></div></div></div>' +
+      '<div class="tarjeta"><h3>II. Requerimiento</h3>' + (e.tipo_catalogo ? '<span class="tag t-tra">' + h(e.tipo_catalogo) + '</span> ' : '') + (e.tipo_texto_libre ? '<span class="tag t-adm">Otro: ' + h(e.tipo_texto_libre) + '</span>' : '') +
+      (e.verDetalle ? (e.alertaFundamentacion ? '<div class="aviso a-rojo" style="white-space:normal;margin-top:10px">' + h(e.alertaFundamentacion) + '</div>' : '') + '<p style="font:400 14px/1.65 Spectral,serif;white-space:pre-line">' + h(e.fundamentacion) + '</p>' : '<p class="sub" style="margin-top:12px">La fundamentación y los archivos son visibles solo con nivel Edición.</p>') + '</div>' +
+      (e.verDetalle ? '<div class="tarjeta"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><h3 style="margin:0">Archivos del expediente</h3>' +
+        (edita ? '<div style="display:flex;gap:6px;flex-wrap:wrap"><button id="pdf_solicitud" title="Genera un PDF con lo que el estudiante envió en el formulario">PDF del formulario de solicitud</button>' +
+          (nivel('administracion') ? '<button id="rest_ante" title="Vuelve a registrar los antecedentes del Formulario que falten en el expediente (por ejemplo, tras un «Eliminar» por error). No borra ni mueve nada.">Restaurar antecedentes</button>' : '') + '</div>' : '') + '</div>' + archivos +
+        (edita ? '<div style="margin-top:14px;border:1px dashed #D8D3C5;background:#FBFAF6;border-radius:12px;padding:14px"><span class="et">Agregar archivo (máx. ' + S.ini.maxMb + ' MB)</span>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px"><select id="cat">' + cats.map(k => '<option value="' + k + '">' + h(S.ini.categorias[k]) + '</option>').join('') + '</select><input type="file" id="archivo"><button class="prim" id="subir">Subir</button></div></div>' : '') + '</div>' : '') +
+      '<div class="tarjeta"><div style="display:flex;justify-content:space-between;gap:10px"><h3>Bitácora</h3><span class="sub" style="font-style:italic">Cada cambio de estado y correo queda registrado</span></div><div class="bit">' + bit + '</div>' +
+      (edita ? '<div style="display:flex;gap:10px;margin-top:6px"><textarea id="nota" rows="2" placeholder="Agregar nota interna…"></textarea><button id="anotar">Anotar</button></div>' : '') + '</div>' +
+    '</div><div class="lado pila">' + panelGestion(e, edita) +
+      (nivel('administracion') ? '<div class="tarjeta" style="border-color:#E8C9BF"><span class="et" style="color:#8A3D2E">Administración</span><div class="sub" style="white-space:normal">Eliminar la solicitud borra su ficha y sus archivos (carpeta a la papelera de Drive); la bitácora del folio se conserva como registro. Para corregir un paso use «Volver a un paso anterior»; para suspender un trámite, un cierre.</div>' +
+        '<textarea id="el_motivo" rows="2" placeholder="Motivo de la eliminación *" style="margin-top:8px"></textarea><button id="el_ok" style="width:100%;margin-top:6px;color:#8A3D2E;border-color:#E8C9BF">Eliminar solicitud ' + h(e.folio) + '</button></div>' : '') +
+      '<div class="tarjeta"><span class="et">Seguimiento del estudiante</span><div class="sub" style="white-space:normal">El estudiante ve el estado de sus solicitudes ingresando con su cuenta USACH en:</div><div class="mono" style="font-size:11px;word-break:break-all;margin-top:6px">' + h(S.ini.urlSeguimiento) + '</div></div>' +
+    '</div></div>';
+  $('volver').onclick = ev => { ev.preventDefault(); ir('bandeja'); };
+  document.querySelectorAll('[data-arch]').forEach(b => b.onclick = () => descargar(b.dataset.arch));
+  document.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => ver(b.dataset.ver, b.dataset.nombre));
+  document.querySelectorAll('[data-elim]').forEach(b => b.onclick = () => {
+    const motivo = prompt('Eliminar «' + b.dataset.nombre + '» del expediente ' + e.folio + '. Indique el motivo (quedará en la bitácora):');
+    if (motivo === null) return;
+    if (!motivo.trim()) return toast('Indique el motivo', true);
+    b.disabled = true;
+    run('api_eliminarArchivo', e.folio, b.dataset.elim, motivo.trim()).then(() => { toast('Archivo eliminado'); abrir(e.folio); }).catch(err => { fallo(err); b.disabled = false; });
+  });
+  if ($('el_ok')) $('el_ok').onclick = () => {
+    const motivo = $('el_motivo').value.trim();
+    if (!motivo) return toast('Indique el motivo de la eliminación', true);
+    const conf = prompt('Esta acción borra la solicitud ' + e.folio + ' y sus archivos. Para confirmar, escriba el folio exactamente:');
+    if (conf === null) return;
+    if (conf.trim() !== e.folio) return toast('El folio no coincide; no se eliminó nada', true);
+    $('el_ok').disabled = true;
+    run('api_eliminarSolicitud', e.folio, motivo).then(r => { toast('Solicitud ' + e.folio + ' eliminada' + (r.filaRespuesta ? ' · la fila ' + r.filaRespuesta + ' de la hoja de respuestas queda sin solicitud' : '')); ir('bandeja'); })
+      .catch(err => { fallo(err); if ($('el_ok')) $('el_ok').disabled = false; });
+  };
+  if ($('subir')) $('subir').onclick = subir;
+  if ($('pdf_solicitud')) $('pdf_solicitud').onclick = () => {
+    $('pdf_solicitud').disabled = true; $('pdf_solicitud').textContent = 'Generando PDF…';
+    run('api_pdfSolicitud', e.folio).then(r => abrir(e.folio).then(() => r.existente
+      ? ofrecerPdfSolicitud(r, 'El PDF del formulario de solicitud ya fue generado el ' + r.fecha + ' por ' + r.por + ', y no se vuelve a generar. Está en «Archivos del expediente».', 'PDF ya generado')
+      : ofrecerPdfSolicitud(r, 'PDF del formulario de solicitud generado. Quedó en «Archivos del expediente».')))
+      .catch(err => { fallo(err); if ($('pdf_solicitud')) { $('pdf_solicitud').disabled = false; $('pdf_solicitud').textContent = 'PDF del formulario de solicitud'; } });
+  };
+  if ($('cambiar_correo')) $('cambiar_correo').onclick = () => {
+    const nuevo = prompt('Nuevo correo del estudiante para la solicitud ' + e.folio + '.\nSe usará para todas las comunicaciones y para ingresar al seguimiento; el estudiante recibirá en esa dirección el aviso de su registro en la plataforma.', e.correo || '');
+    if (nuevo === null) return;
+    const c = nuevo.trim().toLowerCase();
+    if (!c) return toast('Indique el correo', true);
+    if (!/@usach\.cl$/.test(c) && !confirm('«' + c + '» no es una cuenta @usach.cl: el estudiante recibirá los correos, pero no podrá ingresar al seguimiento. ¿Continuar?')) return;
+    $('cambiar_correo').disabled = true;
+    run('api_cambiarCorreoEstudiante', e.folio, c).then(r => { toast('Correo actualizado' + (r.notificado ? ' · aviso de registro enviado a ' + c : ' · no se pudo enviar el aviso (ver bitácora)'), !r.notificado); abrir(e.folio); })
+      .catch(err => { fallo(err); if ($('cambiar_correo')) $('cambiar_correo').disabled = false; });
+  };
+  if ($('rest_ante')) $('rest_ante').onclick = () => {
+    $('rest_ante').disabled = true;
+    run('api_restaurarAntecedentes', e.folio).then(r => { toast(r.restaurados.length ? 'Restaurado: ' + r.restaurados.join(', ') : 'No faltaba ningún antecedente del Formulario'); abrir(e.folio); })
+      .catch(err => { fallo(err); if ($('rest_ante')) $('rest_ante').disabled = false; });
+  };
+  if ($('anotar')) $('anotar').onclick = () => {
+    const t = $('nota').value.trim(); if (!t) return;
+    run('api_anotar', e.folio, t).then(() => { toast('Nota registrada'); abrir(e.folio); }).catch(fallo);
+  };
+  document.querySelectorAll('[data-hacia]').forEach(b => b.onclick = () => dialogo(b.dataset.hacia));
+  if ($('guardar')) $('guardar').onclick = guardarGestion;
+  if ($('rec_ok')) $('rec_ok').onclick = dialogoRecordatorio;
+  if ($('rt_ok')) $('rt_ok').onclick = () => {
+    const hacia = $('rt_hacia').value, motivo = $('rt_motivo').value.trim();
+    if (!motivo) return toast('Indique el motivo del retroceso', true);
+    const etq = $('rt_hacia').selectedOptions[0].textContent;
+    if (!confirm('¿Volver la solicitud ' + e.folio + ' a «' + etq + '»? No se envía correo; quedará en la bitácora con el motivo.')) return;
+    $('rt_ok').disabled = true;
+    run('api_retroceder', e.folio, hacia, motivo).then(r => { toast('Solicitud devuelta a «' + etq + '»' + (r.deshaceVb ? ' · se deshizo el V°B°' : '')); abrir(e.folio); })
+      .catch(err => { fallo(err); if ($('rt_ok')) $('rt_ok').disabled = false; });
+  };
+  if ($('asignarme')) $('asignarme').onclick = () => {
+    $('asignarme').disabled = true;
+    run('api_guardarGestion', S.exp.folio, { analista: S.ini.usuario.correo }).then(() => { toast('Solicitud asignada a usted'); abrir(S.exp.folio); }).catch(err => { fallo(err); $('asignarme').disabled = false; });
+  };
+}
+/* Recordatorio manual: en los pasos donde se espera respuesta ajena (admisibilidad, programa, V°B°, informe o resolución de RC). */
+function recordatorioManualHtml(e) {
+  const r = e.recordatorio;
+  if (!r) return '';
+  return '<div style="margin-top:10px"><button id="rec_ok" style="width:100%;text-align:left;display:flex;justify-content:space-between">Enviar recordatorio: ' + h(r.descripcion.replace(/ \((automático|manual)\)/, '')) + ' <span title="Envía correo" style="color:var(--naranja)">✉</span></button>' +
+    '<div class="sub" style="white-space:normal;margin-top:4px">' + (r.enviados ? r.enviados + ' recordatorio(s) enviado(s)' + (r.ultimo ? ', el último el ' + fecha(r.ultimo) : '') + '.' : 'Aún sin recordatorios.') + ' Verá la vista previa antes de enviar; cuenta para el máximo de recordatorios.</div></div>';
+}
+function dialogoRecordatorio() {
+  const e = S.exp;
+  $('dlg').innerHTML = '<div class="cargando">Preparando vista previa…</div>'; $('fondo').style.display = 'flex';
+  run('api_previsualizarRecordatorio', e.folio).then(pv => {
+    const c = pv.correo;
+    let html = '<div class="kicker" style="color:var(--apagado)">Recordatorio · ' + h(pv.estadoEtiqueta) + '</div><div style="font:800 18px Archivo,sans-serif;margin:6px 0 14px">' + h(pv.descripcion) + '</div>' +
+      (pv.enviados ? '<div class="aviso a-amb" style="margin-bottom:12px">Ya se enviaron ' + pv.enviados + ' recordatorio(s)' + (pv.ultimo ? '; el último el ' + h(fecha(pv.ultimo)) : '') + '.</div>' : '') +
+      '<div class="aviso a-amb" style="margin-bottom:12px">✉ Al confirmar se enviará este correo' + (c.replyTo ? ' (las respuestas llegarán a ' + h(c.replyTo) + ')' : '') + '.</div>' +
+      ((c.omitidos || []).length ? '<div class="aviso a-amb" style="margin-bottom:12px">Se enviará sin copia a: ' + h(c.omitidos.join('; ')) + '.</div>' : '') +
+      (c.faltantes.length ? '<div class="aviso a-rojo" style="margin-bottom:12px">No se puede enviar: falta ' + h(c.faltantes.join('; ')) + '. Complételo en Configuración o Cuentas.</div>' : '') +
+      '<div style="border:1px solid var(--borde);border-radius:12px;padding:14px 16px"><div class="sub" style="white-space:normal">Para: <b>' + h(c.para.join(', ') || '—') + '</b>' + (c.cc.length ? '<br>CC: ' + h(c.cc.join(', ')) : '') + '</div>' +
+      '<label class="et" style="margin-top:10px" for="r_asunto">Asunto</label><input id="r_asunto" value="' + h(c.asunto) + '">' +
+      '<label class="et" style="margin-top:10px" for="r_cuerpo">Cuerpo (puede editarlo para este envío)</label><textarea id="r_cuerpo" rows="12">' + h(c.cuerpo) + '</textarea></div>' +
+      '<div class="acciones" style="justify-content:flex-end;margin-top:16px"><button id="cancelar">Cancelar</button><button class="prim" id="confirmar"' + (c.faltantes.length ? ' disabled' : '') + '>Enviar recordatorio</button></div>';
+    $('dlg').innerHTML = html;
+    $('cancelar').onclick = cerrarDlg;
+    $('confirmar').onclick = () => {
+      $('confirmar').disabled = true; $('confirmar').textContent = 'Enviando…';
+      run('api_enviarRecordatorio', e.folio, { asunto: $('r_asunto').value, cuerpo: $('r_cuerpo').value }).then(r => { cerrarDlg(); toast('Recordatorio enviado a ' + r.para.join(', ')); abrir(e.folio); })
+        .catch(err => { fallo(err); $('confirmar').disabled = false; $('confirmar').textContent = 'Enviar recordatorio'; });
+    };
+  }).catch(err => { cerrarDlg(); fallo(err); });
+}
+/* «Volver a un paso anterior»: solo a pasos por los que la ficha ya pasó; sin correo; con motivo en la bitácora. */
+function retroceso(e) {
+  if (!e.anteriores || !e.anteriores.length) return '';
+  const puedeVb = S.ini.usuario.rol === 'Vicedecano/a' || S.ini.usuario.nivel === 'administracion';
+  return '<details id="rt" style="margin-top:12px"><summary class="sub" style="cursor:pointer;font-weight:600">Volver a un paso anterior</summary>' +
+    '<div class="sub" style="white-space:normal;margin:6px 0">Devuelve la ficha a un paso por el que ya pasó. No envía correo ni borra lo registrado (STD, comentarios, observación, resolución); el motivo queda en la bitácora.' +
+    (e.vbDado && !puedeVb ? ' Volver a un paso anterior al V°B° deshace el V°B° ya dado: solo el Vicedecano/a o administración.' : '') + '</div>' +
+    '<select id="rt_hacia">' + e.anteriores.map(a => '<option value="' + h(a.id) + '">' + h(a.etiqueta) + '</option>').join('') + '</select>' +
+    '<textarea id="rt_motivo" rows="2" placeholder="Motivo del retroceso *" style="margin-top:6px"></textarea>' +
+    '<button id="rt_ok" class="ambar" style="width:100%;margin-top:6px">Volver al paso seleccionado</button></details>';
+}
+function panelGestion(e, edita) {
+  if (!edita) return '<div class="tarjeta"><span class="et">Estado actual</span><div style="font:700 14px Archivo,sans-serif">' + h(e.estadoEtiqueta) + '</div><div class="sub">Analista: ' + h(e.analistaNombre || 'Sin asignar') + ' · STD ' + h(e.n_std || '—') + '</div></div>';
+  const esVice = S.ini.usuario.rol === 'Vicedecano/a' && enVb(e.estado);
+  const vbAjeno = enVb(e.estado) && !esVice; // el V°B° es del Vicedecano/a; la analista solo lo registra si se dio por otro medio
+  // V°B° dado por otro medio (2026-11-11): sin casilla previa. La casilla se perdía al redibujar la ficha (p. ej., tras «Guardar
+  // cambios») y dejaba los botones deshabilitados sin aviso; el diálogo ya exige el medio y la fecha, y el servidor lo valida.
+  const botones = e.siguientes.length ? (vbAjeno ? '<div class="aviso a-amb" style="margin-bottom:8px;white-space:normal">El V°B° lo registra el Vicedecano/a desde su cuenta. ' +
+    'Si ya lo dio por otro medio (correo, reunión, STD), elija aquí su decisión: se le pedirá indicar el medio y la fecha, y quedará registrado que usted lo ingresó.</div>' : '') + e.siguientes.map(s => {
+    const prim = esVice && (s.id === 'aviso_rc' || (e.estado === 'vb_rechazo' && s.id === 'rechazada'));
+    // «CAE rechazada» en un color intenso (pedido de la persona): es la salida del V°B° de mayor consecuencia para el estudiante.
+    const rojo = esVice && e.estado === 'vb' && s.id === 'rechazo_vb';
+    const amb = esVice && (s.id === 'programa' || (e.estado === 'vb_rechazo' && s.id !== 'rechazada'));
+    // El programa se consulta por STD: aquí solo se registra que se solicitó (o que se devolvió con observación).
+    const txt = e.estado === 'vb_rechazo' ? (s.id === 'rechazada' ? 'V°B° · Rechazar la presentación (correo al estudiante)' : 'No aprobar el rechazo: volver a «' + s.etiqueta + '»')
+      : s.id === 'vb_rechazo' ? 'Proponer rechazo y solicitar V°B° al Vicedecano/a'
+      : s.id === 'programa' ? (e.estado === 'vb' ? 'Registrar devolución al programa (vía STD) con observación' : e.esRenuncia ? 'Registrar solicitud de toma de conocimiento al programa (vía STD)' : 'Registrar solicitud de pronunciamiento al programa (vía STD)')
+      : e.estado === 'vb' && s.id === 'aviso_rc' ? 'V°B° · CAE admisible: notificar a Registro Curricular'
+      : s.id === 'rc_notificado' ? 'Registrar notificación a Registro Curricular (pasos a seguir y pagos)'
+      : e.estado === 'rc_notificado' && s.id === 'resolucion' ? 'Notificar al estudiante: resolución en elaboración'
+      : e.estado === 'vb' && s.id === 'rechazo_vb' ? 'V°B° · CAE rechazada: sigue a Registro Curricular (STD)'
+      : s.id === 'firma_decanato' || s.id === 'rechazo_firma_decanato' ? 'Registrar envío del proyecto de resolución a Decanato para firma (vía STD)'
+      : s.id === 'res_recibida' || s.id === 'res_rechazo_recibida' ? 'Registrar resolución numerada y despachada por Registro Curricular (N° y fecha)'
+      : s.id === 'resuelto' || s.id === 'negado' ? 'Cerrar el trámite → ' + s.etiqueta
+      : s.etiqueta;
+    const sinStd = s.id === 'informe_rc' && !String(e.n_std || '').trim();
+    return (sinStd ? '<div class="aviso a-amb" style="margin-bottom:6px;white-space:normal">Para pasar a Informe de Registro Curricular, registre el <b>N° STD</b> (más abajo) y presione «Guardar cambios».</div>' : '') +
+      '<button data-hacia="' + s.id + '"' + (sinStd ? ' disabled title="Falta registrar el N° STD"' : '') + ' class="' + (prim ? 'prim' : rojo ? 'rojo' : amb ? 'ambar' : '') + '" style="width:100%;text-align:left;display:flex;justify-content:space-between;margin-bottom:6px">' + h(txt) + (s.evento ? ' <span title="Envía correo" style="color:' + (prim || rojo ? '#fff' : 'var(--naranja)') + '">✉</span>' : '') + '</button>';
+  }).join('') + '<div class="sub" style="font-style:italic;white-space:normal">✉ = el cambio envía un correo; verá la vista previa antes de confirmar.</div>'
+    : '';
+  // Estado final: no hay a qué pasar; se muestra el cierre con la resolución anotada (si la hay).
+  const cierre = e.siguientes.length ? '' : '<div class="aviso a-teal" style="white-space:normal">Trámite cerrado' +
+    (e.estado === 'no_procede' ? ' · derivado a la plataforma de Registro Curricular' : e.estado === 'rechazada' ? ' · presentación rechazada' : '') +
+    (e.resolucion ? ' · Resolución ' + h(e.resolucion) : '') + '.</div>';
+  const campo = (k, rot, tipo) => '<div style="margin-top:12px"><label class="et" for="g_' + k + '">' + rot + '</label>' +
+    (tipo === 'area' ? '<textarea id="g_' + k + '" rows="3">' + h(e[k]) + '</textarea>' : '<input id="g_' + k + '" value="' + h(e[k]) + '"' + (k === 'n_std' ? ' class="mono"' : '') + '>') + '</div>';
+  const avisoRenuncia = e.esRenuncia && ['aceptada', 'informe_rc', 'programa'].indexOf(e.estado) >= 0 ? '<div class="aviso a-amb" style="margin-bottom:10px;white-space:normal"><b>Renuncia.</b> El STD al programa debe solicitar la <b>toma de conocimiento y el registro de la situación</b>, con devolución del STD para continuar la tramitación; no se pide pronunciamiento del Comité.</div>' : '';
+  return '<div class="tarjeta"><h3>' + (esVice ? 'Visto bueno' : 'Gestión del trámite') + '</h3>' + avisoRenuncia + '<span class="et">Estado actual</span><div style="font:700 14px Archivo,sans-serif;margin-bottom:12px">' + h(e.estadoEtiqueta) + '</div>' +
+    (e.propuesta_comite ? '<div style="background:var(--fcampo);border-radius:10px;padding:10px 12px;margin-bottom:12px;font:400 13px/1.5 Spectral,serif"><span class="et">Propuesta del Comité</span>' + h(e.propuesta_comite) + '</div>' : '') +
+    (e.siguientes.length ? '<span class="et">Pasar a</span>' + botones : cierre) + recordatorioManualHtml(e) + retroceso(e) + '<hr style="border:0;border-top:1px solid var(--fila);margin:16px 0">' +
+    '<label class="et" for="g_analista">Analista a cargo</label><select id="g_analista"><option value="">Sin asignar</option>' + S.ini.analistas.map(a => '<option value="' + h(a.correo) + '"' + (a.correo === e.analista ? ' selected' : '') + '>' + h(a.nombre) + '</option>').join('') + '</select>' +
+    (S.ini.usuario.rol === 'Analista' && e.analista !== S.ini.usuario.correo ? '<button id="asignarme" style="width:100%;margin-top:6px">Asignármela</button>' : '') +
+    '<div class="sub" style="white-space:normal;margin-top:4px">Al cambiar la analista a cargo y guardar, se le envía un aviso por correo.</div>' +
+    campo('n_std', 'N° STD') + campo('comentarios_analista', 'Comentarios analista', 'area') + campo('obs_vicedecano', 'Observación Vicedecano/a', 'area') +
+    campo('propuesta_comite', 'Propuesta del Comité', 'area') + campo('resolucion', 'Resolución (N° y fecha)') +
+    (e.revisar === 'SÍ' ? '<label class="chk" style="margin-top:12px"><input type="checkbox" id="g_revisado"> Marcar como revisado (migración)</label>' : '') +
+    '<button class="prim" id="guardar" style="width:100%;margin-top:14px">Guardar cambios</button></div>';
+}
+function guardarGestion() {
+  const e = S.exp, c = {};
+  ['analista', 'n_std', 'comentarios_analista', 'obs_vicedecano', 'propuesta_comite', 'resolucion'].forEach(k => { c[k] = $('g_' + k).value; });
+  if ($('g_revisado') && $('g_revisado').checked) c.revisar = '';
+  if (c.analista !== (e.analista || '') && c.analista && !confirm('Se reasignará la solicitud y se enviará un aviso a la nueva analista. ¿Continuar?')) return;
+  run('api_guardarGestion', e.folio, c).then(r => { toast(r.sinCambios ? 'Sin cambios' : 'Cambios guardados'); abrir(e.folio); }).catch(fallo);
+}
+function subir() {
+  const f = $('archivo').files[0];
+  if (!f) return toast('Seleccione un archivo', true);
+  if (f.size > S.ini.maxMb * 1048576) return toast('El archivo supera ' + S.ini.maxMb + ' MB', true);
+  const b = $('subir'); b.disabled = true; b.textContent = 'Subiendo…';
+  const lector = new FileReader();
+  lector.onload = () => {
+    const b64 = String(lector.result).split(',')[1];
+    run('api_subirArchivo', S.exp.folio, f.name, f.type, b64, $('cat').value).then(() => { toast('Archivo agregado'); abrir(S.exp.folio); }).catch(e => { fallo(e); b.disabled = false; b.textContent = 'Subir'; });
+  };
+  lector.readAsDataURL(f);
+}
+function descargar(id) {
+  run('api_descargarArchivo', S.exp.folio, id).then(r => {
+    if (r.modo === 'enlace') { window.open(r.url, '_blank'); toast('Se abrió el archivo en Drive (acceso de lectura registrado en la bitácora)'); return; }
+    guardarArchivo(r);
+  }).catch(fallo);
+}
+function guardarArchivo(r) {
+  const a = document.createElement('a'); a.href = 'data:' + r.mime + ';base64,' + r.base64; a.download = r.nombre; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ── Visor de archivos dentro del panel: PDF, imágenes, texto, Word (convertido a PDF en el servidor) y el contenido de
+   un ZIP, documento por documento. El archivo se dibuja en el navegador; no pasa por servicios externos. ── */
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let pdfjsListo = null;
+function cargarPdfjs() {
+  // Se carga solo la primera vez que se abre un PDF. El «worker» se carga en la misma página: pdf.js lo usa sin crear
+  // un Worker aparte (el marco de Apps Script puede impedirlo).
+  const cargar = src => new Promise((ok, mal) => { const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = () => mal(new Error('No se pudo cargar el visor de PDF. Use «Descargar».')); document.head.appendChild(t); });
+  if (!pdfjsListo) pdfjsListo = cargar(PDFJS + 'pdf.min.js').then(() => cargar(PDFJS + 'pdf.worker.min.js')).then(() => {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
+    return window.pdfjsLib;
+  }).catch(e => { pdfjsListo = null; throw e; });
+  return pdfjsListo;
+}
+const bytesDe = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+const V = { n: 0, zip: null };   // zip: { id, nombre, entradas } mientras se recorre un ZIP
+function cerrarVisor() { V.n++; V.zip = null; $('visor').classList.remove('abierto'); $('v_cuerpo').innerHTML = ''; }
+function visorCargando(titulo, texto) {
+  $('v_nombre').textContent = titulo;
+  $('v_cuerpo').innerHTML = '<div class="cargando">' + h(texto) + '</div>';
+  $('v_desc').disabled = true;
+  $('v_volver').style.display = V.zip ? '' : 'none';
+  $('visor').classList.add('abierto');
+}
+function avisoVisor(msj) { $('v_cuerpo').innerHTML = '<div class="aviso a-amb" style="text-align:left;max-width:640px;margin:0 auto">' + h(msj) + '</div>'; }
+/** Abre un archivo del expediente; «entrada» = índice de un documento dentro del ZIP «id». */
+function ver(id, nombre, entrada) {
+  const n = ++V.n, enZip = entrada !== undefined && entrada !== null;
+  if (!enZip) V.zip = null;
+  visorCargando(enZip ? V.zip.nombre + ' › ' + nombre : nombre || 'Archivo', /\.(docx?|odt|rtf)$/i.test(nombre || '') ? 'Convirtiendo a PDF…' : 'Cargando…');
+  $('v_cerrar').focus();
+  run('api_verArchivo', S.exp.folio, id, enZip ? entrada : null).then(async r => {
+    if (n !== V.n) return;
+    if (r.modo === 'enlace') { cerrarVisor(); window.open(r.url, '_blank'); toast('El archivo supera el máximo para verlo aquí: se abrió en Drive (acceso de lectura registrado en la bitácora)'); return; }
+    if (r.modo === 'zip') return pintarZip(id, r);
+    $('v_desc').disabled = false;
+    $('v_desc').onclick = () => guardarArchivo(r);
+    if (r.convertido) $('v_nombre').textContent += ' (vista en PDF)';
+    await pintarDocumento(r, n);
+  }).catch(e => { if (n === V.n) avisoVisor(e.message || e); });
+}
+function pintarZip(id, r) {
+  V.zip = { id: id, nombre: r.nombre, entradas: r.entradas };
+  $('v_nombre').textContent = r.nombre + ' · ' + r.entradas.length + ' documento(s)';
+  $('v_volver').style.display = 'none';
+  $('v_desc').disabled = false;
+  $('v_desc').onclick = () => descargar(id);
+  $('v_cuerpo').innerHTML = !r.entradas.length ? '<div class="sub">El ZIP está vacío.</div>' :
+    '<div class="tarjeta" style="max-width:760px;margin:0 auto;text-align:left">' + r.entradas.map(e =>
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--fila)"><div style="min-width:0">' +
+      '<div style="font:600 13px Archivo,sans-serif;word-break:break-all">' + h(e.nombre) + '</div><div class="sub">' + (e.mb < 0.01 ? '< 0,01' : h(e.mb)) + ' MB' + (e.vista === 'word' ? ' · se muestra convertido a PDF' : '') + '</div></div>' +
+      (e.vista ? '<button class="prim" data-zent="' + e.i + '">Ver</button>' : '<span class="sub" style="flex-shrink:0">Descargue el ZIP</span>') + '</div>').join('') + '</div>';
+  $('v_cuerpo').querySelectorAll('[data-zent]').forEach(b => b.onclick = () => {
+    const e = V.zip.entradas[b.dataset.zent];
+    ver(V.zip.id, e.nombre.split('/').pop(), e.i);
+  });
+}
+async function pintarDocumento(r, n) {
+  const cuerpo = $('v_cuerpo');
+  if (r.tipo === 'pdf') {
+    const lib = await cargarPdfjs();
+    // isEvalSupported: false evita que una fuente maliciosa del PDF ejecute código (CVE-2024-4367).
+    const doc = await lib.getDocument({ data: bytesDe(r.base64), isEvalSupported: false }).promise;
+    if (n !== V.n) return;
+    cuerpo.innerHTML = '';
+    const ancho = Math.min(cuerpo.clientWidth - 32, 980), dpr = window.devicePixelRatio || 1;
+    for (let i = 1; i <= doc.numPages; i++) {
+      const pag = await doc.getPage(i);
+      if (n !== V.n) return;
+      const vp = pag.getViewport({ scale: ancho / pag.getViewport({ scale: 1 }).width * dpr });
+      const c = document.createElement('canvas');
+      c.width = vp.width; c.height = vp.height; c.style.width = Math.round(vp.width / dpr) + 'px';
+      c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Página ' + i + ' de ' + doc.numPages);
+      cuerpo.appendChild(c);
+      await pag.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    }
+  } else if (r.tipo === 'imagen') {
+    cuerpo.innerHTML = '<img alt="' + h(r.nombre) + '" src="data:' + h(r.mime) + ';base64,' + r.base64 + '">';
+  } else if (r.tipo === 'texto') {
+    cuerpo.innerHTML = '<pre>' + h(new TextDecoder().decode(bytesDe(r.base64))) + '</pre>';
+  } else {
+    avisoVisor('Este tipo de archivo no se puede mostrar aquí. Use «Descargar».');
+  }
+}
+
+/* ── Diálogo de cambio de estado ── */
+const ROT_CAMPO = { notificacion_rc: 'Fecha y medio de la notificación a Registro Curricular (p. ej., STD N° o correo del dd-mm-aaaa)', envio_decanato: 'Fecha y N° STD del despacho del proyecto de resolución a Decanato para firma (p. ej., STD N° 1234 del dd-mm-aaaa)', motivo: 'Motivo (se incluye en el correo)', observacion: 'Observación del Vicedecanato (se incluye en el correo)', propuesta_comite: 'Propuesta del Comité', resolucion: 'Resolución recibida de Registro Curricular (N° y fecha)' };
+function cerrarDlg() { $('fondo').style.display = 'none'; }
+function ofrecerPdfSolicitud(pdf, texto, titulo) {
+  $('dlg').innerHTML = '<div class="kicker" style="color:var(--apagado)">' + h(titulo || 'Formulario de solicitud') + '</div><h3 style="margin-top:6px">' + h(pdf.nombre) + '</h3>' +
+    (titulo ? '<div class="aviso a-teal" style="white-space:normal;margin-top:8px">ℹ ' + h(texto) + '</div>' : '<p class="resumen">' + h(texto) + '</p>') +
+    (pdf.duplicados ? '<div class="aviso a-amb" style="white-space:normal;margin-top:8px">Este expediente tiene ' + pdf.duplicados + ' copia(s) adicional(es) del PDF del formulario, generadas después del original. La plataforma usa siempre el original' + (nivel('administracion') ? '; «Quitar copias» envía las demás a la papelera de Drive.' : '. Solo una cuenta de administración puede quitar las copias.') + '</div>' : '') +
+    '<div class="acciones" style="justify-content:flex-end;margin-top:16px">' + (pdf.duplicados && nivel('administracion') ? '<button id="pdf_dup" style="margin-right:auto">Quitar ' + pdf.duplicados + ' copia(s)</button>' : '') +
+    '<button id="pdf_cerrar">Cerrar</button><button id="pdf_ver">Ver</button><button class="prim" id="pdf_desc">Descargar PDF</button></div>';
+  $('fondo').style.display = 'flex';
+  $('pdf_cerrar').onclick = cerrarDlg;
+  if ($('pdf_dup')) $('pdf_dup').onclick = () => {
+    if (!confirm('¿Enviar a la papelera las ' + pdf.duplicados + ' copia(s) y conservar el PDF original?')) return;
+    $('pdf_dup').disabled = true;
+    run('api_quitarPdfDuplicados', S.exp.folio).then(r => { toast(r.quitados + ' copia(s) enviada(s) a la papelera; se conserva ' + r.original); cerrarDlg(); abrir(S.exp.folio); })
+      .catch(err => { fallo(err); if ($('pdf_dup')) $('pdf_dup').disabled = false; });
+  };
+  $('pdf_ver').onclick = () => { cerrarDlg(); ver(pdf.id, pdf.nombre); };
+  $('pdf_desc').onclick = () => { descargar(pdf.id); cerrarDlg(); };
+  $('pdf_desc').focus();
+}
+function avisoDistribucion() {
+  $('dlg').innerHTML = '<div class="kicker" style="color:var(--apagado)">Resolución registrada</div>' +
+    '<div class="aviso a-amb" style="margin:10px 0;white-space:normal"><b>Trámite cerrado. Verifique que Registro Curricular despachó la resolución al estudiante y finalizó el STD.</b></div>' +
+    '<div class="acciones" style="justify-content:flex-end"><button class="prim" id="dist_ok">Entendido</button></div>';
+  $('fondo').style.display = 'flex';
+  $('dist_ok').onclick = cerrarDlg; $('dist_ok').focus();
+}
+function dialogo(hacia) {
+  const e = S.exp;
+  $('dlg').innerHTML = '<div class="cargando">Preparando vista previa…</div>'; $('fondo').style.display = 'flex';
+  // Se piden los campos como marcadores para reemplazarlos en vivo con lo que escriba la persona.
+  run('api_previsualizar', e.folio, hacia, { motivo: '{motivo}', observacion: '{observacion}', propuesta_comite: '{propuesta_comite}', resolucion: '{resolucion}' }).then(pv => {
+    const req = pv.requeridos || [];
+    let html = '<div class="kicker" style="color:var(--apagado)">Cambio de estado</div><div style="font:800 18px Archivo,sans-serif;margin:6px 0 14px">' + h(pv.desdeEtiqueta) + ' <span style="color:var(--naranja)">→</span> ' + h(pv.haciaEtiqueta) + '</div>';
+    // «Se incluye en el correo» solo si el texto del correo lleva la marca del campo; si no, queda en el expediente y la bitácora.
+    const enCorreo = k => pv.conCorreo && (pv.correo.cuerpo + ' ' + pv.correo.asunto).indexOf('{' + k + '}') >= 0;
+    const rot = k => (ROT_CAMPO[k] || k).replace('(se incluye en el correo)', enCorreo(k) ? '(se incluye en el correo)' : '(queda en el expediente y la bitácora)');
+    html += req.map(k => '<label class="et" for="c_' + k + '">' + h(rot(k)) + ' *</label><textarea id="c_' + k + '" rows="2" style="margin-bottom:10px">' + h(k === 'propuesta_comite' ? e.propuesta_comite : k === 'resolucion' ? e.resolucion : k === 'motivo' && e.estado === 'vb_rechazo' ? e.motivo : '') + '</textarea>').join('');
+    if (hacia === 'vb_rechazo') html += '<div class="aviso a-teal" style="margin-bottom:10px;white-space:normal">La solicitud quedará pendiente del V°B° del Vicedecano/a, que recibirá este motivo. Al estudiante no se le envía nada todavía: si el Vicedecano/a aprueba, recibe el correo de rechazo; si no, la solicitud vuelve a este paso.</div>';
+    const porOtroMedio = pv.requiereVicedecano && !pv.esVicedecano;
+    // Las marcas que este diálogo pide como campos ({motivo}, {observacion}, {propuesta_comite}, {resolucion}) se completan al
+    // enviar; cualquier otra {variable} sin valor (p. ej. {firmante_vicedecano}) haría fallar el envío en el servidor.
+    const MARCAS_DIALOGO = ['motivo', 'observacion', 'propuesta_comite', 'resolucion'];
+    const pendientesPv = pv.conCorreo ? [...new Set(((pv.correo.asunto + ' ' + pv.correo.cuerpo).match(/\{(\w+)\}/g) || []).map(x => x.slice(1, -1)))].filter(k => MARCAS_DIALOGO.indexOf(k) < 0 && req.indexOf(k) < 0) : [];
+    const bloqueado = pv.conCorreo && (pv.correo.faltantes.length > 0 || pendientesPv.length > 0);
+    if (porOtroMedio) html += '<div class="aviso a-amb" style="margin-bottom:10px">Registra el V°B° en nombre del Vicedecano/a, que lo dio por otro medio. Quedará registrado quién lo ingresó.</div>' +
+      '<label class="et" for="c_otro_medio">¿Por qué medio y cuándo dio el V°B° el Vicedecano/a? *</label><textarea id="c_otro_medio" rows="2" style="margin-bottom:10px" placeholder="Ej.: correo del 10-10-2026; reunión de equipo del 09-10-2026"></textarea>';
+    // Al cerrar (Resuelto / Negado) se puede cargar la resolución emitida por Registro Curricular.
+    const conResolucion = hacia === 'resuelto' || hacia === 'negado';
+    const recibeResolucion = hacia === 'res_recibida' || hacia === 'res_rechazo_recibida';
+    if (e.esRenuncia && hacia === 'programa' && e.estado !== 'vb') html += '<div class="aviso a-amb" style="margin-bottom:10px;white-space:normal"><b>Renuncia.</b> El STD al programa debe solicitar la <b>toma de conocimiento y el registro de la situación</b>, con devolución del STD para continuar la tramitación; no se pide pronunciamiento del Comité.</div>';
+    if (recibeResolucion) html += '<div class="aviso a-teal" style="margin-bottom:12px;white-space:normal">Firmada por la Decana, Registro Curricular puso número y fecha a la resolución, la despachó al estudiante por correo y finalizó el STD. Registre el número y la fecha y, si lo tiene, adjunte el archivo; el cierre (Resuelto / Negado) es el paso siguiente.</div>';
+    if (conResolucion) html += '<div class="aviso a-amb" style="margin-bottom:12px;white-space:normal"><b>Cierra el trámite.</b> La resolución registrada: ' + h(e.resolucion || '—') + '.</div>';
+    if (conResolucion) html += '<label class="et" for="c_comentario">Comentario para su registro</label><textarea id="c_comentario" rows="2" style="margin-bottom:10px" placeholder="Opcional: queda en la bitácora del expediente"></textarea>';
+    if (recibeResolucion) html += '<label class="et" for="c_archivo">Archivo de la resolución (opcional, máx. ' + h(S.ini.maxMb) + ' MB)</label><input type="file" id="c_archivo" accept=".pdf,application/pdf,image/*,.doc,.docx" style="margin-bottom:10px">';
+    if (pv.requiereVicedecano) html += '<div class="aviso a-teal" style="margin-bottom:12px;white-space:normal">Al registrar el V°B° se avisará por correo a la analista del caso con la decisión y el paso siguiente.</div>';
+    if (!pv.conCorreo) {
+      html += '<p class="resumen">Este cambio no envía correo. Quedará registrado en la bitácora del expediente.</p>';
+    } else {
+      const c = pv.correo;
+      html += '<div style="border:1px dashed var(--borde);border-radius:12px;padding:10px 14px;margin-bottom:12px;background:#FBFAF6">' +
+        '<label class="chk" style="font-weight:600"><input type="checkbox" id="c_sincorreo"> No enviar notificación: registrar el cambio como hecho, sin correo</label>' +
+        '<div id="c_sincorreo_caja" style="display:none;margin-top:8px"><label class="et" for="c_sincorreo_motivo">Motivo para no notificar (opcional; queda en la bitácora)</label>' +
+        '<textarea id="c_sincorreo_motivo" rows="2" placeholder="Ej.: se informó al estudiante por otro medio"></textarea></div></div>';
+      html += '<div id="c_bloque_correo">';
+      html += '<div class="aviso a-amb" style="margin-bottom:12px">✉ Al confirmar se enviará este correo' + (c.replyTo ? ' (las respuestas llegarán a ' + h(c.replyTo) + ')' : '') + '.</div>';
+      if ((c.omitidos || []).length) html += '<div class="aviso a-amb" style="margin-bottom:12px">Se enviará sin copia a: ' + h(c.omitidos.join('; ')) + ' (no está registrado). Puede completarlo en Configuración.</div>';
+      if (c.faltantes.length) html += '<div class="aviso a-rojo" style="margin-bottom:12px">No se puede enviar: falta ' + h(c.faltantes.join('; ')) + '. Complételo en Configuración o Cuentas.</div>';
+      if (pendientesPv.length) html += '<div class="aviso a-rojo" style="margin-bottom:12px">No se puede enviar: el correo tiene datos sin completar (' + h(pendientesPv.map(k => '{' + k + '}').join(', ')) + '). Revise la cuenta del Vicedecano/a en Cuentas o la plantilla en Plantillas de correo.</div>';
+      html += '<div style="border:1px solid var(--borde);border-radius:12px;padding:14px 16px"><div class="sub" style="white-space:normal">Para: <b>' + h(c.para.join(', ') || '—') + '</b>' + (c.cc.length ? '<br>CC: ' + h(c.cc.join(', ')) : '') + '</div>' +
+        '<label class="et" style="margin-top:10px" for="c_asunto">Asunto</label><input id="c_asunto" value="' + h(c.asunto) + '">' +
+        '<label class="et" style="margin-top:10px" for="c_cuerpo">Cuerpo (puede editarlo para este envío' + (req.length ? '; las marcas como {' + h(req[0]) + '} se completan con lo escrito arriba' : '') + ')</label><textarea id="c_cuerpo" rows="12">' + h(c.cuerpo) + '</textarea>' +
+        (req.length ? '<label class="et" style="margin-top:10px">Así se enviará</label><div id="c_vista" class="sub" style="white-space:pre-wrap;border:1px solid var(--borde);border-radius:8px;padding:10px 12px;max-height:220px;overflow:auto;color:var(--tinta)"></div>' : '');
+      const arch = (e.archivos || []).filter(a => a.categoria !== S.ini.categorias.antecedentes_formulario);
+      if (arch.length) html += '<span class="et" style="margin-top:10px">Adjuntar</span>' + arch.map(a => '<label class="chk"><input type="checkbox" class="adj" value="' + h(a.id) + '" data-mb="' + h(a.tamano_mb) + '"> ' + h(a.nombre) + ' <span class="sub">(' + h(a.tamano_mb) + ' MB)</span></label>').join('') + '<div class="sub" id="totadj"></div>';
+      html += '</div></div>';
+    }
+    html += '<div class="acciones" style="justify-content:flex-end;margin-top:16px"><button id="cancelar">Cancelar</button><button class="prim" id="confirmar"' + (bloqueado ? ' disabled' : '') + '>' + (pv.conCorreo ? 'Confirmar y enviar correo' : 'Confirmar cambio') + '</button></div>';
+    $('dlg').innerHTML = html;
+    $('cancelar').onclick = cerrarDlg;
+    const textoConfirmar = () => pv.conCorreo && $('c_sincorreo') && $('c_sincorreo').checked ? 'Confirmar sin enviar correo' : pv.conCorreo ? 'Confirmar y enviar correo' : 'Confirmar cambio';
+    if ($('c_sincorreo')) $('c_sincorreo').onchange = () => {
+      const sin = $('c_sincorreo').checked;
+      $('c_sincorreo_caja').style.display = sin ? 'block' : 'none';
+      $('c_bloque_correo').style.display = sin ? 'none' : '';
+      $('confirmar').textContent = textoConfirmar();
+      $('confirmar').disabled = !sin && bloqueado;
+    };
+    // Los campos obligatorios se reflejan en vivo en la vista «Así se enviará»; el cuerpo editable conserva las marcas, de modo
+    // que lo que la persona escriba en él no se pierde aunque cambie el motivo después (el servidor completa las marcas al enviar).
+    if (pv.conCorreo && req.length) {
+      req.forEach(k => { $('c_' + k).oninput = vistaEnvio; });
+      $('c_cuerpo').oninput = vistaEnvio; $('c_asunto').oninput = vistaEnvio;
+      vistaEnvio();
+    }
+    document.querySelectorAll('.adj').forEach(x => x.onchange = () => {
+      const mb = [...document.querySelectorAll('.adj:checked')].reduce((s, y) => s + Number(y.dataset.mb || 0), 0);
+      $('totadj').textContent = mb ? 'Total adjuntos: ' + mb.toFixed(1) + ' MB (máx. 24)' : '';
+    });
+    $('confirmar').onclick = () => {
+      const campos = {};
+      for (const k of req) { campos[k] = $('c_' + k).value.trim(); if (!campos[k]) return toast('Complete «' + rot(k) + '»', true); }
+      const envio = { campos };
+      if (conResolucion && $('c_comentario').value.trim()) campos.comentario = $('c_comentario').value.trim();
+      if (porOtroMedio) {
+        campos.otro_medio = $('c_otro_medio').value.trim();
+        if (!campos.otro_medio) return toast('Indique por qué medio y cuándo dio el V°B° el Vicedecano/a', true);
+        envio.otroMedio = true;
+      }
+      if (pv.conCorreo && $('c_sincorreo').checked) { envio.sinCorreo = true; envio.motivoSinCorreo = $('c_sincorreo_motivo').value.trim(); }
+      else if (pv.conCorreo) { envio.asunto = $('c_asunto').value; envio.cuerpo = $('c_cuerpo').value; envio.adjuntos = [...document.querySelectorAll('.adj:checked')].map(x => x.value); }
+      const archivo = recibeResolucion && $('c_archivo').files[0];
+      if (archivo && archivo.size > S.ini.maxMb * 1048576) return toast('El archivo supera ' + S.ini.maxMb + ' MB', true);
+      $('confirmar').disabled = true; $('confirmar').textContent = archivo ? 'Subiendo resolución…' : 'Guardando…';
+      // Primero se guarda el archivo (categoría «Resolución») y luego se cambia el estado.
+      const subida = archivo ? new Promise((ok, mal) => {
+        const lector = new FileReader();
+        lector.onload = () => run('api_subirArchivo', e.folio, archivo.name, archivo.type, String(lector.result).split(',')[1], 'resolucion').then(ok, mal);
+        lector.onerror = () => mal(new Error('No se pudo leer el archivo.'));
+        lector.readAsDataURL(archivo);
+      }) : Promise.resolve();
+      subida.then(() => run('api_cambiarEstado', e.folio, hacia, envio)).then(r => {
+        cerrarDlg(); toast(r.conCorreo ? 'Estado actualizado y correo enviado' : r.sinCorreo ? 'Estado actualizado, sin enviar correo' : 'Estado actualizado');
+        abrir(e.folio).then(() => {
+          if (r.pdfSolicitud && r.pdfSolicitud.existente) ofrecerPdfSolicitud(r.pdfSolicitud, 'El PDF del formulario de solicitud ya había sido generado el ' + r.pdfSolicitud.fecha + ' por ' + r.pdfSolicitud.por + '; no se generó otro. Está en «Archivos del expediente».', 'PDF ya generado');
+          else if (r.pdfSolicitud) ofrecerPdfSolicitud(r.pdfSolicitud, 'Se generó el PDF del formulario de solicitud antes de pasar a Informe de Registro Curricular. Quedó en «Archivos del expediente».');
+          else if (conResolucion) avisoDistribucion();
+        });
+      }).catch(err => { fallo(err); $('confirmar').disabled = false; $('confirmar').textContent = textoConfirmar(); });
+    };
+  }).catch(err => { cerrarDlg(); fallo(err); });
+}
+/** Vista «Así se enviará»: el texto editable con las marcas de los campos reemplazadas por lo escrito en el diálogo. */
+function vistaEnvio() {
+  if (!$('c_vista')) return;
+  let cuerpo = $('c_cuerpo').value, asunto = $('c_asunto').value;
+  ['motivo', 'observacion', 'propuesta_comite', 'resolucion'].forEach(k => {
+    const el = $('c_' + k); if (!el || !el.value.trim()) return;
+    cuerpo = cuerpo.split('{' + k + '}').join(el.value.trim()); asunto = asunto.split('{' + k + '}').join(el.value.trim());
+  });
+  $('c_vista').textContent = 'Asunto: ' + asunto + '\n\n' + cuerpo;
+}
+
+/* ── Indicadores ── */
+function pintarIndicadores() {
+  const l = S.bandeja, anio = String(new Date().getFullYear());
+  const delAnio = l.filter(s => String(s.folio).slice(-4) === anio);
+  const cerradas = delAnio.filter(s => cierre(s.estado));
+  const kpi = (n, t, c) => '<div class="kpi" style="--c:' + c + '"><b>' + n + '</b><span>' + t + '</span></div>';
+  const barras = (titulo, pares) => { const max = Math.max(1, ...pares.map(p => p[1])); return '<div class="tarjeta"><h3>' + titulo + '</h3>' + pares.map(p => '<div style="display:flex;justify-content:space-between;font:400 12.5px Archivo,sans-serif"><span>' + h(p[0]) + '</span><span class="mono">' + p[1] + '</span></div><div class="barra"><i style="width:' + (100 * p[1] / max) + '%"></i></div>').join('') + '</div>'; };
+  const contar = f => { const m = {}; delAnio.forEach(s => f(s).forEach(k => { if (k) m[k] = (m[k] || 0) + 1; })); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  $('app').innerHTML = '<h2>Indicadores ' + anio + '</h2><div class="resumen" style="margin-bottom:16px">Solicitudes con folio del año en curso. «Cerradas» incluye resueltas, rechazadas, no procede y negadas.</div>' +
+    '<div class="kpis">' + kpi(delAnio.length, 'Solicitudes recibidas', 'var(--teal2)') + kpi(delAnio.length - cerradas.length, 'En curso', 'var(--naranja)') +
+    kpi(cerradas.length + ' <small style="font-size:14px">(' + cerradas.filter(s => s.estado === 'resuelto').length + ' favorables)</small>', 'Cerradas', 'var(--verde)') +
+    kpi(delAnio.filter(s => s.revisar === 'SÍ').length, 'Por revisar', '#C9C2B0') + '</div>' +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px">' +
+    barras('Por estado', contar(s => [etq(s.estado)])) + barras('Por programa', contar(s => [s.programa])) +
+    barras('Por tipo de requerimiento', contar(s => String(s.tipo).split(',').map(x => x.trim()))) + '</div>';
+}
+
+/* ── Panorama: avance de cada caso en su ruta de pasos (Vicedecanato y Registro Curricular) ── */
+/* ── Plazos de analistas (solo administración) ──
+   Casos con plazo por vencer o vencido en pasos a cargo de la analista; recordatorio por correo a cada una, con vista previa. */
+function cargarPlazos() {
+  $('app').innerHTML = '<div class="cargando">Revisando plazos…</div>';
+  run('api_plazosAnalistas').then(r => { S.plz = r; pintarPlazos(); }).catch(fallo);
+}
+function sitPlazo(c) {
+  if (c.situacion === 'vencido') return '<span class="tag t-no">Vencido · ' + (-c.restantes) + ' d.h.</span>';
+  if (c.situacion === 'vence_hoy') return '<span class="tag t-vb">Vence hoy</span>';
+  return '<span class="tag t-vb">Por vencer · ' + c.restantes + ' d.h.</span>';
+}
+function pintarPlazos() {
+  const r = S.plz;
+  const filaCaso = (c, conCheck) => '<div class="plz-fila">' +
+    (conCheck ? '<input type="checkbox" class="plz-chk" data-folio="' + h(c.folio) + '" checked aria-label="Incluir ' + h(c.folio) + '">' : '<span></span>') +
+    '<a href="#" class="mono" data-abrir="' + h(c.folio) + '">' + h(c.folio) + '</a>' +
+    '<div style="min-width:0"><div class="nom" style="font-size:12.5px;white-space:normal">' + h(c.tarea) + '</div><div class="sub">' + h(c.etiqueta) + ' · ' + h(c.programa) + '</div></div>' +
+    '<div class="sub" style="white-space:normal">' + c.transcurridos + ' de ' + c.plazo + ' d.h.<br>vence ' + fecha(c.vence) + '</div>' +
+    '<div>' + sitPlazo(c) + (c.ultimoRecordatorio ? '<div class="sub" style="margin-top:4px">Recordado ' + fecha(c.ultimoRecordatorio) + '</div>' : '') + '</div></div>';
+  const tarjetas = r.analistas.map((a, i) => {
+    const venc = a.casos.filter(c => c.situacion === 'vencido').length;
+    const orden = { vencido: 0, vence_hoy: 1, por_vencer: 2 };
+    const casos = a.casos.slice().sort((x, y) => (orden[x.situacion] - orden[y.situacion]) || (x.restantes - y.restantes));
+    return '<div class="tarjeta" style="margin-top:14px" data-analista="' + i + '"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px">' +
+      '<div><div class="nom">' + h(a.nombre) + (a.activa ? '' : ' <span class="tag t-no">Cuenta inactiva</span>') + '</div><div class="sub">' + h(a.correo) + ' · ' + a.casos.length + ' caso(s)' + (venc ? ', ' + venc + ' vencido(s)' : '') + '</div></div>' +
+      '<button class="prim" data-recordar="' + i + '">Enviar recordatorio ✉</button></div>' +
+      casos.map(c => filaCaso(c, true)).join('') + '</div>';
+  }).join('');
+  const total = r.analistas.reduce((n, a) => n + a.casos.length, 0);
+  $('app').innerHTML = '<h2>Plazos de analistas</h2><div class="resumen" style="margin-top:4px">Casos en pasos a cargo de la analista con el plazo vencido o por vencer (' + r.aviso + ' día(s) hábil(es) o menos). ' +
+    'Plazos: «Recibida» según <b>plazo_admisibilidad_dias</b>, pronunciamiento del programa según <b>plazo_programa_dias</b> y los demás pasos <b>' + r.plazoAnalista + '</b> días hábiles (<b>plazo_analista_dias</b>), contados desde que el caso entró al paso. Se ajustan en Configuración → Parámetros. ' +
+    'Los pasos de V°B° no se incluyen: son del Vicedecano/a y tienen su propio recordatorio.</div>' +
+    (total ? tarjetas : '<div class="tarjeta" style="margin-top:14px"><div class="sub">No hay casos con plazo vencido ni por vencer.</div></div>') +
+    (r.sinAnalista.length ? '<div class="tarjeta" style="margin-top:14px;border-color:#E8C9BF"><div class="nom">Sin analista asignada</div><div class="sub" style="white-space:normal;margin-bottom:8px">No se puede enviar recordatorio: asigne analista desde el expediente.</div>' + r.sinAnalista.map(c => filaCaso(c, false)).join('') + '</div>' : '');
+  document.querySelectorAll('[data-abrir]').forEach(a => a.onclick = ev => { ev.preventDefault(); abrir(a.dataset.abrir); });
+  document.querySelectorAll('[data-recordar]').forEach(b => b.onclick = () => {
+    const a = r.analistas[Number(b.dataset.recordar)];
+    const folios = [...document.querySelectorAll('[data-analista="' + b.dataset.recordar + '"] .plz-chk:checked')].map(x => x.dataset.folio);
+    if (!folios.length) return toast('Marque al menos un caso para incluir en el recordatorio', true);
+    dialogoRecordatorioAnalista(a, folios);
+  });
+}
+function dialogoRecordatorioAnalista(a, folios) {
+  $('dlg').innerHTML = '<div class="cargando">Preparando vista previa…</div>'; $('fondo').style.display = 'flex';
+  run('api_previsualizarRecordatorioAnalista', a.correo, folios).then(pv => {
+    const c = pv.correo;
+    $('dlg').innerHTML = '<div class="kicker" style="color:var(--apagado)">Recordatorio a la analista · ' + folios.length + ' caso(s)</div><div style="font:800 18px Archivo,sans-serif;margin:6px 0 14px">' + h(a.nombre) + '</div>' +
+      (a.activa ? '' : '<div class="aviso a-rojo" style="margin-bottom:12px">La cuenta de esta analista está inactiva: quizá corresponde reasignar los casos.</div>') +
+      '<div class="aviso a-amb" style="margin-bottom:12px">✉ Al confirmar se enviará este correo (las respuestas llegarán a ' + h(c.replyTo) + '). Quedará en la bitácora de cada caso incluido.</div>' +
+      '<div style="border:1px solid var(--borde);border-radius:12px;padding:14px 16px"><div class="sub" style="white-space:normal">Para: <b>' + h(c.para.join(', ')) + '</b></div>' +
+      '<label class="et" style="margin-top:10px" for="ra_asunto">Asunto</label><input id="ra_asunto" value="' + h(c.asunto) + '">' +
+      '<label class="et" style="margin-top:10px" for="ra_cuerpo">Cuerpo (puede editarlo para este envío)</label><textarea id="ra_cuerpo" rows="14">' + h(c.cuerpo) + '</textarea></div>' +
+      '<div class="acciones" style="justify-content:flex-end;margin-top:16px"><button id="cancelar">Cancelar</button><button class="prim" id="confirmar">Enviar recordatorio</button></div>';
+    $('cancelar').onclick = cerrarDlg;
+    $('confirmar').onclick = () => {
+      $('confirmar').disabled = true; $('confirmar').textContent = 'Enviando…';
+      run('api_enviarRecordatorioAnalista', a.correo, folios, { asunto: $('ra_asunto').value, cuerpo: $('ra_cuerpo').value })
+        .then(x => { cerrarDlg(); toast('Recordatorio enviado a ' + x.para.join(', ') + ' (' + x.casos + ' caso(s))'); cargarPlazos(); })
+        .catch(err => { fallo(err); $('confirmar').disabled = false; $('confirmar').textContent = 'Enviar recordatorio'; });
+    };
+  }).catch(err => { cerrarDlg(); fallo(err); });
+}
+
+function cargarPanorama() {
+  $('app').innerHTML = '<div class="cargando">Cargando panorama…</div>';
+  run('api_panorama').then(r => { S.pan = r; S.panF = S.panF || { fase: '', programa: '', q: '', pagina: 1 }; pintarPanorama(); }).catch(fallo);
+}
+function pintarPanorama() {
+  const r = S.pan, f = S.panF;
+  const NEG = ['rechazada', 'no_procede', 'negado', 'rechazo_vb', 'rechazo_firma_decanato', 'res_rechazo_recibida'];
+  const programas = [...new Set(r.casos.map(c => c.programa).filter(Boolean))].sort();
+  const base = r.casos.filter(c => (!f.programa || c.programa === f.programa) &&
+    (!f.q || (c.folio + ' ' + c.nombre).toLowerCase().indexOf(f.q.toLowerCase()) >= 0));
+  // Sin filtro de fase se muestran los casos en curso; «Cierre» muestra los cerrados; «Todos» muestra todo lo registrado.
+  const enFase = (c, fase) => fase === 'todos' ? true : fase ? c.fase === fase : !c.cerrado;
+  const lista = base.filter(c => enFase(c, f.fase))
+    .sort((a, b) => (a.cerrado - b.cerrado) || r.fases.indexOf(a.fase) - r.fases.indexOf(b.fase) || (b.diasHabiles || 0) - (a.diasHabiles || 0) || String(b.fecha_recepcion).localeCompare(String(a.fecha_recepcion)));
+  const n = fase => base.filter(c => enFase(c, fase)).length;
+  // Paginación (en el navegador: la lista completa ya está cargada).
+  const POR_PAGINA = 25, paginas = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
+  f.pagina = Math.min(Math.max(1, f.pagina || 1), paginas);
+  const visibles = lista.slice((f.pagina - 1) * POR_PAGINA, f.pagina * POR_PAGINA);
+  const nav = paginas > 1 ? '<div class="pan-nav"><a href="#" data-pag="' + (f.pagina - 1) + '"' + (f.pagina <= 1 ? ' class="off" aria-disabled="true"' : '') + '>‹ Anterior</a><span class="sub">Página ' + f.pagina + ' de ' + paginas + ' · ' + lista.length + ' casos · ' + ((f.pagina - 1) * POR_PAGINA + 1) + '–' + Math.min(f.pagina * POR_PAGINA, lista.length) + '</span><a href="#" data-pag="' + (f.pagina + 1) + '"' + (f.pagina >= paginas ? ' class="off" aria-disabled="true"' : '') + '>Siguiente ›</a></div>' : (lista.length ? '<div class="sub" style="margin:8px 0">' + lista.length + ' caso(s)</div>' : '');
+  const chip = (val, txt) => '<button class="chipf' + (f.fase === val ? ' act' : '') + '" data-fase="' + h(val) + '">' + h(txt) + '<span>' + n(val) + '</span></button>';
+  const pista = c => {
+    const neg = NEG.indexOf(c.estado) >= 0;
+    return '<div class="track" aria-hidden="true">' + c.ruta.map((p, k) => (k ? '<b class="' + (p.situacion !== 'pendiente' ? 'h' : '') + '"></b>' : '') +
+      '<i class="' + (p.situacion === 'hecho' ? 'h' : p.situacion === 'actual' ? (neg ? 'n' : 'a') : '') + '" title="' + h(p.etiqueta) + '"></i>').join('') + '</div>';
+  };
+  const filas = visibles.map(c => {
+    const k = c.ruta.findIndex(p => p.situacion === 'actual');
+    return '<div class="prow" tabindex="0" data-f="' + h(c.folio) + '" aria-label="Abrir expediente ' + h(c.folio) + '">' +
+      '<div style="min-width:0"><div class="mono" style="font-size:11.5px;color:var(--apagado)">' + h(c.folio) + '</div><div class="nom">' + h(c.nombre || '—') + '</div></div>' +
+      '<div class="sub" style="min-width:0">' + h(c.programa) + (c.tipo ? '<br>' + h(c.tipo) : '') + '</div>' +
+      '<div style="min-width:0">' + pista(c) + '<div class="sub">Paso ' + (k + 1) + ' de ' + c.ruta.length + ' · ' + h(c.fase) + '</div></div>' +
+      '<div style="min-width:0">' + tag(c.estado) + '<div class="sub" style="margin-top:4px">' +
+        (c.cerrado ? 'Cerrado ' + fecha(c.estado_desde) : (c.diasHabiles === null ? '' : c.diasHabiles + ' día(s) hábil(es) en este paso')) +
+        (c.analistaNombre ? '<br>Analista: ' + h(c.analistaNombre) : '') + '</div></div></div>';
+  }).join('') || '<div class="sub" style="padding:20px">No hay casos con estos filtros.</div>';
+  $('app').innerHTML = '<h2>Panorama de avance</h2><div class="resumen" style="margin-top:4px">Cada caso con su ruta de pasos: verde = cumplido, naranjo = paso actual, rojo = cierre desfavorable. Se muestran los programas que su cuenta puede ver; haga clic en un caso para abrir su expediente.</div>' +
+    '<div class="pan-f">' + chip('', 'En curso') + r.fases.map(x => chip(x, x)).join('') + chip('todos', 'Todos') +
+    '<select id="pan_prog" aria-label="Programa" style="width:auto;min-width:180px"><option value="">Todos los programas</option>' + programas.map(p => '<option' + (p === f.programa ? ' selected' : '') + '>' + h(p) + '</option>').join('') + '</select>' +
+    '<input id="pan_q" placeholder="Buscar folio o nombre" value="' + h(f.q) + '" style="width:auto;min-width:200px;flex:1"></div>' +
+    nav + '<div class="tabla">' + filas + '</div>' + nav;
+  document.querySelectorAll('[data-fase]').forEach(b => b.onclick = () => { f.fase = b.dataset.fase; f.pagina = 1; pintarPanorama(); });
+  document.querySelectorAll('[data-pag]').forEach(a => a.onclick = ev => { ev.preventDefault(); if (a.classList.contains('off')) return; f.pagina = Number(a.dataset.pag); pintarPanorama(); window.scrollTo(0, 0); });
+  $('pan_prog').onchange = e => { f.programa = e.target.value; f.pagina = 1; pintarPanorama(); };
+  $('pan_q').oninput = e => { f.q = e.target.value; f.pagina = 1; const pos = e.target.selectionStart; pintarPanorama(); $('pan_q').focus(); $('pan_q').setSelectionRange(pos, pos); };
+  document.querySelectorAll('.prow').forEach(row => { row.onclick = () => abrir(row.dataset.f); row.onkeydown = ev => { if (ev.key === 'Enter') abrir(row.dataset.f); }; });
+}
+
+/* ── Plantillas ── */
+function cargarPlantillas() {
+  $('app').innerHTML = '<div class="cargando">Cargando plantillas…</div>';
+  run('api_plantillas').then(l => { S.plantillas = l; if (!S.plSel && l.length) S.plSel = l[0].evento; pintarPlantillas(); }).catch(fallo);
+}
+function pintarPlantillas() {
+  const t = S.plantillas.find(x => x.evento === S.plSel) || {}, edita = nivel('edicion');
+  // El recordatorio a una analista reúne varios casos: tiene sus propias variables (Plazos.gs).
+  const VARS = t.evento === 'recordatorio_analista' ? ['analista', 'cantidad', 'casos', 'remitente']
+    : ['nombre', 'folio', 'programa', 'tipo', 'analista', 'contacto', 'destino_respuesta', 'firmante', 'encargo_vicedecano', 'enlace', 'enlace_panel', 'std', 'vicedecano', 'motivo', 'observacion', 'propuesta_comite', 'resolucion', 'plazo', 'enlace_rc'];
+  $('app').innerHTML = '<h2>Plantillas de correo</h2><div class="resumen" style="margin-bottom:16px">Los destinatarios son roles; el sistema los traduce a correos según Cuentas y Programas al momento de enviar.</div>' +
+    '<div style="display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px" class="grid-pl"><div class="tabla">' +
+    S.plantillas.map(p => '<div class="lista-item' + (p.evento === S.plSel ? ' sel' : '') + '" data-ev="' + h(p.evento) + '"><div class="nom">' + h(p.descripcion) + '</div><div class="sub">Para: ' + h(p.para) + (p.cc ? ' · CC: ' + h(p.cc) : '') + '</div></div>').join('') +
+    '</div><div class="tarjeta"><div class="kicker" style="color:var(--apagado)">Evento · <span class="mono">' + h(t.evento) + '</span></div><h3 style="margin-top:6px">' + h(t.descripcion) + '</h3>' +
+    '<label class="et" for="pl_a">Asunto</label><input id="pl_a" value="' + h(t.asunto) + '"' + (edita ? '' : ' disabled') + '>' +
+    '<label class="et" style="margin-top:12px" for="pl_c">Cuerpo</label><textarea id="pl_c" rows="14"' + (edita ? '' : ' disabled') + '>' + h(t.cuerpo) + '</textarea>' +
+    '<div class="vars" style="margin:8px 0">' + VARS.map(v => '<code>{' + v + '}</code>').join('') + '</div>' +
+    (t.actualizado_por ? '<div class="sub">Última edición: ' + h(t.actualizado_por) + ' · ' + fecha(t.actualizado_en) + '</div>' : '') +
+    (edita ? '<div class="acciones" style="justify-content:flex-end;margin-top:12px"><button id="pl_rest">Restaurar original</button><button class="prim" id="pl_guardar">Guardar plantilla</button></div>' : '') + '</div></div>';
+  document.querySelectorAll('[data-ev]').forEach(x => x.onclick = () => { S.plSel = x.dataset.ev; pintarPlantillas(); });
+  if (!edita) return;
+  $('pl_guardar').onclick = () => run('api_guardarPlantilla', t.evento, $('pl_a').value, $('pl_c').value).then(() => { toast('Plantilla guardada'); cargarPlantillas(); }).catch(fallo);
+  $('pl_rest').onclick = () => { if (confirm('¿Restaurar el texto original de esta plantilla?')) run('api_restaurarPlantilla', t.evento).then(() => { toast('Plantilla restaurada'); cargarPlantillas(); }).catch(fallo); };
+}
+
+/* ── Cuentas (Administración) ── */
+function cargarCuentas() {
+  $('app').innerHTML = '<div class="cargando">Cargando cuentas…</div>';
+  run('api_cuentas').then(r => { S.cuentas = r; pintarCuentas(); }).catch(fallo);
+}
+/** Tarjeta «Lo que esta cuenta ve y recibe», derivada de las reglas de envío (no de lo marcado a mano). */
+function tarjetaResumenCuenta(rs) {
+  if (!rs) return '<div class="tarjeta" style="background:var(--fondo2,#F6F5F2)"><span class="et">Lo que esta cuenta ve y recibe</span><div class="sub">Calculando…</div></div>';
+  const P = rs.programas;
+  const progs = P.todos ? 'Todos los programas.' : (P.lista.length ? P.lista.map(p => h(p)).join(' · ') + '.' : 'Ningún programa: no verá ni recibirá casos.');
+  const asig = P.asignaciones.length ? '<div class="sub" style="white-space:normal;margin-top:4px">Asignada en Configuración como ' + P.asignaciones.map(a => a.como + ' de «' + h(a.programa) + '»').join('; ') + '.</div>' : '';
+  const sinVista = P.sinVista.length ? '<div class="aviso a-amb" style="white-space:normal;margin-top:6px">Recibe copias de ' + P.sinVista.map(p => '«' + h(p) + '»').join(', ') + ' por Configuración, pero no lo tiene entre los programas que ve: en el panel no encontrará esos casos.</div>' : '';
+  const copias = rs.copias.length ? rs.copias.map(c => '<div style="margin:5px 0"><b style="font:600 12.5px Archivo,sans-serif;color:var(--tinta,#222)">' + h(c.descripcion) + '</b> <span class="mono sub" style="font-size:10.5px">' + h(c.evento) + '</span><div class="sub" style="white-space:normal">' + c.origenes.map(h).join(' · ') + '</div></div>').join('') :
+    '<div class="sub">Ningún correo: ni por rol, ni marcado, ni asignado en Configuración.</div>';
+  return '<div class="tarjeta" style="background:var(--fondo2,#F6F5F2)"><span class="et">Lo que esta cuenta ve y recibe</span>' +
+    (rs.activa ? '' : '<div class="aviso a-amb" style="white-space:normal;margin-bottom:6px">Cuenta inactiva: no entra al panel ni recibe correos mientras siga así. Abajo, lo que tendría si se activa.</div>') +
+    '<div style="font-size:13px">' + h(rs.acceso) + '</div>' +
+    '<div class="sub" style="white-space:normal;margin-top:8px"><b style="font-weight:600;color:var(--tinta,#222)">Ve:</b> ' + progs + '</div>' + asig + sinVista +
+    '<div class="sub" style="margin-top:10px"><b style="font-weight:600;color:var(--tinta,#222)">Recibe estos correos:</b></div>' + copias + '</div>';
+}
+function pintarCuentas(editando) {
+  const r = S.cuentas;
+  const NIV = { sin_acceso: 'Sin acceso (solo recibe correos)', consulta: 'Consulta', edicion: 'Edición', administracion: 'Administración' };
+  const grupo = S.ctaGrupo || '';
+  const lista = r.cuentas.filter(c => !grupo || (grupo === 'rc') === (r.rolesRC || []).indexOf(c.rol) >= 0);
+  const resDe = c => (r.resumenes || {})[String(c.correo).trim().toLowerCase()];
+  const filas = lista.map(c => { const rs = resDe(c); return '<div class="fila" style="grid-template-columns:1.4fr 1fr 1fr 1fr 70px;cursor:default"><div><div class="nom">' + h(c.nombre) + '</div><div class="sub mono">' + h(c.correo) + '</div></div>' +
+    '<div class="sub">' + h(c.rol) + '</div><div class="sub">' + h(NIV[c.nivel] || c.nivel) + '<br>' + h(rs ? (rs.programas.todos ? 'Todos los programas' : rs.programas.lista.length + ' programa(s)') : c.programas) + '</div>' +
+    '<div class="sub" style="white-space:normal">' + (rs ? (rs.copias.length ? rs.copias.map(x => h(x.evento)).join(', ') : 'Sin copias') : h(c.recibe_eventos || '—')) + '</div>' +
+    '<div><span class="tag ' + (c.activo === 'SÍ' ? 't-ok' : 't-no') + '">' + (c.activo === 'SÍ' ? 'Activa' : 'Inactiva') + '</span>' + ((r.duplicadas || []).indexOf(String(c.correo).trim().toLowerCase()) >= 0 ? '<br><span class="tag t-no" style="margin-top:4px">Duplicada</span>' : '') + '<br><button data-ed="' + c.fila + '" style="margin-top:6px;padding:5px 9px">Editar</button></div></div>'; }).join('');
+  const c = editando ? r.cuentas.find(x => String(x.fila) === String(editando)) : null, nueva = !c;
+  const v = c || { correo: '', nombre: '', rol: 'Analista', nivel: 'edicion', programas: 'todos', activo: 'SÍ', recibe_eventos: '', notas: '' };
+  const evs = String(v.recibe_eventos || '').split(',').map(x => x.trim());
+  const progSel = String(v.programas || 'todos').split(';').map(x => x.trim());
+  const form = '<div class="tarjeta" id="fcuenta"><h3>' + (nueva ? 'Agregar cuenta' : 'Editar cuenta') + '</h3>' +
+    '<label class="et" for="k_correo">Correo @usach.cl</label><input id="k_correo" class="mono" value="' + h(v.correo) + '"' + (nueva ? '' : ' disabled') + '>' +
+    '<label class="et" style="margin-top:10px" for="k_nombre">Nombre</label><input id="k_nombre" value="' + h(v.nombre) + '">' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><div><label class="et" for="k_rol">Rol</label><select id="k_rol">' + r.roles.map(x => '<option' + (x === v.rol ? ' selected' : '') + '>' + h(x) + '</option>').join('') + '</select></div>' +
+    '<div><label class="et" for="k_nivel">Nivel</label><select id="k_nivel">' + r.niveles.map(x => '<option value="' + x + '"' + (x === v.nivel ? ' selected' : '') + '>' + h(NIV[x]) + '</option>').join('') + '</select></div></div>' +
+    '<span class="et" style="margin-top:12px">Programas que ve</span><label class="chk"><input type="checkbox" id="k_todos"' + (progSel[0] === 'todos' ? ' checked' : '') + '> Todos</label>' +
+    '<div id="k_progs" style="max-height:150px;overflow:auto;' + (progSel[0] === 'todos' ? 'display:none' : '') + '">' + r.programas.map(p => '<label class="chk"><input type="checkbox" class="kp" value="' + h(p) + '"' + (progSel.indexOf(p) >= 0 ? ' checked' : '') + '> ' + h(p) + '</label>').join('') + '</div>' +
+    '<span class="et" style="margin-top:12px">Recibe copia de estos correos (además de los de su rol)</span><div style="max-height:150px;overflow:auto">' +
+    r.eventos.map(ev => '<label class="chk"><input type="checkbox" class="ke" value="' + h(ev) + '"' + (evs.indexOf(ev) >= 0 ? ' checked' : '') + '> <span style="font-size:12.5px">' + h((r.eventosDesc || {})[ev] || ev) + '</span> <span class="mono sub" style="font-size:10.5px">' + h(ev) + '</span></label>').join('') + '</div>' +
+    '<label class="chk" style="margin-top:10px"><input type="checkbox" id="k_activo"' + (v.activo === 'SÍ' ? ' checked' : '') + '> Cuenta activa</label>' +
+    '<label class="et" style="margin-top:10px" for="k_notas">Notas</label><input id="k_notas" value="' + h(v.notas) + '">' +
+    '<div id="k_resumen" style="margin-top:14px">' + tarjetaResumenCuenta(nueva ? null : resDe(v)) + '</div>' +
+    (!nueva && (r.duplicadas || []).indexOf(String(v.correo).trim().toLowerCase()) >= 0 ? '<div class="aviso a-amb" style="white-space:normal;margin-top:10px">Hay más de un registro con este correo (fila ' + h(v.fila) + ' de la hoja «Cuentas»). Al ingresar se usa el primero; elimine el sobrante.</div>' : '') +
+    '<div class="acciones" style="justify-content:flex-end;margin-top:14px">' + (nueva ? '' : '<button id="k_eliminar" style="margin-right:auto;color:#8A3D2E">Eliminar</button><button id="k_nueva">Nueva cuenta</button><button id="k_aviso">Enviar enlace de acceso</button>') + '<button class="prim" id="k_guardar">' + (nueva ? 'Crear cuenta' : 'Guardar') + '</button></div></div>';
+  $('app').innerHTML = '<h2>Cuentas</h2><div class="resumen" style="margin-bottom:16px">El ingreso es con la cuenta Google USACH; aquí se decide qué puede hacer cada persona y qué correos recibe. Los cambios rigen desde la siguiente acción de esa persona. La cuenta institucional (' + h(r.duenia) + ') es administradora fija.</div>' +
+    '<div class="pan-f">' + [['', 'Todas'], ['vi', 'Vicedecanato'], ['rc', 'Registro Curricular']].map(g => '<button class="chipf' + (grupo === g[0] ? ' act' : '') + '" data-grupo="' + g[0] + '">' + g[1] + '<span>' + r.cuentas.filter(c => !g[0] || (g[0] === 'rc') === (r.rolesRC || []).indexOf(c.rol) >= 0).length + '</span></button>').join('') + '</div>' +
+    (grupo === 'rc' ? '<div class="aviso a-teal" style="white-space:normal;margin-bottom:12px"><b>Cuentas de Registro Curricular.</b> Tres tipos de cuenta (rol): «Registro Curricular» para la registradora curricular; «Analista de Registro Curricular» para sus analistas; y «Cuenta de Registro Curricular del programa» para el correo de RC propio de un programa. Las analistas y las cuentas de programa se asignan a cada programa en Configuración, y reciben copia de las comunicaciones de sus casos; lo que recibe una analista llega también a Registro Curricular. ' +
+      '«Programas que ve» = Todos, o solo los programas de esa cuenta (cuenta por programa: recibe copias y ve casos solo de esos programas). ' +
+      'Nivel «Consulta» para ver el Panorama y los expedientes (sin fundamentación ni archivos); «Sin acceso» para recibir solo copias. ' +
+      'En «Recibe copia de estos correos» marque los mensajes que debe recibir (p. ej., CAE admisible y CAE rechazada).</div>' : '') +
+    '<div class="grid2"><div class="tabla">' + (filas || '<div class="sub" style="padding:16px">Sin cuentas en este grupo.</div>') + '</div><div class="lado">' + form + '</div></div>';
+  document.querySelectorAll('[data-grupo]').forEach(b => b.onclick = () => { S.ctaGrupo = b.dataset.grupo; pintarCuentas(); });
+  document.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => pintarCuentas(b.dataset.ed));
+  const datosForm = () => ({ correo: $('k_correo').value, nombre: $('k_nombre').value, rol: $('k_rol').value, nivel: $('k_nivel').value,
+    programas: $('k_todos').checked ? 'todos' : [...document.querySelectorAll('.kp:checked')].map(x => x.value).join('; '),
+    activo: $('k_activo').checked ? 'SÍ' : 'NO', recibe_eventos: [...document.querySelectorAll('.ke:checked')].map(x => x.value).join(', '), notas: $('k_notas').value });
+  // La tarjeta «ve y recibe» se recalcula con las reglas del servidor cada vez que cambia el formulario (sin guardar).
+  const refrescarResumen = () => {
+    clearTimeout(refrescarResumen._t);
+    refrescarResumen._t = setTimeout(() => {
+      const d = datosForm(), marca = JSON.stringify(d);
+      refrescarResumen._marca = marca;
+      run('api_resumenCuenta', d).then(rs => { if (refrescarResumen._marca === marca && $('k_resumen')) $('k_resumen').innerHTML = tarjetaResumenCuenta(rs); }).catch(fallo);
+    }, 350);
+  };
+  $('k_todos').onchange = e => { $('k_progs').style.display = e.target.checked ? 'none' : ''; refrescarResumen(); };
+  ['k_rol', 'k_nivel', 'k_activo', 'k_correo'].forEach(id => { $(id).onchange = refrescarResumen; });
+  document.querySelectorAll('.kp, .ke').forEach(x => { x.onchange = refrescarResumen; });
+  if (nueva) refrescarResumen();
+  if ($('k_nueva')) $('k_nueva').onclick = () => pintarCuentas();
+  if ($('k_aviso')) $('k_aviso').onclick = () => run('api_avisarCuenta', v.correo).then(() => toast('Enlace enviado a ' + v.correo)).catch(fallo);
+  if ($('k_eliminar')) $('k_eliminar').onclick = () => {
+    if (!confirm('¿Eliminar el registro de ' + v.correo + ' (fila ' + v.fila + ')? La persona pierde el acceso y las copias de esta cuenta. Quedará anotado en la bitácora.\n\nSi solo quiere suspenderla, desmarque «Cuenta activa» en vez de eliminar.')) return;
+    $('k_eliminar').disabled = true;
+    run('api_eliminarCuenta', v.correo, v.fila).then(res => { toast('Cuenta eliminada' + (res.quedan ? ' · quedan ' + res.quedan + ' registro(s) con ese correo' : '')); cargarCuentas(); })
+      .catch(err => { fallo(err); $('k_eliminar').disabled = false; });
+  };
+  $('k_guardar').onclick = () => {
+    const datos = datosForm();
+    if (!datos.programas) return toast('Seleccione al menos un programa o «Todos»', true);
+    // Un doble clic no debe crear dos registros: el botón se bloquea hasta que el servidor responda.
+    const b = $('k_guardar'); if (b.disabled) return;
+    b.disabled = true; b.textContent = nueva ? 'Creando…' : 'Guardando…';
+    run('api_guardarCuenta', datos, nueva).then(res => {
+      toast(res.sinCambios ? 'Sin cambios' : (nueva ? 'Cuenta creada' : 'Cuenta actualizada') + (res.notificada ? ' · aviso enviado a ' + datos.correo.trim().toLowerCase() : ''));
+      cargarCuentas();
+    }).catch(err => { fallo(err); b.disabled = false; b.textContent = nueva ? 'Crear cuenta' : 'Guardar'; });
+  };
+}
+
+/* ── Verificación de la migración (Configuración → Migración) ──
+   La verificación tarda varios segundos; la respuesta puede llegar cuando ya se cambió de pestaña y el botón no existe. */
+function botonMig(texto, deshabilitado) { const b = $('mig_ok'); if (b) { b.disabled = deshabilitado; b.textContent = texto; } }
+function verificarMigracionPanel() {
+  botonMig('Verificando…', true);
+  run('api_verificarMigracion').then(v => { botonMig('Verificar migración', false); mostrarVerificacion(v); })
+    .catch(err => { fallo(err); botonMig('Verificar migración', false); });
+}
+/* Rastros de folios sin solicitud (pruebas eliminadas): bitácora, archivos o carpeta cuyo folio ya no existe en «Solicitudes». */
+function buscarRastros() {
+  const b = $('ras_ok'); if (b) { b.disabled = true; b.textContent = 'Buscando…'; }
+  run('api_rastrosFolios').then(r => {
+    if (b) { b.disabled = false; b.textContent = 'Buscar rastros'; }
+    const caja = $('ras_lista'); if (!caja) return;
+    if (!r.rastros.length) { caja.innerHTML = '<div class="aviso a-teal" style="white-space:normal;margin-top:8px">Sin rastros: todo folio con bitácora, archivos o carpeta tiene su solicitud. Próximo folio: <b>' + h(r.proximoFolio) + '</b>.</div>'; return; }
+    caja.innerHTML = '<div class="aviso a-amb" style="white-space:normal;margin-top:8px">' + r.rastros.length + ' folio(s) con rastros y sin solicitud. Mientras existan, esos números no se vuelven a asignar (próximo folio: <b>' + h(r.proximoFolio) + '</b>). Purgue solo los que eran pruebas.</div>' +
+      r.rastros.map(x => '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--fila)"><div style="min-width:0"><div class="mono" style="font-weight:600">' + h(x.folio) + '</div><div class="sub" style="white-space:normal">' + x.bitacora + ' fila(s) de bitácora · ' + x.archivos + ' de archivos' + (x.carpeta_id ? ' · carpeta en Drive' : '') + (x.ultimo ? '<br>Última entrada' + (x.fecha ? ' (' + h(fecha(x.fecha)) + ')' : '') + ': ' + h(x.ultimo) : '') + '</div></div>' +
+        '<button data-purga="' + h(x.folio) + '" style="color:#8A3D2E;flex-shrink:0">Purgar</button></div>').join('');
+    caja.querySelectorAll('[data-purga]').forEach(bt => bt.onclick = () => {
+      const f = bt.dataset.purga;
+      const motivo = prompt('Purgar los rastros del folio ' + f + ' (bitácora, archivos y carpeta). Solo para pruebas o residuos sin caso real. Indique el motivo:');
+      if (motivo === null) return;
+      if (!motivo.trim()) return toast('Indique el motivo', true);
+      if (!confirm('¿Purgar definitivamente los rastros de ' + f + '? La carpeta va a la papelera de Drive; las filas de bitácora y archivos se borran.')) return;
+      bt.disabled = true;
+      run('api_purgarRastros', f, motivo.trim()).then(x => { toast('Rastros de ' + f + ' purgados (' + x.bitacora + ' bitácora, ' + x.archivos + ' archivos' + (x.carpeta ? ', carpeta' : '') + ')'); buscarRastros(); })
+        .catch(err => { fallo(err); bt.disabled = false; });
+    });
+  }).catch(err => { fallo(err); if (b) { b.disabled = false; b.textContent = 'Buscar rastros'; } });
+}
+function mostrarVerificacion(v) {
+  const r = v.resumen;
+  const huerfanas = v.diferencias.filter(d => d.campo === 'solicitud').length;
+  const colisiones = v.diferencias.filter(d => d.campo === 'fila_respuesta').length; // misma fila, fila vacía o inexistente
+  const filas = v.diferencias.map(d => '<tr><td class="mono">' + h(d.fila) + '</td><td class="mono">' + h(d.folio) + '</td><td>' + h(d.campo) + '</td><td>' + h(d.original) + '</td><td>' + h(d.sistema) + '</td><td class="sub" style="white-space:normal">' + h(d.tipo) + (d.nota ? ' · ' + h(d.nota) : '') + '</td></tr>').join('');
+  $('dlg').innerHTML = '<div class="kicker" style="color:var(--apagado)">Verificación de la migración</div><h3 style="margin-top:6px">' + r.filas + ' filas con datos · ' + r.migradas + ' con solicitud · ' + r.nuevas + ' del formulario web</h3>' +
+    '<div class="aviso ' + (r.formulario ? 'a-amb' : 'a-teal') + '" style="white-space:normal;margin:10px 0">' + (r.diferencias ? r.diferencias + ' diferencia(s): <b>' + r.formulario + '</b> en datos del formulario y ' + r.gestion + ' en datos de gestión (estado, analista, N° STD, comentarios, resolución), que pueden haberse editado después en el panel.' : 'Sin diferencias: la planilla original y el sistema coinciden.') + ' El detalle quedó en la hoja «' + h(v.hoja) + '» de la planilla.</div>' +
+    (filas ? '<div style="max-height:50vh;overflow:auto"><table style="width:100%;border-collapse:collapse;font:400 12px Archivo,sans-serif"><thead><tr style="text-align:left"><th>Fila</th><th>Folio</th><th>Campo</th><th>Planilla original</th><th>Sistema</th><th>Tipo · nota</th></tr></thead><tbody>' + filas + '</tbody></table></div>' : '') +
+    (r.formulario ? '<div class="aviso a-teal" style="white-space:normal;margin-top:10px">Si las diferencias se repiten fila tras fila (los datos del sistema coinciden con la fila siguiente o anterior), en la hoja de respuestas se insertaron, borraron u ordenaron filas después de la migración. «Realinear filas» vuelve a enlazar cada solicitud con su fila por correo verificado o nombre, sin tocar los datos.</div>' : '') +
+    (colisiones ? '<div class="aviso a-rojo" style="white-space:normal;margin-top:10px">' + colisiones + ' solicitud(es) apuntan a una fila repetida, vacía o inexistente. «Reparar importación» elimina las solicitudes importadas que solo duplican un folio atascado (sin trámite propio), restaura el folio en la planilla y realinea; luego, si quedan filas sin solicitud, podrá importarlas.</div>' : '') +
+    (huerfanas && !colisiones ? '<div class="aviso a-amb" style="white-space:normal;margin-top:10px">' + huerfanas + ' fila(s) de la hoja de respuestas sin solicitud en el sistema. «Importar filas» crea una solicitud por cada una con el estado que tenga la planilla, marcada «Por revisar» y sin correo al estudiante; si el folio ya está en uso se asigna el siguiente y se anota el original. Realinee primero.</div>' : '') +
+    '<div class="acciones" style="justify-content:flex-end;margin-top:14px">' + (r.formulario ? '<button id="mig_realinear">Realinear filas</button>' : '') + (colisiones ? '<button id="mig_reparar" class="ambar">Reparar importación</button>' : '') + (huerfanas && !colisiones ? '<button id="mig_importar">Importar ' + huerfanas + ' fila(s)</button>' : '') + '<button class="prim" id="mig_cerrar">Cerrar</button></div>';
+  $('fondo').style.display = 'flex'; $('mig_cerrar').onclick = cerrarDlg;
+  const brp = $('mig_reparar');
+  if (brp) brp.onclick = () => {
+    if (!confirm('¿Reparar? Se eliminarán las solicitudes importadas que solo duplican un folio atascado (sin trámite propio) y se realinearán las filas. Quedará en la bitácora.')) return;
+    brp.disabled = true; brp.textContent = 'Reparando…';
+    run('api_repararImportacion').then(x => {
+      toast((x.deshechas.length ? 'Eliminadas ' + x.deshechas.map(d => d.folio).join(', ') + ' · ' : 'Nada que eliminar · ') + x.realineado.realineadas.length + ' realineada(s)' + (x.realineado.pendientes.length ? ' · ' + x.realineado.pendientes.length + ' sin resolver' : ''));
+      cerrarDlg(); verificarMigracionPanel();
+    }).catch(err => { fallo(err); if (document.body.contains(brp)) { brp.disabled = false; brp.textContent = 'Reparar importación'; } });
+  };
+  const bi = $('mig_importar');
+  if (bi) bi.onclick = () => {
+    if (!confirm('¿Crear ' + huerfanas + ' solicitud(es) a partir de las filas sin solicitud? Quedarán «Por revisar»; no se envía ningún correo.')) return;
+    bi.disabled = true; bi.textContent = 'Importando…';
+    run('api_importarFilasSinSolicitud').then(x => {
+      toast(x.importadas.length + ' solicitud(es) importada(s): ' + x.importadas.map(i => i.folio).join(', '));
+      cerrarDlg(); verificarMigracionPanel();
+    }).catch(err => { fallo(err); if (document.body.contains(bi)) { bi.disabled = false; bi.textContent = 'Importar ' + huerfanas + ' fila(s)'; } });
+  };
+  const br = $('mig_realinear');
+  if (br) br.onclick = () => {
+    br.disabled = true; br.textContent = 'Realineando…';
+    run('api_realinearMigracion').then(x => {
+      toast(x.realineadas.length + ' solicitud(es) realineada(s)' + (x.pendientes.length ? ' · ' + x.pendientes.length + ' sin resolver' : ''));
+      if (x.filasSinSolicitud.length) toast('Filas sin solicitud en el sistema: ' + x.filasSinSolicitud.join(', '), true);
+      cerrarDlg(); verificarMigracionPanel(); // vuelve a verificar aunque ya no se esté en Configuración
+    }).catch(err => { fallo(err); if (document.body.contains(br)) { br.disabled = false; br.textContent = 'Realinear filas'; } });
+  };
+}
+
+/* ── Configuración ── */
+function tarjetaFeriados(f) {
+  f = f || {};
+  const fuente = /official/.test(f.fuente || '') ? 'calendario oficial de feriados de Chile (Google)' : f.fuente ? 'calendario de feriados de Chile (Google)' : '';
+  const lista = (f.proximos || []).map(x => '<div style="display:flex;gap:10px;margin-bottom:4px"><span class="mono" style="font-size:11.5px;min-width:84px">' + h(fecha(x.fecha + 'T12:00:00')) + '</span><span class="sub" style="white-space:normal">' + h(x.titulo) + '</span></div>').join('');
+  return '<div class="tarjeta"><h3>Feriados (automáticos)</h3>' +
+    (f.total ? lista : '<div class="resumen">Aún no hay feriados cargados: los plazos cuentan de lunes a viernes.</div>') +
+    '<div class="sub" style="white-space:normal;margin-top:10px">Se obtienen solos' + (fuente ? ' del ' + fuente : '') + ' y se renuevan cada mes; no requieren mantenimiento.' +
+    (f.actualizado ? ' Última actualización: ' + h(fecha(f.actualizado)) + '.' : '') + '</div>' +
+    (f.error ? '<div class="aviso a-amb" style="margin-top:8px">No se pudo consultar el calendario en el último intento' + (f.total ? '; se usa la lista guardada' : '') + '.</div>' : '') + '</div>';
+}
+/* Actualización de la planilla tras publicar código nuevo (administración). Normalmente ocurre sola al abrir el panel; si quedó
+   pendiente o falló, se avisa arriba y se puede aplicar desde aquí, sin entrar a la planilla con la cuenta institucional. */
+function pintarAvisoActualizacion() {
+  const a = S.ini && S.ini.actualizacion, caja = $('act_aviso');
+  if (!a || !a.pendiente || !nivel('administracion')) { caja.hidden = true; return; }
+  caja.hidden = false;
+  caja.innerHTML = 'La planilla no está al día con la última versión publicada' + (a.error ? ' (la actualización automática falló: ' + h(a.error) + ')' : '') +
+    '. <button id="act_ir" style="margin-left:8px;padding:5px 10px">Aplicar actualización</button>';
+  $('act_ir').onclick = aplicarActualizacion;
+}
+function aplicarActualizacion() {
+  document.querySelectorAll('#act_ir,#act_cfg').forEach(b => { b.disabled = true; b.textContent = 'Aplicando…'; });
+  run('api_aplicarActualizacion').then(r => {
+    S.ini.actualizacion = { pendiente: false, error: '' }; pintarAvisoActualizacion();
+    $('dlg').innerHTML = '<div class="kicker" style="color:var(--apagado)">Actualización de la planilla</div><div style="font:800 18px Archivo,sans-serif;margin:6px 0 12px">' + (r.cambios.length ? 'Actualización aplicada' : 'La planilla ya estaba al día') + '</div>' +
+      (r.cambios.length ? '<ul style="font:400 13.5px/1.55 Archivo,sans-serif;padding-left:20px;margin:0">' + r.cambios.map(c => '<li>' + h(c) + '</li>').join('') + '</ul>' : '<p class="resumen">No había nada que cambiar.</p>') +
+      '<div class="acciones" style="justify-content:flex-end;margin-top:16px"><button class="prim" id="cancelar">Cerrar</button></div>';
+    $('fondo').style.display = 'flex';
+    $('cancelar').onclick = () => { cerrarDlg(); if (S.vista === 'config') cargarConfig(); };
+  }).catch(err => {
+    fallo(err);
+    run('api_inicio').then(i => { if (i.acceso) { S.ini.actualizacion = i.actualizacion; pintarAvisoActualizacion(); } }).catch(() => {});
+    document.querySelectorAll('#act_cfg').forEach(b => { b.disabled = false; b.textContent = 'Aplicar actualización'; });
+  });
+}
+function cargarConfig() {
+  $('app').innerHTML = '<div class="cargando">Cargando configuración…</div>';
+  run('api_config').then(r => { S.config = r; pintarConfig(); }).catch(fallo);
+}
+// Solo lectura: replica la cuenta activa con rol Vicedecano/a. Se cambia en «Cuentas» (nombre, rol o activo), no aquí.
+function tarjetaVicedecano(v) {
+  v = v || {};
+  const aviso = !v.activas ? '<div class="sub" style="white-space:normal;color:var(--alerta,#9a5b00)">No hay cuenta activa con rol Vicedecano/a: nadie puede registrar el V°B° directamente.</div>'
+    : v.activas > 1 ? '<div class="sub" style="white-space:normal;color:var(--alerta,#9a5b00)">Hay ' + v.activas + ' cuentas activas con rol Vicedecano/a; se muestra la primera. Deje solo una en «Cuentas».</div>' : '';
+  return '<div class="tarjeta" id="vd_tarjeta"><h3>Vicedecano/a</h3>' +
+    '<div class="et">Nombre (aparece en los correos)</div><div id="vd_nombre" style="margin-bottom:8px">' + h(v.nombre || '—') + '</div>' +
+    '<div class="et">Cuenta</div><div id="vd_correo" class="mono" style="margin-bottom:8px">' + h(v.correo || '—') + '</div>' + aviso +
+    '<div class="sub" style="white-space:normal;margin-top:6px">Se toma de la cuenta con rol Vicedecano/a. Para cambiarlo, edite esa cuenta en «Cuentas».</div></div>';
+}
+function selRC(i, k, valor, lista, vacio) {
+  lista = (lista || []).slice();
+  if (valor && !lista.some(c => c.correo === valor)) lista.push({ correo: valor, nombre: valor + ' (sin cuenta activa)' });
+  return '<span style="display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center"><select data-i="' + i + '" data-k="' + k + '" data-rc="1" style="width:auto;min-width:220px;font-size:12.5px" aria-label="' + h(vacio.split(':')[0]) + '"><option value="">' + h(vacio) + '</option>' +
+    lista.map(c => '<option value="' + h(c.correo) + '"' + (c.correo === valor ? ' selected' : '') + '>' + h(c.nombre) + '</option>').join('') +
+    '<option value="__nueva">+ Añadir nueva (' + h(vacio.split(':')[0]) + ')…</option></select>' +
+    '<span data-nueva="' + i + '-' + k + '" style="display:none;gap:6px;flex-wrap:wrap"><input data-nn="' + i + '-' + k + '" placeholder="Nombre · ' + h(vacio.split(':')[0]) + '" aria-label="Nombre · ' + h(vacio.split(':')[0]) + '" style="width:230px;font-size:12.5px">' +
+    '<input data-nc="' + i + '-' + k + '" class="mono" placeholder="correo@usach.cl" aria-label="Correo de la nueva cuenta" style="width:200px;font-size:12.5px"></span></span>';
+}
+function pintarConfig() {
+  const r = S.config, adm = nivel('administracion'), ed = nivel('edicion');
+  const estadoProg = p => '<span class="tag ' + (p.activo === 'SÍ' ? 't-ok' : 't-no') + '" title="' + (p.activo === 'SÍ' ? 'Se ofrece en el formulario web' : 'No se ofrece en el formulario web; sus casos siguen visibles') + '">' + (p.activo === 'SÍ' ? 'Activo' : 'Inactivo') + '</span>';
+  const filas = r.programas.slice().sort((a, b) => (b.activo === 'SÍ') - (a.activo === 'SÍ') || String(a.programa).localeCompare(String(b.programa))).map(p => [p, r.programas.indexOf(p)]).map(([p, i]) => '<div class="fila" style="grid-template-columns:1.5fr 1.2fr 1fr 110px 70px;cursor:default' + (p.activo === 'SÍ' ? '' : ';opacity:.65') + '"><div class="nom" style="font-size:13px">' + h(p.programa) + (p.en_curso ? '<div class="sub">' + p.en_curso + ' caso(s) en curso</div>' : '') + '</div>' +
+    (adm ? '<input data-i="' + i + '" data-k="correo_direccion" class="mono" style="font-size:12px" value="' + h(p.correo_direccion) + '" placeholder="dirección@usach.cl">' +
+      '<select data-i="' + i + '" data-k="analista"><option value="">Sin asignar</option>' + S.ini.analistas.map(a => '<option value="' + h(a.correo) + '"' + (a.correo === p.analista ? ' selected' : '') + '>' + h(a.nombre) + '</option>').join('') + '</select>' +
+      '<div>' + estadoProg(p) + '<br><button data-act="' + i + '" style="margin-top:4px;padding:4px 8px;font-size:11.5px' + (p.activo === 'SÍ' ? ';color:#8A3D2E' : '') + '">' + (p.activo === 'SÍ' ? 'Desactivar' : 'Reactivar') + '</button></div><button data-gp="' + i + '" style="padding:6px 9px">Guardar</button>'
+      : ed ? '<input data-i="' + i + '" data-k="correo_direccion" class="mono" style="font-size:12px" value="' + h(p.correo_direccion) + '" placeholder="dirección@usach.cl" aria-label="Correo de dirección de ' + h(p.programa) + '">' +
+        '<div class="sub">' + h(p.analista || '—') + '</div><div>' + estadoProg(p) + '</div><button data-gc="' + i + '" style="padding:6px 9px">Guardar</button>'
+      : '<div class="sub mono">' + h(p.correo_direccion || '—') + '</div><div class="sub">' + h(p.analista || '—') + '</div><div>' + estadoProg(p) + '</div><div></div>') +
+    // Registro Curricular del programa: reciben copia de las comunicaciones del caso (parámetro eventos_copia_rc).
+    '<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:-2px">' +
+      '<span class="et" style="margin:0">Registro Curricular</span>' +
+      (adm ? selRC(i, 'analista_rc', p.analista_rc, r.analistasRC, 'Analista de RC: sin asignar') + selRC(i, 'cuenta_rc', p.cuenta_rc, r.cuentasRC, 'Cuenta RC del programa: sin asignar')
+        : '<span class="sub">Analista: ' + h(p.analista_rc || '—') + ' · Cuenta del programa: ' + h(p.cuenta_rc || '—') + '</span>') +
+    '</div></div>').join('');
+  const pars = r.parametros.map(p => '<div style="margin-bottom:12px"><label class="et" for="p_' + h(p.clave) + '">' + h(p.clave) + '</label><input id="p_' + h(p.clave) + '" data-clave="' + h(p.clave) + '" value="' + h(p.valor) + '"' + (adm ? '' : ' disabled') + '><div class="sub" style="white-space:normal">' + h(p.descripcion) + '</div></div>').join('');
+  $('app').innerHTML = '<h2>Configuración</h2><div class="resumen" style="margin-bottom:16px">Cada programa define a quién llegan los correos para «Dirección de programa», qué analista recibe las solicitudes nuevas y qué analista y cuenta de Registro Curricular reciben copia de las comunicaciones del caso (las listadas en el parámetro <span class="mono">eventos_copia_rc</span>; lo que recibe la analista de Registro Curricular llega también a Registro Curricular). Las cuentas de Registro Curricular se crean en «Cuentas».</div>' +
+    '<div class="grid2"><div class="pila"><div class="tabla"><div class="fila enc" style="grid-template-columns:1.5fr 1.2fr 1fr 110px 70px"><div>Programa</div><div>Correo dirección</div><div>Analista</div><div>Estado</div><div></div></div>' + filas + '</div>' +
+    (adm ? '<div class="tarjeta"><h3>Agregar programa</h3><div style="display:grid;grid-template-columns:1.5fr 1fr auto;gap:8px"><input id="np_nombre" placeholder="Nombre exacto, como aparece en el Formulario"><input id="np_correo" class="mono" placeholder="dirección@usach.cl"><button class="prim" id="np_ok">Agregar</button></div><div class="sub" style="white-space:normal;margin-top:6px">Si agrega un programa aquí, agréguelo también como opción en el Formulario de Google.</div></div>' : '') +
+    '</div><div class="lado pila"><div class="tarjeta"><h3>Parámetros</h3>' + pars + (adm ? '<button class="prim" id="par_ok" style="width:100%">Guardar parámetros</button>' : '') + '</div>' +
+    tarjetaVicedecano(r.vicedecano) +
+    (adm ? '<div class="tarjeta" id="mig_tarjeta"><h3>Migración</h3><div class="sub" style="white-space:normal;margin-bottom:10px">Compara cada fila de la planilla original (hoja de respuestas) con su solicitud en el sistema: datos del formulario y datos de gestión.</div><button id="mig_ok" style="width:100%">Verificar migración</button>' +
+      '<div style="margin-top:14px;border-top:1px solid var(--fila);padding-top:12px"><span class="et">Folios sin solicitud</span><div class="sub" style="white-space:normal;margin-bottom:8px">Rastros de pruebas o eliminaciones a medias: bitácora, archivos o carpeta de un folio que ya no tiene solicitud. Esos números no se reutilizan mientras existan.</div><button id="ras_ok" style="width:100%">Buscar rastros</button><div id="ras_lista"></div></div></div>' : '') +
+    tarjetaFeriados(r.feriados) +
+    (adm ? '<div class="tarjeta"><h3>Actualización de la planilla</h3><div class="sub" style="white-space:normal;margin-bottom:10px">Tras publicar una versión nueva, la planilla se pone al día sola al abrir el panel (columnas, parámetros, plantillas de correo y sus destinatarios). Si algo no se ve actualizado, aplíquelo aquí: hace lo mismo que el menú «CAE → Actualizar» de la planilla y muestra qué cambió.' +
+      (S.ini.actualizacion && S.ini.actualizacion.pendiente ? ' <b style="color:#94571B">Hay una actualización pendiente' + (S.ini.actualizacion.error ? ': ' + h(S.ini.actualizacion.error) : '') + '.</b>' : '') +
+      '</div><button class="prim" id="act_cfg">Aplicar actualización</button></div>' : '') + '</div></div>';
+  document.querySelectorAll('[data-gc]').forEach(b => b.onclick = () => {
+    const i = b.dataset.gc, el = document.querySelector('[data-i="' + i + '"][data-k="correo_direccion"]');
+    run('api_guardarCorreoPrograma', r.programas[i].programa, el.value).then(() => { toast('Correo de dirección guardado'); cargarConfig(); }).catch(fallo);
+  });
+  if (!adm) return;
+  $('mig_ok').onclick = verificarMigracionPanel;
+  $('act_cfg').onclick = aplicarActualizacion;
+  $('ras_ok').onclick = buscarRastros;
+  document.querySelectorAll('select[data-rc]').forEach(sel => sel.onchange = () => {
+    const caja = document.querySelector('[data-nueva="' + sel.dataset.i + '-' + sel.dataset.k + '"]');
+    const nueva = sel.value === '__nueva';
+    caja.style.display = nueva ? 'inline-flex' : 'none';
+    if (nueva) caja.querySelector('input').focus();
+  });
+  document.querySelectorAll('[data-gp]').forEach(b => b.onclick = () => {
+    const i = b.dataset.gp, p = Object.assign({}, r.programas[i]);
+    document.querySelectorAll('[data-i="' + i + '"]').forEach(el => { p[el.dataset.k] = el.type === 'checkbox' ? (el.checked ? 'SÍ' : 'NO') : el.value; });
+    p.activo = r.programas[i].activo; // activar/desactivar tiene su propio botón
+    for (const k of ['analista_rc', 'cuenta_rc']) {
+      if (p[k] !== '__nueva') continue;
+      const nn = document.querySelector('[data-nn="' + i + '-' + k + '"]').value.trim(), nc = document.querySelector('[data-nc="' + i + '-' + k + '"]').value.trim();
+      if (!nn || !nc) return toast('Escriba nombre y correo de la nueva cuenta de Registro Curricular', true);
+      p['nuevo_' + k] = { nombre: nn, correo: nc }; p[k] = '';
+    }
+    run('api_guardarPrograma', p, false).then(() => { toast('Programa guardado'); cargarConfig(); }).catch(fallo);
+  });
+  document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+    const p = r.programas[b.dataset.act], desactivar = p.activo === 'SÍ';
+    const msj = desactivar
+      ? '¿Desactivar «' + p.programa + '»? Dejará de ofrecerse en el formulario web para solicitudes nuevas.' + (p.en_curso ? ' Sus ' + p.en_curso + ' caso(s) en curso siguen visibles y se tramitan igual.' : '') + ' Se puede reactivar cuando quiera.'
+      : '¿Reactivar «' + p.programa + '»? Volverá a ofrecerse en el formulario web.';
+    if (!confirm(msj)) return;
+    b.disabled = true;
+    run('api_activarPrograma', p.programa, desactivar ? 'NO' : 'SÍ').then(() => { toast(desactivar ? 'Programa desactivado' : 'Programa reactivado'); cargarConfig(); }).catch(err => { fallo(err); b.disabled = false; });
+  });
+  $('np_ok').onclick = () => run('api_guardarPrograma', { programa: $('np_nombre').value, correo_direccion: $('np_correo').value, analista: '', activo: 'SÍ' }, true).then(() => { toast('Programa agregado'); cargarConfig(); }).catch(fallo);
+  $('par_ok').onclick = () => {
+    const v = {}; document.querySelectorAll('[data-clave]').forEach(el => { v[el.dataset.clave] = el.value; });
+    run('api_guardarParametros', v).then(() => { toast('Parámetros guardados'); cargarConfig(); }).catch(fallo);
+  };
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('visor').classList.contains('abierto')) cerrarVisor(); else cerrarDlg(); } });
+$('v_cerrar').onclick = cerrarVisor;
+$('v_volver').onclick = () => { if (V.zip) pintarZip(V.zip.id, V.zip); };
+$('visor').onclick = e => { if (e.target === $('visor')) cerrarVisor(); };
+</script>
+</body>
+</html>

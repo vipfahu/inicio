@@ -3,6 +3,7 @@
  *   …/exec                 → Panel del equipo (según la matriz «Cuentas»)
  *   …/exec?v=solicitud     → Formulario de solicitud para estudiantes (requiere cuenta USACH)
  *   …/exec?v=seguimiento   → Seguimiento para estudiantes (ven solo sus propias solicitudes)
+ *   …&vista=original       → la misma página con el diseño anterior al rediseño (archivos «…Original.html»)
  * Publicación: «Ejecutar como: yo (cuenta institucional)» · «Quién tiene acceso: cualquier usuario de usach.cl».
  */
 
@@ -14,7 +15,9 @@ function doGet(e) {
     solicitud: ['Solicitud', 'Solicitud CAE · Vicedecanato de Investigación y Postgrado FAHU']
   };
   const r = rutas[v] || ['Panel', 'Panel CAE · Vicedecanato de Investigación y Postgrado'];
-  const t = HtmlService.createTemplateFromFile(r[0]);
+  // ?vista=original sirve la versión anterior al rediseño (PanelOriginal, SolicitudOriginal, SeguimientoOriginal): misma lógica y mismos permisos.
+  const original = e && e.parameter && e.parameter.vista === 'original';
+  const t = HtmlService.createTemplateFromFile(r[0] + (original ? 'Original' : ''));
   t.folioInicial = (e && e.parameter && e.parameter.folio) || '';
   t.url = urlPanel_();
   return t.evaluate()

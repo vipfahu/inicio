@@ -384,3 +384,8 @@ node --test concesiones-excepcion/apps-script/tests/*.test.js
 sesiones y disparadores (`tests/simulador.js`), con un escenario sintético que reproduce los problemas de la planilla original
 (folio guardado como fecha, folio duplicado, folio vacío, estados en conflicto, «En trámite», tipos en texto libre). El simulador no
 reemplaza la prueba real del paso 7.
+
+
+## Vista original (dic 2026)
+
+`…/exec?vista=original` (y `?v=solicitud&vista=original`, `?v=seguimiento&vista=original`) sirve la versión anterior al rediseño del 2 de diciembre de 2026 desde `PanelOriginal.html`, `SolicitudOriginal.html` y `SeguimientoOriginal.html`. Usa las mismas funciones `api_*` y los mismos permisos. Estos tres archivos no se reemplazan en rediseños posteriores.

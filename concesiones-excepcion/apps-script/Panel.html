@@ -4,12 +4,12 @@
 <base target="_top">
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Spectral:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root{--tinta:#3A4450;--tinta2:#5A6470;--apagado:#8A8272;--deshab:#A8A192;--borde:#E8E4DA;--campo:#E0DCD0;--fila:#F0EDE4;
     --fondo:#F1EFE8;--fcampo:#FAF9F5;--teal:#007E80;--teal2:#00A0A0;--naranja:#EF7A00;--verde:#2F6B4F;--rojo:#8A3D2E}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--fondo);color:var(--tinta);font-family:Spectral,Georgia,serif}
+  body{margin:0;background:var(--fondo);color:var(--tinta);font-family:Archivo,Arial,sans-serif}
   a{color:var(--teal)} a:hover{color:var(--naranja)}
   button{font:600 12px Archivo,sans-serif;cursor:pointer;border-radius:8px;padding:9px 13px;border:1.5px solid var(--campo);background:#fff;color:var(--teal)}
   button:hover{border-color:var(--teal2);background:var(--fcampo)}
@@ -18,13 +18,14 @@
   button.rojo{background:var(--rojo);border-color:var(--rojo);color:#fff} button.rojo:hover{background:#6E2F23;border-color:#6E2F23;color:#fff}
   button:disabled{opacity:.5;cursor:default}
   input,select,textarea{font:400 13px Archivo,sans-serif;padding:10px 12px;border:1.5px solid var(--campo);border-radius:9px;background:var(--fcampo);color:var(--tinta);width:100%}
-  textarea{font:400 14px/1.6 Spectral,serif;resize:vertical}
+  textarea{font:400 14px/1.6 Archivo,sans-serif;resize:vertical}
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal2)}
   button:focus-visible,a:focus-visible{outline:2px solid var(--teal2);outline-offset:2px}
   .mono{font-family:'IBM Plex Mono',monospace}
-  header{background:var(--tinta);padding:14px clamp(16px,5vw,60px);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-  header img{height:48px;filter:brightness(0) invert(1)}
-  .htit{font:800 15px Archivo,sans-serif;color:#fff} .hsub{font:400 11.5px Archivo,sans-serif;color:rgba(255,255,255,.65)}
+  header{background:var(--tinta);padding:10px clamp(16px,5vw,60px);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  header img{height:30px;filter:brightness(0) invert(1)}
+  .htit{font:700 15.5px Archivo,sans-serif;color:#fff} .hsub{display:none}
+  .vorig{font:600 11px Archivo,sans-serif;color:rgba(255,255,255,.7);text-decoration:underline;text-underline-offset:2px} .vorig:hover{color:#fff}
   .sesion{font:600 11px Archivo,sans-serif;color:rgba(255,255,255,.75)}
   nav{background:#fff;border-bottom:1px solid var(--borde);padding:0 clamp(16px,5vw,60px);display:flex;gap:4px;overflow-x:auto}
   nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--apagado);font:600 13px Archivo,sans-serif;padding:14px 16px}
@@ -34,7 +35,7 @@
   .tarjeta{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:20px}
   .et{font:700 9.5px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--apagado);margin:0 0 6px;display:block}
   .kicker{font:600 11px Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--naranja)}
-  .resumen{font:400 13.5px/1.6 Spectral,serif;color:var(--tinta2)}
+  .resumen{font:400 13.5px/1.6 Archivo,sans-serif;color:var(--tinta2)}
   .tag{display:inline-block;font:600 9.5px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:3px 7px}
   .t-adm{color:#5A6470;background:#EFECE4} .t-tra{color:#007E80;background:#E4F2F2} .t-vb{color:#8A5A00;background:#FCEBD9}
   .t-ok{color:#2F6B4F;background:#E7F3EB} .t-no{color:#8A3D2E;background:#F9EDE9}
@@ -54,7 +55,7 @@
   .dl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   .bit{border-left:2px solid var(--fila);margin-left:5px;padding-left:16px}
   .bit .it{position:relative;padding-bottom:14px} .bit .it::before{content:'';position:absolute;left:-22px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--c,#C9C2B0)}
-  .bit .meta{font:400 11px 'IBM Plex Mono',monospace;color:var(--apagado)} .bit .tx{font:400 13.5px/1.55 Spectral,serif;white-space:pre-line}
+  .bit .meta{font:400 11px 'IBM Plex Mono',monospace;color:var(--apagado)} .bit .tx{font:400 13.5px/1.55 Archivo,sans-serif;white-space:pre-line}
   .chip{display:inline-block;margin-top:4px;font:600 11px Archivo,sans-serif;color:var(--teal);background:#E4F2F2;border-radius:6px;padding:3px 8px}
   .aviso{font:600 12px Archivo,sans-serif;border-radius:10px;padding:10px 12px}
   .a-amb{background:#FBEEDD;color:#94571B} .a-rojo{background:#F9EBE8;color:#B0483A} .a-teal{background:#E4F2F2;color:#1F5C5E}
@@ -74,7 +75,7 @@
   #v_cuerpo{flex:1;overflow:auto;background:#E9E6DE;padding:16px;text-align:center}
   #v_cuerpo canvas,#v_cuerpo img{display:block;margin:0 auto 14px;max-width:100%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
   #v_cuerpo pre{text-align:left;white-space:pre-wrap;background:#fff;padding:20px;border-radius:8px;font:400 13px/1.5 'IBM Plex Mono',monospace;margin:0 auto;max-width:900px}
-  .cargando{font:400 14px Spectral,serif;color:var(--apagado);padding:40px 0;text-align:center}
+  .cargando{font:400 14px Archivo,sans-serif;color:var(--apagado);padding:40px 0;text-align:center}
   .lista-item{padding:13px 18px;border-left:3px solid transparent;border-bottom:1px solid var(--fila);cursor:pointer}
   .lista-item.sel{border-left-color:var(--teal);background:var(--fcampo)}
   .pan-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
@@ -109,8 +110,13 @@
   .ingreso .nota{font:400 12px/1.5 Archivo,sans-serif;color:var(--apagado);margin-top:18px;border-top:1px solid var(--fila);padding-top:14px}
   @media (max-width:760px){
     .grid2,.filtros,.kpis,.dl{grid-template-columns:minmax(0,1fr)}
-    .fila{grid-template-columns:70px 1fr;}
-    .fila>:nth-child(n+3){display:none}
+    /* Bandeja en teléfono: además de folio y nombre se ven el estado y los días en el paso */
+    .fila{grid-template-columns:70px minmax(0,1fr) auto;row-gap:4px}
+    .fila>:nth-child(3),.fila>:nth-child(5),.fila>:nth-child(6){display:none}
+    .fila>:nth-child(4){grid-column:2/4;grid-row:2}
+    .fila>:nth-child(7){grid-column:3;grid-row:1}
+    .fila.enc>:nth-child(n+3){display:none}
+    .grid-pl{grid-template-columns:minmax(0,1fr) !important}
     .lado{position:static}
     button,select,input{min-height:44px}
   }
@@ -145,7 +151,7 @@
     <a href="https://vipfahu.netlify.app/" title="Ir al portal Gestión de Información VIP" aria-label="Ir al portal Gestión de Información VIP" target="_top" style="display:inline-block;line-height:0"><img src="https://vipfahu.netlify.app/assets/logo-fahu.png" alt="Facultad de Humanidades USACH"></a>
     <div><div class="htit">Concesiones Académicas de Excepción</div><div class="hsub">Panel de gestión · Vicedecanato de Investigación y Postgrado</div></div>
   </div>
-  <div class="sesion-box"><div class="sesion" id="sesion"></div><button class="salir" id="salir" hidden>Cerrar sesión</button></div>
+  <div class="sesion-box"><a class="vorig" href="<?= url ?>?vista=original" target="_top" title="Abre el panel con el diseño anterior al 2 de diciembre de 2026">Vista original</a><div class="sesion" id="sesion"></div><button class="salir" id="salir" hidden>Cerrar sesión</button></div>
 </header>
 <nav id="nav"></nav>
 <div id="act_aviso" hidden style="background:#FBEEDD;color:#94571B;font:600 13px/1.5 Archivo,sans-serif;padding:10px clamp(16px,5vw,60px);border-bottom:1px solid #EBD3AE"></div>
@@ -451,7 +457,7 @@ function pintarExp() {
       '<div class="tarjeta"><h3>I. Persona solicitante</h3><div class="dl"><div><span class="et">RUN o pasaporte</span><div class="mono">' + h(e.run || '—') + '</div></div>' +
       '<div><span class="et">Correo</span><a href="mailto:' + h(e.correo) + '">' + h(e.correo) + '</a>' + (nivel('administracion') ? ' <button id="cambiar_correo" title="Cambiar el correo del estudiante (solo administración); el estudiante recibe en la dirección nueva el aviso de su registro" style="padding:3px 8px;margin-left:4px">Cambiar</button>' : '') + '</div><div><span class="et">Teléfono</span><div class="mono">' + h(e.telefono || '—') + '</div></div></div></div>' +
       '<div class="tarjeta"><h3>II. Requerimiento</h3>' + (e.tipo_catalogo ? '<span class="tag t-tra">' + h(e.tipo_catalogo) + '</span> ' : '') + (e.tipo_texto_libre ? '<span class="tag t-adm">Otro: ' + h(e.tipo_texto_libre) + '</span>' : '') +
-      (e.verDetalle ? (e.alertaFundamentacion ? '<div class="aviso a-rojo" style="white-space:normal;margin-top:10px">' + h(e.alertaFundamentacion) + '</div>' : '') + '<p style="font:400 14px/1.65 Spectral,serif;white-space:pre-line">' + h(e.fundamentacion) + '</p>' : '<p class="sub" style="margin-top:12px">La fundamentación y los archivos son visibles solo con nivel Edición.</p>') + '</div>' +
+      (e.verDetalle ? (e.alertaFundamentacion ? '<div class="aviso a-rojo" style="white-space:normal;margin-top:10px">' + h(e.alertaFundamentacion) + '</div>' : '') + '<p style="font:400 14px/1.65 Archivo,sans-serif;white-space:pre-line">' + h(e.fundamentacion) + '</p>' : '<p class="sub" style="margin-top:12px">La fundamentación y los archivos son visibles solo con nivel Edición.</p>') + '</div>' +
       (e.verDetalle ? '<div class="tarjeta"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><h3 style="margin:0">Archivos del expediente</h3>' +
         (edita ? '<div style="display:flex;gap:6px;flex-wrap:wrap"><button id="pdf_solicitud" title="Genera un PDF con lo que el estudiante envió en el formulario">PDF del formulario de solicitud</button>' +
           (nivel('administracion') ? '<button id="rest_ante" title="Vuelve a registrar los antecedentes del Formulario que falten en el expediente (por ejemplo, tras un «Eliminar» por error). No borra ni mueve nada.">Restaurar antecedentes</button>' : '') + '</div>' : '') + '</div>' + archivos +
@@ -606,7 +612,7 @@ function panelGestion(e, edita) {
     (tipo === 'area' ? '<textarea id="g_' + k + '" rows="3">' + h(e[k]) + '</textarea>' : '<input id="g_' + k + '" value="' + h(e[k]) + '"' + (k === 'n_std' ? ' class="mono"' : '') + '>') + '</div>';
   const avisoRenuncia = e.esRenuncia && ['aceptada', 'informe_rc', 'programa'].indexOf(e.estado) >= 0 ? '<div class="aviso a-amb" style="margin-bottom:10px;white-space:normal"><b>Renuncia.</b> El STD al programa debe solicitar la <b>toma de conocimiento y el registro de la situación</b>, con devolución del STD para continuar la tramitación; no se pide pronunciamiento del Comité.</div>' : '';
   return '<div class="tarjeta"><h3>' + (esVice ? 'Visto bueno' : 'Gestión del trámite') + '</h3>' + avisoRenuncia + '<span class="et">Estado actual</span><div style="font:700 14px Archivo,sans-serif;margin-bottom:12px">' + h(e.estadoEtiqueta) + '</div>' +
-    (e.propuesta_comite ? '<div style="background:var(--fcampo);border-radius:10px;padding:10px 12px;margin-bottom:12px;font:400 13px/1.5 Spectral,serif"><span class="et">Propuesta del Comité</span>' + h(e.propuesta_comite) + '</div>' : '') +
+    (e.propuesta_comite ? '<div style="background:var(--fcampo);border-radius:10px;padding:10px 12px;margin-bottom:12px;font:400 13px/1.5 Archivo,sans-serif"><span class="et">Propuesta del Comité</span>' + h(e.propuesta_comite) + '</div>' : '') +
     (e.siguientes.length ? '<span class="et">Pasar a</span>' + botones : cierre) + recordatorioManualHtml(e) + retroceso(e) + '<hr style="border:0;border-top:1px solid var(--fila);margin:16px 0">' +
     '<label class="et" for="g_analista">Analista a cargo</label><select id="g_analista"><option value="">Sin asignar</option>' + S.ini.analistas.map(a => '<option value="' + h(a.correo) + '"' + (a.correo === e.analista ? ' selected' : '') + '>' + h(a.nombre) + '</option>').join('') + '</select>' +
     (S.ini.usuario.rol === 'Analista' && e.analista !== S.ini.usuario.correo ? '<button id="asignarme" style="width:100%;margin-top:6px">Asignármela</button>' : '') +
