@@ -1,7 +1,7 @@
 #!/bin/bash
 # Copia el sitio público (lo mismo que publica Netlify desde main) a un disco externo.
 # macOS: doble clic en Finder, o desde Terminal:  ./copiar-sitio.command [destino]
-# Destino por omisión: /Volumes/SanDisk/web
+# Destino por omisión: /Volumes/SanDisk Extreme/web (el primer disco cuyo nombre empiece por «SanDisk»)
 #
 # Qué copia: las páginas, estilos, scripts e imágenes del repositorio, tal como están en GitHub (main).
 # Qué NO copia: lo que Netlify no publica (código de Apps Script de CAE, migraciones de Supabase, .git)
@@ -20,7 +20,13 @@
   pausa() { [ "$interactivo" = 1 ] && { echo; read -r -p "Presione Enter para cerrar…" _; }; }
   falla() { echo; echo "✖ $1"; pausa; exit 1; }
 
-  destino="${1:-/Volumes/SanDisk/web}"
+  # Por omisión: carpeta «web» del disco SanDisk conectado (hoy se llama «SanDisk Extreme»; sirve cualquier nombre que empiece por SanDisk).
+  if [ -n "${1:-}" ]; then
+    destino="$1"
+  else
+    sandisk="$(ls -d /Volumes/SanDisk* 2>/dev/null | head -n 1)"
+    destino="${sandisk:-/Volumes/SanDisk Extreme}/web"
+  fi
   volumen="$(echo "$destino" | awk -F/ '$2=="Volumes"{print "/Volumes/"$3}')"
 
   command -v git   >/dev/null || falla "No se encontró git."
@@ -28,7 +34,7 @@
 
   if [ -n "$volumen" ] && [ ! -d "$volumen" ]; then
     echo "Discos conectados en /Volumes:"; ls -1 /Volumes 2>/dev/null | sed 's/^/  · /'
-    falla "No está conectado el disco $volumen. Conéctelo (o indique otro destino: ./copiar-sitio.command /Volumes/NOMBRE/web) y vuelva a intentarlo."
+    falla "No está conectado el disco $volumen. Conéctelo (o indique otro destino entre comillas: ./copiar-sitio.command "/Volumes/NOMBRE DEL DISCO/web") y vuelva a intentarlo."
   fi
 
   raiz="$(git rev-parse --show-toplevel 2>/dev/null)" || falla "Esta carpeta no está dentro del repositorio."
