@@ -1,0 +1,10 @@
+Toda cifra pública derivada de datos de personas (p. ej., la vista `tr_publico` de Trayectorias) debe omitir o agrupar grupos de menos de 3 personas.
+
+- **Qué pasó (2026-12-02):** la revisión del sitio mostró que `tr_publico` (lectura anónima) tenía 13 conteos de una sola persona
+  (unidad × jerarquía, modo de ingreso, año de ingreso). La persona aprobó ocultar los menores a 3.
+- **Cómo quedó** (`supabase/migraciones/2026-12-02-trayectorias-publico-minimo-3.sql`, aplicada): jerarquías y modos con < 3 se
+  agrupan («Otras jerarquías», «Otros modos de ingreso») y el grupo se omite si sigue < 3; estado por unidad solo si ambas
+  categorías ≥ 3; año de ingreso → quinquenios con extremos agrupados; filas `realizadas`, `antig` y `total`. Solo SELECT para anon.
+- **Dato a recordar:** la página de Trayectorias ya no muestra esas estadísticas (`publico()`/`cargarPublico()` no se llaman);
+  la vista solo es accesible por la API. Si se reactiva el bloque público, adaptar el código a las filas `lustro`/`realizadas`/`antig`.
+- **Por qué importa:** con unidades pequeñas, un conteo de 1 identifica a la persona aunque no se publique su nombre.
