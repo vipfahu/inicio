@@ -76,7 +76,40 @@
   .norma p,.norma li{color:var(--tinta2);font-size:14.5px}
   .barra-fecha{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
   .barra-fecha input,.barra-fecha select{width:auto}
+  /* Vistas 3 y 4 (dic 2026): planilla y por persona */
+  .cabeza .sub{display:none}
+  .intro.compacta{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 24px}
+  .intro.compacta .kicker{flex-basis:100%} .intro.compacta .lead{display:none}
+  .intro.compacta h1{font-size:clamp(24px,2.6vw,32px);margin:0} .intro.compacta .cifras{margin:0}
+  .pl,.pe{background:#fff;border:1px solid var(--borde2);border-radius:10px;overflow:hidden}
+  .pl small,.pe small{display:block;font-size:11.5px;color:var(--apagado)}
+  .pl-h,.pl-f{display:grid;grid-template-columns:clamp(150px,16vw,200px) repeat(3,minmax(0,1fr)) clamp(140px,14vw,176px);column-gap:16px;align-items:center;padding:0 16px}
+  .pl-h,.pe-h{background:#F7F5EF;border-bottom:1px solid var(--borde2);min-height:34px;font:600 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--apagado)}
+  .pl-sep{padding:8px 16px;font:600 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--tinta2);background:#FBFAF6;border-bottom:1px solid #F0EDE4}
+  .pl-f{--c:var(--acento);min-height:56px;padding-top:7px;padding-bottom:7px;border-bottom:1px solid #F0EDE4;box-shadow:inset 3px 0 var(--c)}
+  .pl-f.facultad,.pl-f.especial{--c:#C85F00}
+  .pl-c b{display:block;font:800 15px/1.15 Archivo,sans-serif;font-stretch:104%;letter-spacing:-.01em;color:var(--c)}
+  .pl-c small{font:600 10.5px/1.5 var(--mono);color:var(--ok)} .pl-f.inc .pl-c small{color:var(--falta)}
+  .pl-m{min-width:0} .pl-m b{display:block;font:600 13.5px/1.3 Archivo,sans-serif;color:var(--tinta)}
+  .pl-m.vac{border:1.5px dashed #C9C2B2;border-radius:6px;padding:5px 9px} .pl-m.vac b{color:var(--falta)}
+  .pl-sin{grid-column:2 / 5;font-size:13px;color:var(--apagado)}
+  .pl-r{display:flex;flex-direction:column;align-items:flex-start;gap:3px;font-size:12px}
+  .pl-ref{all:unset;cursor:pointer;font:600 12px/1.3 var(--mono);color:var(--teal2);text-decoration:underline;text-underline-offset:2px}
+  .pl-ed{all:unset;cursor:pointer;font:600 11px/1.4 Archivo,sans-serif;color:var(--teal2);margin-right:8px}
+  .pl-ed:hover,.pl-ref:hover{color:#C85F00} .pl-ed:focus-visible,.pl-ref:focus-visible{outline:2px solid var(--naranja);outline-offset:2px}
+  .pe-h,.pe-f{display:grid;grid-template-columns:minmax(170px,1.6fr) 96px minmax(0,1.2fr) minmax(0,1.3fr) 92px minmax(110px,.9fr);column-gap:16px;align-items:center;padding:0 16px}
+  .pe-f{min-height:42px;padding-top:5px;padding-bottom:5px;border-bottom:1px solid #F0EDE4;font-size:13px}
+  .pe-f b{font:600 13.5px/1.3 Archivo,sans-serif;color:var(--tinta)} .pe-u{color:var(--tinta2)}
+  .pe-c{font-weight:700;color:var(--acento)} .pe-c.facultad,.pe-c.especial{color:#C85F00} .pe-m{font:400 12px/1.4 var(--mono)}
+  .pe-e{font:600 10px/1 var(--mono);font-style:normal;background:#E6EEF5;color:var(--acento);border-radius:10px;padding:3px 7px;margin-left:8px;white-space:nowrap}
+  .des-f{display:grid;grid-template-columns:18px minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.2fr);gap:8px;align-items:center;margin:6px 0}
+  .des-f > span{font:600 13px var(--mono);color:#C85F00}
   @media screen and (max-width:820px){
+    .selector{overflow-x:auto;max-width:100%} .selector button{white-space:nowrap}
+    .pl-h,.pe-h{display:none}
+    .pl-f{grid-template-columns:minmax(0,1fr);row-gap:8px;padding:12px 12px 12px 15px} .pl-c{display:flex;justify-content:space-between;align-items:baseline;gap:10px} .pl-sin{grid-column:1}
+    .pe-f{grid-template-columns:minmax(0,1fr) auto;row-gap:2px;padding:10px 12px} .pe-j{grid-column:2;grid-row:1;text-align:right;font-size:12px;color:var(--tinta2)} .pe-c{grid-column:1 / 3}
+        .des-f{grid-template-columns:minmax(0,1fr)} .des-f > span{display:none}
     .com.cuadro{grid-template-columns:minmax(0,1fr)} .com.cuadro .abajo{grid-column:1} .cupos{grid-template-columns:minmax(0,1fr)}
     .com.cuadro .quien{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 12px} .com.cuadro .quien h2{flex-basis:100%}
     .cab2{grid-template-columns:minmax(0,1fr) auto 22px;row-gap:6px} .cab2 .nombres{grid-column:1/-1;grid-row:2} .puntos{display:none}
@@ -118,7 +151,9 @@ const ROLES = ["", "Presidente/a", "Secretario/a", "Integrante", "Suplente"];
 const app = document.getElementById("app");
 const st = { pestana: "vigente", com: [], res: [], int: [], unidades: [], nivel: "ninguno", fecha: hoyISO(), comHist: "", vista: vistaGuardada(), abiertas: new Set() };
 // La persona elige cómo ver la composición: «cupos» (cuadro con los tres cupos de cada comisión) o «indice» (una línea por comisión que se despliega).
-function vistaGuardada() { try { return localStorage.getItem("ce_vista") === "indice" ? "indice" : "cupos"; } catch (e) { return "cupos"; } }
+// Desde dic 2026 hay cuatro: «planilla» (por omisión), «persona», «cupos» e «indice».
+const VISTAS = [["planilla", "Planilla"], ["persona", "Por persona"], ["cupos", "Cuadro de cupos"], ["indice", "Índice"]];
+function vistaGuardada() { try { const v = localStorage.getItem("ce_vista"); return VISTAS.some(x => x[0] === v) ? v : "planilla"; } catch (e) { return "planilla"; } }
 let sb, cfg, googleActivo = false;
 const puede = () => st.nivel === "edicion" || st.nivel === "administracion";
 
@@ -189,10 +224,11 @@ function pintar() {
   const tabs = [["vigente", "Composición vigente"], ["historial", "Historial"], ["norma", "Norma aplicable"]];
   const vis = st.com.filter(c => c.activa), nMs = c => st.int.filter(m => m.comision === c.id && vigenteEn(m, st.fecha)).length;
   const designados = vis.reduce((n, c) => n + Math.min(nMs(c), TIPO[c.tipo].esperado), 0), cupos = vis.reduce((n, c) => n + TIPO[c.tipo].esperado, 0), incompletas = vis.filter(c => nMs(c) < TIPO[c.tipo].esperado).length;
-  app.innerHTML = '<div class="intro"><div class="kicker">Procesos de Jerarquización</div><h1>Quién evalúa en cada comisión</h1>' +
+  const compacta = st.pestana === "vigente" && (st.vista === "planilla" || st.vista === "persona");
+  app.innerHTML = '<div class="intro' + (compacta ? " compacta" : "") + '"><div class="kicker">Procesos de Jerarquización</div><h1>Quién evalúa en cada comisión</h1>' +
     '<p class="lead">Cada comisión se integra con tres académicos designados por resolución. Las de Departamento o Escuela evalúan por puntaje; la de la Facultad y la especial, por criterios.</p>' +
     '<p class="cifras"><b>' + String(vis.length).padStart(2, "0") + "</b>comisiones<i>·</i><b>" + designados + "</b>de " + cupos + ' integrantes designados<i>·</i><span class="' + (incompletas ? "falta" : "") + '"><b>' + incompletas + "</b>con cupos sin designar</span></p></div>" +
-    (puede() ? '<div class="aviso ok">Tienes permiso de ' + (st.nivel === "administracion" ? "administración" : "edición") + ": puedes registrar integrantes y resoluciones.</div>" : "") +
+    (puede() && !compacta ? '<div class="aviso ok">Tienes permiso de ' + (st.nivel === "administracion" ? "administración" : "edición") + ": puedes registrar integrantes y resoluciones.</div>" : "") +
     '<div class="pestanas" role="tablist">' + tabs.map(([id, r]) => '<button role="tab" aria-selected="' + (st.pestana === id) + '" data-tab="' + id + '">' + r + "</button>").join("") + "</div><div id=\"contenido\"></div>";
   app.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { st.pestana = b.dataset.tab; pintar(); });
   const c = document.getElementById("contenido");
@@ -217,6 +253,8 @@ function advertencias(c, ms) {
   return a.length ? '<div class="aviso av" style="margin:8px 0 0">Revisar: ' + esc(a.join("; ")) + ".</div>" : "";
 }
 
+const refCorta = r => ((r.acto === "Resolución exenta" ? "REX" : r.acto === "Decreto universitario" ? "DU" : "Res.") + (r.numero ? " " + r.numero : "")).trim();
+const fechaCorta = f => f ? String(f).slice(8, 10) + "." + String(f).slice(5, 7) + "." + String(f).slice(0, 4) : "";
 const cortoU = u => String(u || "").replace(/^Departamento de /, "").replace(/^Escuela de /, "");
 const tituloCom = c => c.tipo === "departamento" ? cortoU(c.unidad) : c.tipo === "facultad" ? "Facultad" : "Evaluación especial";
 function origen(c, m) {
@@ -268,16 +306,53 @@ function vistaVigente() {
         pieCom(c, ms) + "</div>" : "") + "</li>";
   };
 
-  const fila = st.vista === "indice" ? filaIndice : filaCupos;
   const visibles = st.com.filter(c => c.activa || puede());
+  const barra = '<div class="barra-fecha"><label for="fechaConsulta" style="margin:0">Composición al</label><input type="date" id="fechaConsulta" value="' + esc(f) + '">' +
+    (f !== hoyISO() ? '<span class="etq nar">Consulta histórica</span>' : "") +
+    '<span style="flex:1"></span><span class="selector" role="group" aria-label="Forma de ver la composición">' +
+      VISTAS.map(([v, r]) => '<button type="button" data-vista="' + v + '" aria-pressed="' + (st.vista === v) + '">' + r + "</button>").join("") + "</span>" +
+    (puede() ? '<button class="btn sec chico" data-nueva-com>+ Comisión de otra unidad</button>' : "") + "</div>";
+  const hayVigentes = visibles.some(c => msDe(c).length);
+  const sinDatos = hayVigentes ? "" : '<div class="aviso av"><b>Ninguna comisión tiene integrantes registrados' + (f !== hoyISO() ? " a esta fecha" : "") + ".</b> " +
+    (puede() ? "Registra la resolución de cada comisión y sus integrantes en un solo paso con «Registrar designación»." : "Las comisiones están creadas; falta registrar la resolución que designa a cada una.") + "</div>";
+
+  // Vista 3 · planilla: una fila por comisión y una columna por cupo.
+  if (st.vista === "planilla") {
+    const celda = (c, m) => '<span class="pl-m"><b>' + esc(m.nombre) + "</b><small>" + esc([(m.jerarquia || "").replace("Profesor ", ""), m.rol, c.tipo !== "departamento" ? cortoU(m.unidad_origen) : (m.unidad_origen && m.unidad_origen !== c.unidad ? "externo, " + cortoU(m.unidad_origen) : "")].filter(Boolean).join(" · ")) + "</small>" +
+      (puede() ? '<button class="pl-ed" data-editar-int="' + m.id + '" title="Editar integrante" aria-label="Editar a ' + esc(m.nombre) + '">Editar</button>' : "") + "</span>";
+    const filaPl = c => {
+      const ms = msDe(c), esp = TIPO[c.tipo].esperado, ultima = st.res.filter(r => r.comision === c.id)[0];
+      const resCol = '<span class="pl-r">' + (ultima ? (ultima.archivo ? '<button class="pl-ref" data-ver-res="' + ultima.id + '" title="Ver la resolución">' + esc(refCorta(ultima)) + "</button>" : urlSegura(ultima.enlace) ? '<a class="pl-ref" href="' + esc(ultima.enlace) + '" target="_blank" rel="noopener">' + esc(refCorta(ultima)) + " ↗</a>" : "<span>" + esc(refCorta(ultima)) + "</span>") +
+          (ultima.fecha ? "<small>" + esc(fechaCorta(ultima.fecha)) + "</small>" : "") : "<small>Sin resolución</small>") +
+        (puede() ? (ms.length ? '<span class="pl-acc"><button class="pl-ed" data-nuevo-int="' + c.id + '">+ Integrante</button><button class="pl-ed" data-nueva-res="' + c.id + '">+ Resolución</button></span>' : '<button class="btn chico" data-designar="' + c.id + '">Registrar designación</button>') : "") + "</span>";
+      return '<div class="pl-f ' + c.tipo + (ms.length < esp ? " inc" : "") + '"><span class="pl-c"><b>' + esc(tituloCom(c)) + "</b><small>" + Math.min(ms.length, esp) + " de " + esp + (c.activa ? "" : " · inactiva") + "</small></span>" +
+        (ms.length ? ms.map(m => celda(c, m)).join("") + '<span class="pl-m vac"><b>Vacante</b><small>sin designación</small></span>'.repeat(Math.max(0, esp - ms.length)) : '<span class="pl-sin">Sin designación vigente</span>') + resCol + "</div>";
+    };
+    const grupo = (rot, l) => l.length ? '<div class="pl-sep">' + rot + "</div>" + l.map(filaPl).join("") : "";
+    const fac = visibles.filter(c => c.tipo !== "departamento"), dep = visibles.filter(c => c.tipo === "departamento");
+    return barra + sinDatos + (visibles.length ? '<div class="pl"><div class="pl-h"><span>Comisión</span><span>Integrante 1</span><span>Integrante 2</span><span>Integrante 3</span><span>Resolución</span></div>' +
+      grupo("Facultad · evaluación por criterios", fac) + grupo("Departamentos y Escuelas · evaluación por puntaje", dep) + "</div>" : '<div class="vacio">No hay comisiones registradas.</div>');
+  }
+
+  // Vista 4 · por persona: una fila por integrante vigente, en orden alfabético.
+  if (st.vista === "persona") {
+    const filas = [];
+    visibles.forEach(c => msDe(c).forEach(m => filas.push({ c, m })));
+    filas.sort((a, b) => a.m.nombre.localeCompare(b.m.nombre, "es"));
+    const veces = {}; filas.forEach(x => { const k = x.m.nombre.trim().toLowerCase(); veces[k] = (veces[k] || 0) + 1; });
+    const vacantes = visibles.map(c => [tituloCom(c), TIPO[c.tipo].esperado - msDe(c).length]).filter(x => x[1] > 0);
+    return barra + sinDatos + (filas.length ? '<div class="pe"><div class="pe-h"><span>Integrante</span><span>Jerarquía</span><span>Unidad de origen</span><span>Comisión</span><span>Desde</span><span>Resolución</span></div>' +
+      filas.map(({ c, m }) => { const r = resDe(m.resolucion), ext = c.tipo === "departamento" && m.unidad_origen && m.unidad_origen !== c.unidad;
+        return '<div class="pe-f"><b>' + esc(m.nombre) + (veces[m.nombre.trim().toLowerCase()] > 1 ? '<em class="pe-e">en ' + veces[m.nombre.trim().toLowerCase()] + " comisiones</em>" : "") + '</b><span class="pe-j">' + esc((m.jerarquia || "—").replace("Profesor ", "")) + '</span><span class="pe-u">' + esc(cortoU(m.unidad_origen) || "—") +
+          '</span><span class="pe-c ' + c.tipo + '">' + esc(tituloCom(c)) + (ext ? '<em class="pe-e">externo</em>' : "") + '</span><span class="pe-m">' + esc(fechaCorta(m.desde)) + '</span><span class="pe-m">' +
+          (r ? (r.archivo ? '<button class="pl-ref" data-ver-res="' + r.id + '">' + esc(refCorta(r)) + "</button>" : esc(refCorta(r))) : "—") + (puede() ? ' <button class="pl-ed" data-editar-int="' + m.id + '">Editar</button>' : "") + "</span></div>"; }).join("") + "</div>" : "") +
+      (hayVigentes && vacantes.length ? '<div class="aviso av" style="margin-top:14px"><b>' + vacantes.reduce((n, x) => n + x[1], 0) + " cupos sin designar:</b> " + esc(vacantes.map(x => x[0] + " (" + x[1] + ")").join(", ")) + ".</div>" : "");
+  }
+
+  const fila = st.vista === "indice" ? filaIndice : filaCupos;
   const fac = visibles.filter(c => c.tipo !== "departamento"), dep = visibles.filter(c => c.tipo === "departamento");
   const bloque = (rot, l) => l.length ? '<div class="rotulo"><span>' + rot + "</span><span>" + String(l.length).padStart(2, "0") + '</span></div><ol class="lista-com">' + l.map(fila).join("") + "</ol>" : "";
-  return '<div class="barra-fecha"><label for="fechaConsulta" style="margin:0">Composición al</label><input type="date" id="fechaConsulta" value="' + esc(f) + '">' +
-    (f !== hoyISO() ? '<span class="etq nar">Consulta histórica</span>' : '<span class="nota">Cambia la fecha para ver la composición en otro momento.</span>') +
-    '<span style="flex:1"></span><span class="selector" role="group" aria-label="Forma de ver la composición">' +
-      [["cupos", "Cuadro de cupos"], ["indice", "Índice"]].map(([v, r]) => '<button type="button" data-vista="' + v + '" aria-pressed="' + (st.vista === v) + '">' + r + "</button>").join("") + "</span>" +
-    (puede() ? '<button class="btn sec chico" data-nueva-com>+ Comisión de otra unidad</button>' : "") + "</div>" +
-    (visibles.length ? bloque("Facultad", fac) + bloque("Departamentos y Escuelas", dep) : '<div class="vacio">No hay comisiones registradas.</div>');
+  return barra + (visibles.length ? bloque("Facultad", fac) + bloque("Departamentos y Escuelas", dep) : '<div class="vacio">No hay comisiones registradas.</div>');
 }
 
 function botonRes(r) {
@@ -412,6 +487,53 @@ function formResolucion(r) {
   };
 }
 
+// Designación en un paso: la resolución y hasta tres integrantes que nombra.
+function formDesignacion(c) {
+  const uni = [...new Set(st.unidades.concat(st.com.map(x => x.unidad).filter(Boolean)))];
+  const filaInt = n => '<div class="des-f"><span>' + n + '</span><input id="dn' + n + '" placeholder="Nombre completo" aria-label="Nombre del integrante ' + n + '"><select id="dj' + n + '" aria-label="Jerarquía del integrante ' + n + '">' + JERARQUIAS.map(j => "<option>" + j + "</option>").join("") +
+    '</select><input id="du' + n + '" list="uniDes" placeholder="Unidad de origen" aria-label="Unidad de origen del integrante ' + n + '" value="' + esc(c.tipo === "departamento" && n < 3 ? c.unidad : "") + '"></div>';
+  const dlg = modal('<div class="kicker">' + esc(nombreCom(c)) + '</div><h2>Registrar designación</h2><form id="fDes">' +
+    '<div class="fila3"><div class="campo"><label for="acto">Acto</label><select id="acto">' + ["Resolución exenta", "Resolución", "Decreto universitario"].map(a => "<option>" + a + "</option>").join("") + "</select></div>" +
+    '<div class="campo"><label for="numero">Número</label><input id="numero"></div>' +
+    '<div class="campo"><label for="fecha">Fecha *</label><input id="fecha" type="date" required></div></div>' +
+    '<div class="campo"><label for="archivo">Archivo de la resolución (PDF, opcional)</label><input id="archivo" type="file" accept="application/pdf"></div>' +
+    '<label style="margin-top:6px">Integrantes que designa</label>' + [1, 2, 3].map(filaInt).join("") + '<datalist id="uniDes">' + uni.map(u => "<option>" + esc(u) + "</option>").join("") + "</datalist>" +
+    '<p class="nota">La fecha de la resolución se registra como inicio de cada integrante. Deja en blanco las filas que no correspondan; puedes agregar o corregir integrantes después.</p>' +
+    '<div class="pie"><button class="btn sec" type="button" id="cancelar">Cancelar</button><button class="btn" type="submit" id="guardar">Guardar designación</button></div></form>');
+  dlg.querySelector("#cancelar").onclick = cerrarModal;
+  dlg.querySelector("#fDes").onsubmit = async e => {
+    e.preventDefault();
+    const g = dlg.querySelector("#guardar"); g.disabled = true;
+    const v = id => dlg.querySelector("#" + id).value.trim() || null;
+    let resGuardada = false;
+    try {
+      const ints = [1, 2, 3].filter(n => v("dn" + n)).map(n => ({ comision: c.id, nombre: v("dn" + n), jerarquia: v("dj" + n), unidad_origen: v("du" + n), desde: v("fecha") }));
+      if (!ints.length) throw new Error("Indica al menos un integrante.");
+      const fila = { comision: c.id, acto: v("acto"), numero: v("numero"), fecha: v("fecha"), materia: "Designa integrantes" };
+      const f = dlg.querySelector("#archivo").files[0];
+      if (f) {
+        if (f.type !== "application/pdf") throw new Error("El archivo debe ser PDF.");
+        if (f.size > 25 * 1024 * 1024) throw new Error("El PDF supera 25 MB.");
+        const ruta = rutaArchivo("comision-" + c.id, f.name);
+        const up = await sb.storage.from(cfg.BUCKET).upload(ruta, f, { contentType: "application/pdf", upsert: false });
+        if (up.error) throw up.error;
+        fila.archivo = ruta;
+      }
+      const q = await sb.from("ce_resoluciones").insert(fila).select("id").maybeSingle();
+      if (q.error) throw q.error;
+      resGuardada = true;
+      const rid = q.data ? q.data.id : null;
+      const qi = await sb.from("ce_integrantes").insert(ints.map(m => Object.assign({ resolucion: rid }, m)));
+      if (qi.error) throw qi.error;
+      await anotar(sb, "CE: ", "Designación registrada", nombreCom(c) + " · " + refRes(fila) + " · " + ints.length + " integrante(s)");
+      cerrarModal(); avisar("Designación guardada."); await recargar();
+    } catch (err) {
+      avisar((resGuardada ? "La resolución quedó guardada, pero los integrantes no: " : "") + traducir(err.message), "err"); g.disabled = false;
+      if (resGuardada) { cerrarModal(); await recargar(); }
+    }
+  };
+}
+
 function formComision() {
   const existentes = st.com.filter(c => c.tipo === "departamento").map(c => c.unidad);
   const libres = st.unidades.filter(u => !existentes.includes(u));
@@ -449,15 +571,17 @@ function abrirCompartido() {
 }
 
 document.addEventListener("click", e => {
-  const v = e.target.closest("[data-vista]");
+  // «button»: vista.js marca <html data-vista>, y sin esto cualquier clic se tomaba por un cambio de vista.
+  const v = e.target.closest("button[data-vista]");
   if (v) { st.vista = v.dataset.vista; try { localStorage.setItem("ce_vista", st.vista); } catch (err) { /* sin almacenamiento: vale solo para esta visita */ } pintar(); const b = app.querySelector('[data-vista="' + st.vista + '"]'); if (b) b.focus(); return; }
   const ab = e.target.closest("[data-abrir]");
   if (ab) { const id = Number(ab.dataset.abrir); st.abiertas.has(id) ? st.abiertas.delete(id) : st.abiertas.add(id); pintar(); const b = app.querySelector('[data-abrir="' + id + '"]'); if (b) b.focus(); return; }
-  const t = e.target.closest("[data-nuevo-int],[data-editar-int],[data-nueva-res],[data-editar-res],[data-ver-res],[data-nueva-com],[data-copiar-res]");
+  const t = e.target.closest("[data-designar],[data-nuevo-int],[data-editar-int],[data-nueva-res],[data-editar-res],[data-ver-res],[data-nueva-com],[data-copiar-res]");
   if (!t) return;
   if (t.dataset.copiarRes) return copiarEnlace(enlaceRes(Number(t.dataset.copiarRes)), NOTA_ENLACE);
   if (t.dataset.verRes) return verResolucion(Number(t.dataset.verRes));
   if (!puede()) return;
+  if (t.dataset.designar) return formDesignacion(st.com.find(x => x.id === Number(t.dataset.designar)));
   if (t.dataset.nuevoInt) return formIntegrante({ comision: Number(t.dataset.nuevoInt), jerarquia: "Profesor Titular", desde: hoyISO() });
   if (t.dataset.editarInt) return formIntegrante(st.int.find(x => x.id === Number(t.dataset.editarInt)));
   if (t.dataset.nuevaRes) return formResolucion({ comision: Number(t.dataset.nuevaRes), acto: "Resolución" });

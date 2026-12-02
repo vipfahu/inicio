@@ -19,3 +19,8 @@ Todo rediseño del portal conserva la vista anterior y la deja seleccionable con
 - En páginas con datos personales (Trayectorias) las simulaciones y pruebas se hacen con Supabase simulado y personas inventadas; no se consulta la base real. Guion reutilizable: `cap.cjs`/`prob.cjs` del scratchpad de la sesión (no está en el repo).
 - El arreglo funcional de la ficha en teléfono fue distinto en cada versión: panel lateral en la actual, desplazamiento hasta la ficha en la original.
 
+## Comisiones, segunda ronda (2 dic 2026)
+
+- El usuario autorizó planilla y por persona «que convivan con el cuadro de cupos», contra mi recomendación de dejar fuera «por persona» mientras la base esté vacía. Quedaron cuatro vistas.
+- Error mío que estuvo publicado unas horas: `comun/vista.js` pone `data-vista` en `<html>` y Comisiones delegaba los clics con `closest("[data-vista]")`, así que todo clic se tomaba por cambio de vista y los botones (ver resolución, agregar integrante) no hacían nada. No se notó porque la base estaba vacía y la prueba anterior no pulsaba esos botones tras añadir `vista.js`. Regla: selectores delegados con el elemento (`button[data-vista]`), y volver a probar los botones de una página cuando se le añade un script común.
+
