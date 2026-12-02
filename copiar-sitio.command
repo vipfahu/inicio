@@ -34,7 +34,7 @@
 
   if [ -n "$volumen" ] && [ ! -d "$volumen" ]; then
     echo "Discos conectados en /Volumes:"; ls -1 /Volumes 2>/dev/null | sed 's/^/  · /'
-    falla "No está conectado el disco $volumen. Conéctelo (o indique otro destino entre comillas: ./copiar-sitio.command "/Volumes/NOMBRE DEL DISCO/web") y vuelva a intentarlo."
+    falla "No está conectado el disco $volumen. Conéctelo (o indique otro destino entre comillas: ./copiar-sitio.command '/Volumes/NOMBRE DEL DISCO/web') y vuelva a intentarlo."
   fi
 
   raiz="$(git rev-parse --show-toplevel 2>/dev/null)" || falla "Esta carpeta no está dentro del repositorio."
