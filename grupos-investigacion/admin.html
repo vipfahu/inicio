@@ -148,7 +148,7 @@ function vistaInstancias() {
       (puede() ? '<button class="btn sec chico" data-editar="' + i.id + '">Editar</button> <button class="btn chico" data-publicar="' + i.id + '">' + (i.publicado ? "Retirar" : "Publicar") + "</button>" : "") + "</td></tr>";
   }).join("");
   const borradores = st.inst.filter(i => !i.publicado).length;
-  return '<div class="bar"><p class="nota" style="margin:0">' + st.inst.length + " instancias (" + borradores + " en borrador) · " + st.docs.length + " resoluciones · " + st.ints.length + ' integrantes. Las instancias en borrador no se ven en el catálogo público; «Ver ficha» muestra la vista previa.</p>' +
+  return '<div class="bar"><p class="nota" style="margin:0">' + st.inst.length + " instancias (" + borradores + " en borrador) · " + st.docs.length + " resoluciones · " + st.ints.length + ' integrantes. Las instancias en borrador no se ven en el catálogo público; «Ver ficha» muestra la vista previa. <a href="index.html?previa=1" target="_blank" rel="noopener">Ver el catálogo en vista previa</a> (ahí se marcan los datos que faltan).</p>' +
     (puede() ? '<button class="btn" data-nueva>+ Nueva instancia</button>' : "") + "</div>" +
     (st.inst.length ? '<div class="tabla-scroll"><table><thead><tr><th>Sigla</th><th>Nombre</th><th>Tipo</th><th>Estado</th><th class="ocultar-movil">Registro</th><th></th></tr></thead><tbody>' + filas + "</tbody></table></div>"
       : '<div class="vacio">Aún no hay instancias. ' + (puede() ? "Crea la primera con «Nueva instancia»." : "") + "</div>");

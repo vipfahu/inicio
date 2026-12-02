@@ -99,6 +99,60 @@
     .ref{flex-direction:column;align-items:flex-start}
     .ficha-cab{grid-template-columns:1fr}
   }
+  /* Vistas del catálogo: cronología y directorio conviven con el índice (dic 2026) */
+  .intro.compacta .tit{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px}
+  .intro.compacta h1{font-size:clamp(24px,3vw,34px);max-width:none;margin:6px 0 0}
+  .intro.compacta .cifras{margin:0}
+  .intro.compacta .lead{font-size:14.5px;margin:10px 0 0;max-width:78ch;color:var(--tinta2)}
+  .filtros{margin:14px 0 16px}
+  @media screen and (min-width:761px){.filtros input{max-width:270px} .filtros select{min-width:0;max-width:200px}}
+  .gvs{margin-left:auto;display:flex;background:#E9E5DB;border-radius:8px;padding:3px}
+  .gvs button{border:0;background:none;border-radius:6px;padding:7px 11px;font:600 12px Archivo,sans-serif;color:var(--tinta2);white-space:nowrap;cursor:pointer}
+  .gvs button[aria-pressed="true"]{background:var(--tinta);color:#fff}
+  .ley{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--tinta2);margin:0 2px 10px;align-items:center}
+  .ley span{display:inline-flex;gap:6px;align-items:center}
+  .ley .mk{position:static;transform:none}
+  .ley .ord{margin-left:auto;color:var(--apagado)}
+  .cr,.di{background:#fff;border:1px solid var(--borde);border-radius:10px;overflow:hidden}
+  .ch,.cf{display:grid;grid-template-columns:minmax(230px,30%) minmax(0,1fr) 196px;column-gap:20px;align-items:center;padding:0 16px}
+  .ch,.dh{background:#F7F5EF;border-bottom:1px solid var(--borde);min-height:36px;font:600 10.5px var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--apagado)}
+  .ch span:last-child{text-align:right}
+  .eje{position:relative;height:14px}
+  .eje span{position:absolute;transform:translateX(-50%);font:600 10px var(--mono)}
+  .cf,.df{border-bottom:1px solid #F1EEE8;text-decoration:none;color:inherit;transition:background .2s}
+  .cf:last-child,.df:last-child{border-bottom:0}
+  .cf:hover,.df:hover,.cf:focus-visible,.df:focus-visible{background:#F6F2FA;color:inherit}
+  .cf{min-height:56px;padding-top:7px;padding-bottom:7px}
+  .cf .q b{display:block;font:800 17px/1.1 Archivo,sans-serif;font-stretch:110%;letter-spacing:-.02em;color:var(--acento)}
+  .cf.grupo .q b,.df.grupo .s{color:var(--teal)}
+  .cf small,.df small{display:block;font-size:11.5px;line-height:1.3;color:var(--apagado);font-weight:400}
+  .cf .pi{position:relative;height:40px}
+  .cf .pi .gr{position:absolute;top:0;bottom:0;width:1px;background:#EFECE4}
+  .cf .ln{position:absolute;top:19px;height:3px;border-radius:2px;background:#CFC3DE}
+  .cf.grupo .ln{background:#B5D9D9}
+  .mk{position:absolute;top:13px;width:14px;height:14px;border-radius:50%;transform:translateX(-50%);border:2px solid #fff;box-shadow:0 0 0 1px rgba(44,52,62,.25);background:#8A8272}
+  .mk.creacion{background:#3A4450}.mk.modificacion{background:#C85F00}.mk.nombramiento{background:#7A4FA3}.mk.integrantes{background:#007E80}
+  .cf .ul{font:600 12.5px var(--mono);text-align:right}
+  .cf .ul small{font-family:Archivo,sans-serif}
+  .cf .ul.vie{color:var(--err)}
+  .dh,.df{display:grid;grid-template-columns:96px minmax(0,2.4fr) minmax(0,1.5fr) minmax(0,1.3fr) 64px 56px 60px;column-gap:16px;align-items:center;padding:0 16px}
+  .dh button{all:unset;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;padding:10px 0}
+  .dh button:hover,.dh button:focus-visible,.dh button[aria-sort]{color:var(--tinta)}
+  .df{min-height:48px;padding-top:6px;padding-bottom:6px;font-size:13px}
+  .df .s{font:800 15px Archivo,sans-serif;font-stretch:110%;color:var(--acento)}
+  .df .n{font-weight:600;font-size:13.5px}
+  .df .m{font:400 12.5px var(--mono)}
+  .df .d,.df .u{color:var(--tinta2)}
+  .df .falta{color:var(--err);font-size:12px}
+  .solo-ed{margin:0 0 10px}
+  @media screen and (max-width:760px){
+    .gvs{margin-left:0;width:100%} .gvs button{flex:1;text-align:center} .ley .ord{margin-left:0}
+    .ch,.dh{display:none}
+    .cf{grid-template-columns:1fr auto;row-gap:2px;padding:10px 12px} .cf .pi{grid-column:1/3;grid-row:2;height:30px} .cf .ln{top:14px} .cf .mk{top:8px} .cf .ul{grid-column:2;grid-row:1}
+    .df{grid-template-columns:76px 1fr;row-gap:2px;column-gap:10px;padding:10px 12px} .df .n,.df .d,.df .u{grid-column:2} .df .d,.df .u{font-size:12px} .df .m{display:none}
+    .df .d:empty,.df .u:empty{display:none}
+    .df .d:not(:empty)::before{content:"Dirección: ";color:var(--apagado)} .df .u:not(:empty)::before{content:"Unidad: ";color:var(--apagado)}
+  }
 </style>
 <link rel="stylesheet" href="../comun/oficio.css?v=20261202">
 </head>
@@ -130,7 +184,11 @@ const CATEGORIAS = [
   ["Integrantes", ["integrantes", "nombramiento"], "Sin resoluciones de integrantes publicadas."]
 ];
 const TIPO_REF = { reglamento: "Normativa", modelo: "Modelo de resolución", otro: "Documento de referencia" };
-const est = { inst: [], docs: [], ints: [], refs: [], tipo: "", q: "", unidad: "", error: "" };
+const VISTAS = [["cronologia", "Cronología"], ["directorio", "Directorio"], ["indice", "Índice"]];
+function vistaGuardada() { try { const v = localStorage.getItem("gi_vista"); if (VISTAS.some(x => x[0] === v)) return v; } catch (e) {} return "cronologia"; }
+const est = { inst: [], docs: [], ints: [], refs: [], tipo: "", q: "", unidad: "", error: "", vista: vistaGuardada(), orden: "sigla", desc: false };
+// Los avisos de datos faltantes se muestran solo en la vista previa del equipo (?previa=1, con sesión del panel).
+const enEdicion = () => !!new URLSearchParams(location.search).get("previa");
 const app = document.getElementById("app");
 let sb;
 
@@ -152,15 +210,18 @@ function vistaCatalogo() {
     (!q || normalizar([i.nombre, i.sigla, i.unidad, i.lineas, i.objetivo_general, (direccionDe(i.id) || {}).nombre].join(" ")).includes(q)));
   const unidades = [...new Set(est.inst.map(x => x.unidad).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
   app.innerHTML =
-    '<div class="intro"><div class="kicker">Catálogo público</div><h1>Instancias asociativas de investigación de la Facultad</h1>' +
-    '<p class="lead">Los <b>programas centro</b> se proyectan como centros de investigación; los <b>grupos</b> son instancias asociativas orientadas a promover actividades de investigación conjuntas. Cada ficha reúne sus objetivos, integrantes y resoluciones.</p>' +
-    '<p class="cifras"><b>' + dos(est.inst.filter(i => i.tipo === "programa_centro").length) + '</b>programas centro<i>·</i><b>' + dos(est.inst.filter(i => i.tipo === "grupo").length) + '</b>grupos<i>·</i><b>' + est.docs.length + '</b>resoluciones publicadas</p></div>' +
+    '<div class="intro compacta"><div class="tit"><div><div class="kicker">Catálogo público</div><h1>Instancias asociativas de investigación</h1></div>' +
+    '<p class="cifras"><b>' + dos(est.inst.filter(i => i.tipo === "programa_centro").length) + '</b>programas centro<i>·</i><b>' + dos(est.inst.filter(i => i.tipo === "grupo").length) + '</b>grupos<i>·</i><b>' + est.docs.length + '</b>resoluciones</p></div>' +
+    '<p class="lead">Los <b>programas centro</b> se proyectan como centros de investigación; los <b>grupos</b> promueven actividades de investigación conjuntas. Cada ficha reúne objetivos, integrantes y resoluciones.</p></div>' +
     '<div class="filtros" role="search"><label class="sr" for="q">Buscar</label><input id="q" type="search" value="' + esc(est.q) + '" placeholder="Buscar por nombre, sigla, línea o dirección…">' +
     '<div class="chips" role="group" aria-label="Tipo">' + [["", "Todos"], ["programa_centro", "Programas centro"], ["grupo", "Grupos"]].map(([v, r]) => '<button class="chip" data-tipo="' + v + '" aria-pressed="' + (est.tipo === v) + '">' + r + "</button>").join("") + "</div>" +
-    (unidades.length > 1 ? '<label class="sr" for="unidad">Unidad</label><select id="unidad"><option value="">Todas las unidades</option>' + unidades.map(u => "<option" + (u === est.unidad ? " selected" : "") + ">" + esc(u) + "</option>").join("") + "</select>" : "") + "</div>" +
+    (unidades.length > 1 ? '<label class="sr" for="unidad">Unidad</label><select id="unidad"><option value="">Todas las unidades</option>' + unidades.map(u => "<option" + (u === est.unidad ? " selected" : "") + ">" + esc(u) + "</option>").join("") + "</select>" : "") +
+    '<div class="gvs" role="group" aria-label="Vista del catálogo">' + VISTAS.map(([v, r]) => '<button type="button" data-gv="' + v + '" aria-pressed="' + (est.vista === v) + '">' + r + "</button>").join("") + "</div></div>" +
     (est.error ? '<div class="aviso err">' + esc(est.error) + "</div>" : "") +
     (!est.inst.length ? '<div class="vacio">Aún no hay instancias publicadas.</div>'
       : !lista.length ? '<div class="vacio">Ninguna instancia coincide con la búsqueda.</div>'
+      : est.vista === "cronologia" ? cronologia(lista)
+      : est.vista === "directorio" ? directorio(lista)
       : [["Programas centro", "programa_centro"], ["Grupos de investigación", "grupo"]].map(([rot, t]) => {
           const l = lista.filter(i => i.tipo === t);
           return l.length ? '<section class="bloque"><div class="rotulo"><span>' + rot + "</span><span>" + dos(l.length) + '</span></div><ol class="indice">' + l.map(tarjeta).join("") + "</ol></section>" : "";
@@ -169,6 +230,54 @@ function vistaCatalogo() {
   const q2 = document.getElementById("q");
   q2.oninput = e => { est.q = e.target.value; const pos = e.target.selectionStart; vistaCatalogo(); const n = document.getElementById("q"); n.focus(); n.setSelectionRange(pos, pos); };
   const u = document.getElementById("unidad"); if (u) u.onchange = e => { est.unidad = e.target.value; vistaCatalogo(); };
+}
+
+/* Cronología: una fila por instancia sobre un eje de años, con una marca por resolución */
+const creadaEn = i => i.fecha_creacion || est.docs.filter(d => d.instancia === i.id && d.tipo === "creacion" && d.fecha).map(d => d.fecha).sort()[0] || "";
+const fechaCorta = f => { const [a, m, d] = String(f).slice(0, 10).split("-"); return d + "." + m + "." + a; };
+const aniosDec = f => { const d = new Date(String(f).slice(0, 10) + "T12:00:00"); const a = d.getFullYear(); return a + (d - new Date(a, 0, 1)) / (new Date(a + 1, 0, 1) - new Date(a, 0, 1)); };
+const enlaceFila = (i, cls) => '<a class="' + cls + (i.tipo === "grupo" ? " grupo" : "") + '" href="?i=' + encodeURIComponent(clave(i)) + '" data-ir="' + esc(clave(i)) + '">';
+function cronologia(lista) {
+  const hoy = hoyISO(), ed = enEdicion();
+  const fechas = lista.map(creadaEn).concat(est.docs.map(d => d.fecha)).filter(Boolean).sort();
+  const a0 = fechas.length ? +anio(fechas[0]) : +anio(hoy), a1 = +anio(hoy) + 1;
+  const pos = f => Math.max(0, Math.min(100, (aniosDec(f) - a0) / (a1 - a0) * 100)).toFixed(2);
+  const paso = a1 - a0 > 14 ? 5 : a1 - a0 > 6 ? 2 : 1;
+  const marcas = []; for (let a = a0; a < a1; a += paso) marcas.push(a);
+  const grilla = marcas.map(a => '<span class="gr" style="left:' + ((a - a0) / (a1 - a0) * 100).toFixed(2) + '%"></span>').join("");
+  const filas = lista.slice().sort((x, y) => (creadaEn(x) || "9").localeCompare(creadaEn(y) || "9") || x.nombre.localeCompare(y.nombre, "es")).map(i => {
+    const docs = est.docs.filter(d => d.instancia === i.id && d.fecha).sort((x, y) => x.fecha.localeCompare(y.fecha));
+    const c = creadaEn(i), ult = docs.length ? docs[docs.length - 1].fecha : "";
+    const sin = ult ? aniosDec(hoy) - aniosDec(ult) : 0;
+    const nInt = est.ints.filter(x => x.instancia === i.id).length;
+    const hace = !ult ? "" : sin < 1 ? "hace menos de un año" : sin < 1.5 ? "hace un año" : "hace " + Math.round(sin) + " años";
+    return enlaceFila(i, "cf") + '<span class="q"><b>' + esc(i.sigla || "Sin sigla") + "</b><small>" + esc(i.nombre) + "</small></span>" +
+      '<span class="pi">' + grilla + (c ? '<span class="ln" style="left:' + pos(c) + "%;right:" + (100 - pos(hoy)).toFixed(2) + '%"></span>' : "") +
+      docs.map(d => '<span class="mk ' + esc(d.tipo) + '" style="left:' + pos(d.fecha) + '%" title="' + esc((TIPO_DOC[d.tipo] || "Resolución") + " · " + fechaCorta(d.fecha)) + '"></span>').join("") + "</span>" +
+      '<span class="ul' + (ed && sin >= 5 ? " vie" : "") + '">' + (ult ? fechaCorta(ult) : "Sin resoluciones") + "<small>" + [hace, nInt ? nInt + " integr." : ""].filter(Boolean).join(" · ") + "</small></span></a>";
+  }).join("");
+  return (ed ? '<p class="nota solo-ed">Solo en vista previa: la fecha en rojo marca cinco años o más sin una resolución publicada.</p>' : "") +
+    '<div class="ley"><span><span class="mk creacion"></span>Creación</span><span><span class="mk modificacion"></span>Modificación</span><span><span class="mk nombramiento"></span>Designación de dirección</span><span><span class="mk integrantes"></span>Integrantes</span><span><span class="mk"></span>Otra</span><span class="ord">Ordenadas por fecha de creación</span></div>' +
+    '<div class="cr"><div class="ch"><span>Instancia</span><div class="eje">' + marcas.map(a => '<span style="left:' + ((a - a0) / (a1 - a0) * 100).toFixed(2) + '%">' + a + "</span>").join("") + "</div><span>Última resolución</span></div>" + filas + "</div>";
+}
+
+/* Directorio: tabla de una pantalla, ordenable por columna */
+const COLS = [["sigla", "Sigla"], ["nombre", "Instancia"], ["direccion", "Dirección"], ["unidad", "Unidad"], ["creada", "Creada"], ["resol", "Resol."], ["integr", "Integr."]];
+const unidadCorta = u => String(u || "").replace(/^(Departamento|Escuela|Instituto|Facultad) de /, "");
+function directorio(lista) {
+  const ed = enEdicion(), falta = ed ? '<span class="falta">sin registrar</span>' : "";
+  const filas = lista.map(i => ({ i, sigla: i.sigla || "", nombre: i.nombre, direccion: (direccionDe(i.id) || {}).nombre || "", unidad: unidadCorta(i.unidad), creada: anio(creadaEn(i)),
+    resol: est.docs.filter(x => x.instancia === i.id).length, integr: est.ints.filter(x => x.instancia === i.id).length }));
+  const k = est.orden, num = k === "resol" || k === "integr";
+  filas.sort((x, y) => {
+    if (!num && !x[k] !== !y[k]) return x[k] ? -1 : 1; // los vacíos van siempre al final
+    const r = num ? x[k] - y[k] : String(x[k]).localeCompare(String(y[k]), "es");
+    return (est.desc ? -r : r) || x.nombre.localeCompare(y.nombre, "es");
+  });
+  return (ed ? '<p class="nota solo-ed">Solo en vista previa: «sin registrar» marca los datos que faltan en la ficha.</p>' : "") +
+    '<div class="di"><div class="dh">' + COLS.map(([c, r]) => '<button type="button" data-orden="' + c + '"' + (k === c ? ' aria-sort="' + (est.desc ? "descending" : "ascending") + '"' : "") + ">" + r + (k === c ? (est.desc ? " ↓" : " ↑") : "") + "</button>").join("") + "</div>" +
+    filas.map(f => enlaceFila(f.i, "df") + '<b class="s">' + esc(f.sigla || "—") + '</b><span class="n">' + esc(f.nombre) + "<small>" + (f.i.tipo === "programa_centro" ? "Programa centro" : f.i.tipo === "grupo" ? "Grupo" : "") + "</small></span>" +
+      '<span class="d">' + (f.direccion ? esc(f.direccion) : falta) + '</span><span class="u">' + (f.unidad ? esc(f.unidad) : falta) + '</span><span class="m">' + esc(f.creada || "—") + '</span><span class="m">' + f.resol + '</span><span class="m">' + (f.integr || "—") + "</span></a>").join("") + "</div>";
 }
 
 function tarjeta(i) {
@@ -303,6 +412,10 @@ document.addEventListener("click", e => {
   if (cop) { copiarEnlace(cop.dataset.copiar); return; }
   const sec = e.target.closest("[data-sec]");
   if (sec) { const d = document.getElementById(sec.dataset.sec); if (d) d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); return; }
+  const gv = e.target.closest("button[data-gv]");
+  if (gv) { est.vista = gv.dataset.gv; try { localStorage.setItem("gi_vista", est.vista); } catch (err) {} vistaCatalogo(); return; }
+  const ord = e.target.closest("button[data-orden]");
+  if (ord) { est.desc = est.orden === ord.dataset.orden ? !est.desc : false; est.orden = ord.dataset.orden; vistaCatalogo(); return; }
   const chip = e.target.closest("[data-tipo]");
   if (chip) { est.tipo = chip.dataset.tipo; vistaCatalogo(); }
 });

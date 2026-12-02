@@ -24,3 +24,8 @@ Todo rediseño del portal conserva la vista anterior y la deja seleccionable con
 - El usuario autorizó planilla y por persona «que convivan con el cuadro de cupos», contra mi recomendación de dejar fuera «por persona» mientras la base esté vacía. Quedaron cuatro vistas.
 - Error mío que estuvo publicado unas horas: `comun/vista.js` pone `data-vista` en `<html>` y Comisiones delegaba los clics con `closest("[data-vista]")`, así que todo clic se tomaba por cambio de vista y los botones (ver resolución, agregar integrante) no hacían nada. No se notó porque la base estaba vacía y la prueba anterior no pulsaba esos botones tras añadir `vista.js`. Regla: selectores delegados con el elemento (`button[data-vista]`), y volver a probar los botones de una página cuando se le añade un script común.
 
+
+
+## Grupos (2ª revisión, 2 dic 2026)
+- Selector interno `gi_vista`: Cronología (por omisión), Directorio, Índice; botones `button[data-gv]`.
+- Decisión del usuario: los avisos de datos faltantes («sin registrar», fecha en rojo ≥5 años sin resolución) se muestran solo en vista previa (`?previa=1`); el público ve la celda vacía. Por qué: la página es pública y un vacío de archivo no debe leerse como instancia inactiva. Aplicar el mismo criterio en otros catálogos públicos.
