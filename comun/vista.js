@@ -4,7 +4,8 @@
    · Páginas rediseñadas: existen dos archivos, «x.html» (actual) y «x-original.html». Esta etiqueta lleva data-par con la ruta
      absoluta de la otra versión; si la preferencia no coincide con la página abierta, se redirige conservando ?consulta y #ancla.
    · Páginas que solo recibieron la capa de detalles (comun/oficio.css): en vista original se desactiva esa hoja.
-   El selector va al final de la página, en el flujo normal: fijo sobre el contenido tapaba botones y celdas.
+   El selector va en una franja fija de 34 px en el borde superior, a la derecha; la página baja esos 34 px para que no tape nada.
+   La variable --vip-vista-alto sirve a los paneles fijos de cada página (p. ej. la ficha lateral de Trayectorias).
    Para un rediseño futuro: si la página aún no tiene «…-original.html», copiar la vigente con ese nombre y agregar esta etiqueta
    con data-par en ambas; si ya lo tiene, NO reemplazarlo: «Original» es siempre la primera versión. Anotar el cambio en README. Se incluye en <head>, sin defer, para redirigir antes de pintar. */
 (function () {
@@ -33,10 +34,18 @@
     if (!caja) {
       caja = document.createElement("div");
       caja.setAttribute("role", "group"); caja.setAttribute("aria-label", "Vista del sitio");
-      caja.style.cssText = "display:flex;justify-content:flex-end;align-items:center;gap:2px;padding:10px clamp(16px,5vw,60px) 18px;font:600 11.5px/1 Archivo,Arial,sans-serif;color:#6F685B";
       var estilo = document.createElement("style");
-      estilo.textContent = "#dc-root,#dc-root>.sc-host{height:auto!important;min-height:100%}@media print{[data-vip-vista]{display:none!important}}[data-vip-vista] span{margin-right:4px}[data-vip-vista] button{all:unset;border:1px solid #D9D3C4;background:#fff;cursor:pointer;padding:8px 11px;border-radius:999px;color:#3A4450;font:600 11.5px/1 Archivo,Arial,sans-serif}" +
-        "[data-vip-vista] button[aria-pressed=true]{background:#3A4450;border-color:#3A4450;color:#fff}[data-vip-vista] button:focus-visible{outline:2px solid #EF7A00;outline-offset:1px}";
+      // Franja fija de 34 px arriba, con el selector a la derecha: siempre visible y sin tapar contenido, porque la página
+      // baja esos 34 px (y con ella los elementos pegados al borde superior).
+      estilo.textContent = "html{--vip-vista-alto:34px}body{padding-top:34px!important}#dc-root,#dc-root>.sc-host{height:auto!important;min-height:100%}" +
+        "[style*='min-height:100vh'],[style*='min-height: 100vh']{min-height:calc(100vh - 34px)!important}[style*='position:sticky'],[style*='position: sticky'],.guia{top:50px!important}" +
+        "[data-vip-vista]{position:fixed;top:0;left:0;right:0;height:34px;z-index:45;box-sizing:border-box;display:flex;justify-content:flex-end;align-items:center;gap:3px;" +
+        "padding:0 max(clamp(16px,5vw,60px),env(safe-area-inset-right,0px));background:#2C343E;color:rgba(255,255,255,.72);font:600 11px/1 Archivo,Arial,sans-serif}" +
+        "[data-vip-vista] span{margin-right:5px;letter-spacing:.06em;text-transform:uppercase;font-size:10px}" +
+        "[data-vip-vista] button{all:unset;cursor:pointer;padding:6px 10px;border-radius:999px;color:rgba(255,255,255,.85);font:600 11px/1 Archivo,Arial,sans-serif}" +
+        "[data-vip-vista] button:hover{background:rgba(255,255,255,.12)}[data-vip-vista] button[aria-pressed=true]{background:#fff;color:#2C343E}" +
+        "[data-vip-vista] button:focus-visible{outline:2px solid #EF7A00;outline-offset:1px}" +
+        "@media print{[data-vip-vista]{display:none!important}body{padding-top:0!important}}";
       document.head.appendChild(estilo);
       caja.setAttribute("data-vip-vista", "");
       document.body.appendChild(caja);

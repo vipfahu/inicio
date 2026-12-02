@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Trayectorias Académicas · FAHU USACH</title>
-<script src="../comun/vista.js?v=20261202c" data-par="/trayectorias-academicas/index-original"></script>
+<script src="../comun/vista.js?v=20261202d" data-par="/trayectorias-academicas/index-original"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -51,7 +51,7 @@ main{animation:none !important;transform:none !important}
 .tr-v-tiempo .tr-orden,.tr-oc{display:none !important}
 .tr-cerrar{display:none;cursor:pointer;border:1.5px solid #E0DCD0;background:#fff;color:#3A4450;border-radius:8px;padding:8px 12px;font:600 12px Archivo,sans-serif;margin:0 0 12px auto}
 .tr-ancha{grid-template-columns:minmax(0,1fr) !important}
-.tr-ancha > aside.tr-ficha{position:fixed !important;top:0 !important;right:0;bottom:0;width:min(480px,100vw);box-sizing:border-box;overflow:auto;background:#F1EFE8;padding:16px;z-index:60;box-shadow:-18px 0 40px rgba(44,52,62,.22);transform:translateX(105%);visibility:hidden;transition:transform .35s cubic-bezier(.16,1,.3,1),visibility 0s .35s}
+.tr-ancha > aside.tr-ficha{position:fixed !important;top:var(--vip-vista-alto,0px) !important;right:0;bottom:0;width:min(480px,100vw);box-sizing:border-box;overflow:auto;background:#F1EFE8;padding:16px;z-index:60;box-shadow:-18px 0 40px rgba(44,52,62,.22);transform:translateX(105%);visibility:hidden;transition:transform .35s cubic-bezier(.16,1,.3,1),visibility 0s .35s}
 .tr-ancha > aside.tr-ficha.abierta{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.16,1,.3,1)}
 .tr-ancha > aside.tr-ficha .tr-cerrar{display:block}
 .tr-ch{display:inline-block;font:700 10px/1 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:5px 7px;white-space:nowrap}
@@ -84,7 +84,7 @@ main{animation:none !important;transform:none !important}
 .tr-nb{display:block;font:600 13.5px Archivo,sans-serif}.tr-su{display:block;font:400 11.5px Archivo,sans-serif;color:#8A8272}
 .tr-mo{font:400 12.5px "IBM Plex Mono",monospace}.tr-jz.ok{color:#2F6B4F}.tr-jz.pe{color:#94571B;font-weight:600}.tr-en.dif .tr-er{color:#B4472E;font-weight:600}
 @media screen and (max-width:1120px){
-  .tr-matriz > aside.tr-ficha{position:fixed !important;top:0 !important;right:0;bottom:0;width:min(480px,100vw);box-sizing:border-box;overflow:auto;background:#F1EFE8;padding:16px;z-index:60;box-shadow:-18px 0 40px rgba(44,52,62,.22);transform:translateX(105%);visibility:hidden;transition:transform .35s cubic-bezier(.16,1,.3,1),visibility 0s .35s}
+  .tr-matriz > aside.tr-ficha{position:fixed !important;top:var(--vip-vista-alto,0px) !important;right:0;bottom:0;width:min(480px,100vw);box-sizing:border-box;overflow:auto;background:#F1EFE8;padding:16px;z-index:60;box-shadow:-18px 0 40px rgba(44,52,62,.22);transform:translateX(105%);visibility:hidden;transition:transform .35s cubic-bezier(.16,1,.3,1),visibility 0s .35s}
   .tr-matriz > aside.tr-ficha.abierta{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.16,1,.3,1)}
   .tr-matriz > aside.tr-ficha .tr-cerrar{display:block}
 }
