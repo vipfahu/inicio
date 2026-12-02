@@ -1,0 +1,12 @@
+Las páginas interiores del portal enlazan `comun/oficio.css` (detalles de interacción) y comparten cabecera de una línea; los cambios de diseño se muestran simulados antes de aplicarse.
+
+- **Qué pasó (2026-12-02):** la persona pidió revisar el sitio con el estándar «top-design-web» y ver simulaciones sin aplicar nada.
+  Se le mostró una página de comparación (capturas actual/simulación + portada en vivo) y autorizó por letras: B (cabecera común
+  en Grupos y Comisiones, en `comun/vip.css`) y C (`comun/oficio.css`: selección, foco, transiciones con una curva, cifras
+  tabulares, entrada de `main` al cargar). La portada (A) quedó en iteración.
+- **Regla confirmada:** cambios visuales → simulación primero (inyectando CSS sobre el sitio publicado con Playwright, o una copia
+  estática fuera del repo), autorización explícita por propuesta, y recién entonces tocar el repositorio.
+- **Preferencias de la persona sobre la portada:** textos menos monumentales, descripciones de módulos bien visibles y sans serif
+  en general (no serif cursiva de acento).
+- **Cuidado técnico:** la animación de entrada va solo en `main`; aplicarla a sus hijos se repetiría en cada filtrado porque
+  Grupos y Comisiones redibujan `#app`. No se usa desplazamiento suavizado ni cursor propio: es una herramienta de trabajo.

@@ -20,10 +20,12 @@ button{font-family:Archivo,sans-serif}
 .volver:hover{background:#fff;color:var(--tinta)}
 .miga{font:600 12px Archivo,sans-serif;color:rgba(255,255,255,.75)}
 .cabeza{background:#fff;border-bottom:1px solid var(--borde);padding:16px clamp(16px,5vw,60px);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
-.cabeza img{display:block;height:87px;width:auto;margin-bottom:8px}
+/* Misma cabecera que Normativa y Cursos: logotipo y título en una línea (dic 2026) */
+.cabeza > div:first-child{display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap}
+.cabeza img{display:block;height:62px;width:auto}
 .cabeza > div > a:first-child{display:block !important;width:max-content}
-.cabeza .titulo{font:800 16px Archivo,sans-serif;color:var(--acento)}
-.cabeza .sub{font:400 12px Archivo,sans-serif;color:var(--apagado);margin-left:10px}
+.cabeza .titulo{font:800 17px Archivo,sans-serif;letter-spacing:-.01em;color:var(--acento)}
+.cabeza .sub{font:400 12px Archivo,sans-serif;color:var(--apagado)}
 .acciones{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 
 main{max-width:1200px;margin:0 auto;padding:28px clamp(16px,5vw,60px) 72px}
@@ -88,8 +90,8 @@ label{display:block;font:600 12px Archivo,sans-serif;color:var(--tinta2);margin:
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 
 @media screen and (max-width:760px){
-  .cabeza img{height:64px}
-  .cabeza .sub{display:block;margin:2px 0 0}
+  .cabeza img{height:56px}
+  .cabeza .sub{flex-basis:100%}
   .fila2,.fila3{grid-template-columns:1fr}
   .btn{min-height:44px}
   .acciones{width:100%}
