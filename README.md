@@ -45,6 +45,13 @@ Cada PDF tiene «Copiar enlace» en la lista y en el visor. El enlace apunta a l
 Los depósitos privados nunca entregan un enlace directo al archivo: las URL firmadas vencen en una hora y no se copian. Cursos no tiene PDF y CAE queda fuera.
 **Normativa y Trayectorias se editaron directamente en el repositorio:** si se regeneran desde el espacio de diseño, hay que llevar ahí el cambio.
 
+## Vistas original y actual (dic 2026)
+Todo rediseño conserva la vista anterior, y quien visita el sitio elige cuál ver con el selector «Vista: Original / Actual» (abajo a la izquierda). La elección se guarda en su navegador (`vip_vista`) y vale para todo el portal; por omisión se muestra la actual.
+- **Cómo funciona** (`comun/vista.js`, incluido en el `<head>` de cada página): las páginas rediseñadas existen en dos archivos, `x.html` (actual) y `x-original.html`, enlazados entre sí con `data-par`; si la preferencia no coincide con la página abierta, redirige conservando la consulta. En las páginas que solo recibieron la capa de detalles, la vista original desactiva `comun/oficio.css`.
+- **Hoy tienen dos versiones:** portada (`index.html` / `index-original.html`), Grupos y Comisiones (`index.html` / `index-original.html` en su carpeta; las originales usan `comun/vip-original.css`).
+- **Regla para cualquier rediseño futuro:** (1) simular y obtener autorización; (2) copiar la página vigente como `…-original.html` (si ya existe una original, la reemplaza: se conserva la inmediatamente anterior); (3) agregar la etiqueta de `comun/vista.js` con `data-par` en ambas; (4) anotar aquí la página.
+- **Costo:** una corrección funcional (no de diseño) debe hacerse en las dos versiones de la página.
+
 ## Mantenimiento
 - Trayectorias ▸ **Sistema**: estado de migraciones, registro de actividad y depuración de archivos huérfanos del depósito privado.
 - Trayectorias ▸ **Respaldos**: migración manual de los enlaces de Drive al depósito (abrir → descargar → cargar).

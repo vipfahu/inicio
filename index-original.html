@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Gestión de Información VIP · FAHU USACH</title>
+<script src="comun/vista.js?v=20261202" data-par="/"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<script>
+(function(){function g(){document.body&&document.body.removeAttribute('data-dc-editor-on');document.querySelectorAll('[contenteditable]').forEach(function(e){e.setAttribute('contenteditable','false')})}
+document.addEventListener('DOMContentLoaded',function(){g();new MutationObserver(g).observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:['data-dc-editor-on','contenteditable']})})})();
+</script>
+<script src="support.js?v=1790262639328"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&amp;family=Spectral:ital,wght@0,400;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F4EF}a{color:#007E80}a:hover{color:#EF7A00}
+.con-aviso{position:relative}
+.con-aviso .aviso-acceso{white-space:normal;position:absolute;left:0;right:0;bottom:calc(100% + 10px);z-index:5;background:#3A4450;color:#fff;font:400 12px/1.45 Archivo,sans-serif;text-align:left;border-radius:8px;padding:9px 11px;box-shadow:0 10px 26px rgba(58,68,80,.22);opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .15s,transform .15s,visibility .15s;pointer-events:none}
+.con-aviso .aviso-acceso::after{content:"";position:absolute;left:18px;top:100%;border:6px solid transparent;border-top-color:#3A4450}
+.con-aviso:hover .aviso-acceso,.con-aviso:focus-visible .aviso-acceso{opacity:1;visibility:visible;transform:none}
+header .con-aviso .aviso-acceso{left:auto;right:0;width:260px;bottom:auto;top:calc(100% + 10px)}
+header .con-aviso .aviso-acceso::after{top:auto;bottom:100%;left:auto;right:18px;border-top-color:transparent;border-bottom-color:#3A4450}
+@media (prefers-reduced-motion:reduce){.con-aviso .aviso-acceso{transition:none}}
+@media screen and (max-width:900px){
+  .portada-cabeza{grid-template-columns:minmax(0,1fr) !important;gap:24px !important}
+}
+@media screen and (max-width:760px){
+  [style*="repeat(3,"]{grid-template-columns:minmax(0,1fr) !important}
+  [style*="repeat(3,"] > *{min-height:0 !important}
+  header img{height:56px !important}
+  a[style*="border-radius:8px"],a[style*="border-radius: 8px"]{min-height:44px;display:flex !important;align-items:center}
+}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;font-family:Spectral,Georgia,serif;color:#3A4450">
+  <header style="background:#fff;border-bottom:1px solid #E8E4DA;padding:18px clamp(24px,5vw,60px);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:18px">
+      <a href="/" title="Ir al portal Gestión de Información VIP" aria-label="Ir al portal Gestión de Información VIP" style="display:inline-block;line-height:0"><img src="assets/logo-fahu.png?v=1790262639328" alt="Facultad de Humanidades · Universidad de Santiago de Chile" style="display:block;height:72px;width:auto"></a>
+      <div>
+        <div style="font:800 17px Archivo,sans-serif;color:#007E80">Gestión de Información VIP</div>
+        <div style="font:400 12px Archivo,sans-serif;color:#8A8272;margin-top:2px">Vicedecanato de Investigación y Postgrado · FAHU USACH</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span style="font:700 9.5px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8A8272;margin-right:2px">Paneles del equipo VIP</span>
+      <a href="normativa-postgrados/admin.html" style="font:600 11px Archivo,sans-serif;color:#3A4450;background:#F6F4EF;border:1px solid #E0DCD0;border-radius:8px;padding:8px 12px;white-space:nowrap;text-decoration:none" style-hover="border-color:#00A0A0;color:#007E80">Normativa</a>
+      <a href="cursos-formacion/admin.html" style="font:600 11px Archivo,sans-serif;color:#3A4450;background:#F6F4EF;border:1px solid #E0DCD0;border-radius:8px;padding:8px 12px;white-space:nowrap;text-decoration:none" style-hover="border-color:#EF7A00;color:#EF7A00">Cursos</a>
+      <a href="trayectorias-academicas/index.html" style="font:600 11px Archivo,sans-serif;color:#3A4450;background:#F6F4EF;border:1px solid #E0DCD0;border-radius:8px;padding:8px 12px;white-space:nowrap;text-decoration:none" style-hover="border-color:#2F6B4F;color:#2F6B4F">Trayectorias</a>
+      <a href="grupos-investigacion/admin.html" style="font:600 11px Archivo,sans-serif;color:#3A4450;background:#F6F4EF;border:1px solid #E0DCD0;border-radius:8px;padding:8px 12px;white-space:nowrap;text-decoration:none" style-hover="border-color:#7A4FA3;color:#7A4FA3">Grupos</a>
+      <a href="comisiones-evaluacion/index.html" style="font:600 11px Archivo,sans-serif;color:#3A4450;background:#F6F4EF;border:1px solid #E0DCD0;border-radius:8px;padding:8px 12px;white-space:nowrap;text-decoration:none" style-hover="border-color:#1F5F8B;color:#1F5F8B">Comisiones</a>
+      <a class="con-aviso" href="https://script.google.com/a/macros/usach.cl/s/AKfycbwQaDOTEEptwgDHbJ5KHMrwofEA3lMegqa1KYD_8KuXf2By1QQ6quuyYh6fGgfOTOtpgA/exec" target="_blank" rel="noopener" style="font:600 11px Archivo,sans-serif;color:#3A4450;background:#F6F4EF;border:1px solid #E0DCD0;border-radius:8px;padding:8px 12px;white-space:nowrap;text-decoration:none" style-hover="border-color:#007E80;color:#007E80">Concesiones ↗<span class="aviso-acceso" role="tooltip">Para acceder, primero debe iniciar sesión en su cuenta institucional @usach.cl.</span></a>
+    </div>
+  </header>
+
+  <main style="flex:1;width:100%;max-width:1080px;margin:0 auto;padding:clamp(40px,7vw,84px) clamp(24px,5vw,60px) 64px;box-sizing:border-box">
+    <div class="portada-cabeza" style="display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:36px;align-items:center;margin-bottom:44px">
+    <div style="max-width:640px">
+      <div style="font:600 11px Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#EF7A00;margin-bottom:14px">VICEDECANATO DE INVESTIGACIÓN Y POSTGRADO FAHU</div>
+      <h1 style="font:800 clamp(30px,4.2vw,44px)/1.1 Archivo,sans-serif;color:#3A4450;margin:0 0 16px;letter-spacing:-.01em;text-wrap:pretty">Central mantenimiento y gestión de Información</h1>
+      <p style="font:400 16.5px/1.6 Spectral,serif;color:#5A6470;margin:0;text-wrap:pretty">Plataformas para programas y equipos académicos de la Facultad de Humanidades de la Universidad de Santiago de Chile.</p>
+    </div>
+
+    <!-- Aplicación especial (fuera de la numeración de módulos): coordinación de reuniones -->
+    <a href="https://atmeetfahu.netlify.app" target="_blank" rel="noopener" style="display:flex;flex-direction:column;gap:12px;background:#3A4450;border-radius:14px;padding:22px 24px;text-decoration:none;color:#fff;box-sizing:border-box;transition:transform .15s,box-shadow .15s" style-hover="transform:translateY(-3px);box-shadow:0 12px 32px rgba(58,68,80,.25)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <span style="font:700 10px Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#F5B66B">Aplicación especial</span>
+        <span style="font:600 10.5px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#3A4450;background:#E6F4F4;border-radius:999px;padding:5px 10px">Disponible</span>
+      </div>
+      <h2 style="font:800 19px/1.2 Archivo,sans-serif;color:#fff;margin:0">Aplicación para Coordinación de Reuniones</h2>
+      <p style="font:400 14px/1.55 Spectral,serif;color:rgba(255,255,255,.78);margin:0;text-wrap:pretty">Encuentra los horarios comunes de un grupo para agendar reuniones: cada participante indica su disponibilidad y puede dejar comentarios.</p>
+      <span style="font:600 12.5px Archivo,sans-serif;color:#F5B66B">Abrir aplicación ↗</span>
+    </a>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:20px">
+      <a href="normativa-postgrados/index.html" style="display:flex;flex-direction:column;gap:18px;background:#fff;border:1px solid #E8E4DA;border-top:4px solid #00A0A0;border-radius:14px;padding:26px 26px 24px;text-decoration:none;color:inherit;min-height:250px;box-sizing:border-box;transition:transform .15s,box-shadow .15s" style-hover="transform:translateY(-3px);box-shadow:0 12px 32px rgba(58,68,80,.10)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <span style="font:600 12px IBM Plex Mono,monospace;color:#8A8272">01</span>
+          <span style="font:600 10.5px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#007E80;background:#E6F4F4;border-radius:999px;padding:5px 10px">Disponible</span>
+        </div>
+        <div style="flex:1">
+          <h2 style="font:800 20px/1.2 Archivo,sans-serif;color:#3A4450;margin:0 0 10px">Normativa Postgrados</h2>
+          <p style="font:400 14px/1.55 Spectral,serif;color:#5A6470;margin:0;text-wrap:pretty">Repositorio de reglamentos, resoluciones y lineamientos que rigen los programas de postgrado FAHU e IDEA, con buscador, filtros por materia y vigencia, y visor de PDF.</p>
+        </div>
+        <span style="font:600 12.5px Archivo,sans-serif;color:#EF7A00">Ingresar →</span>
+      </a>
+
+      <a href="cursos-formacion/index.html" style="display:flex;flex-direction:column;gap:18px;background:#fff;border:1px solid #E8E4DA;border-top:4px solid #EF7A00;border-radius:14px;padding:26px 26px 24px;text-decoration:none;color:inherit;min-height:250px;box-sizing:border-box;transition:transform .15s,box-shadow .15s" style-hover="transform:translateY(-3px);box-shadow:0 12px 32px rgba(58,68,80,.10)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <span style="font:600 12px IBM Plex Mono,monospace;color:#8A8272">02</span>
+          <span style="font:600 10.5px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#007E80;background:#E6F4F4;border-radius:999px;padding:5px 10px">Disponible</span>
+        </div>
+        <div style="flex:1">
+          <h2 style="font:800 20px/1.2 Archivo,sans-serif;color:#3A4450;margin:0 0 10px">Cursos de Formación Multidisciplinar de Postgrados</h2>
+          <p style="font:400 14px/1.55 Spectral,serif;color:#5A6470;margin:0;text-wrap:pretty">Oferta semestral de cursos abiertos a estudiantes de otros programas de postgrado FAHU e IDEA: cupos, horarios, descriptores, historial por semestre y estadísticas.</p>
+        </div>
+        <span style="font:600 12.5px Archivo,sans-serif;color:#EF7A00">Ingresar →</span>
+      </a>
+
+      <a href="trayectorias-academicas/index.html" style="display:flex;flex-direction:column;gap:18px;background:#fff;border:1px solid #E8E4DA;border-top:4px solid #2F6B4F;border-radius:14px;padding:26px 26px 24px;text-decoration:none;color:inherit;min-height:250px;box-sizing:border-box;transition:transform .15s,box-shadow .15s" style-hover="transform:translateY(-3px);box-shadow:0 12px 32px rgba(58,68,80,.10)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <span style="font:600 12px IBM Plex Mono,monospace;color:#8A8272">03</span>
+          <span style="font:600 10.5px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#2F6B4F;background:#E7F3EB;border-radius:999px;padding:5px 10px">Acceso con cuenta</span>
+        </div>
+        <div style="flex:1">
+          <h2 style="font:800 20px/1.2 Archivo,sans-serif;color:#3A4450;margin:0 0 10px">Trayectorias Académicas</h2>
+          <p style="font:400 14px/1.55 Spectral,serif;color:#5A6470;margin:0;text-wrap:pretty">Trayectoria del cuerpo académico de la Facultad: ingreso a la Universidad, jerarquizaciones y sus respaldos, estado del encasillamiento y síntesis por unidad. Solo para cuentas autorizadas.</p>
+        </div>
+        <span style="font:600 12.5px Archivo,sans-serif;color:#2F6B4F">Ingresar →</span>
+      </a>
+
+      <div style="display:flex;flex-direction:column;gap:18px;background:#fff;border:1px solid #E8E4DA;border-top:4px solid #007E80;border-radius:14px;padding:26px 26px 24px;min-height:250px;box-sizing:border-box;transition:transform .15s,box-shadow .15s" style-hover="transform:translateY(-3px);box-shadow:0 12px 32px rgba(58,68,80,.10)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <span style="font:600 12px IBM Plex Mono,monospace;color:#8A8272">04</span>
+          <span style="font:600 10.5px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#007E80;background:#E6F4F4;border-radius:999px;padding:5px 10px">Disponible</span>
+        </div>
+        <div style="flex:1">
+          <h2 style="font:800 20px/1.2 Archivo,sans-serif;color:#3A4450;margin:0 0 10px">Concesiones Académicas de Excepción de Postgrado</h2>
+          <p style="font:400 14px/1.55 Spectral,serif;color:#5A6470;margin:0;text-wrap:pretty">Solicitud en línea de concesiones académicas de excepción y su tramitación por el Vicedecanato: admisibilidad, informe académico, pronunciamiento del programa, V°B° y seguimiento del estado. Ingreso con cuenta @usach.cl.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <a class="con-aviso" href="https://script.google.com/a/macros/usach.cl/s/AKfycbwQaDOTEEptwgDHbJ5KHMrwofEA3lMegqa1KYD_8KuXf2By1QQ6quuyYh6fGgfOTOtpgA/exec?v=solicitud" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;align-items:center;gap:10px;font:600 12.5px Archivo,sans-serif;color:#fff;background:#007E80;border:1.5px solid #007E80;border-radius:9px;padding:10px 13px;text-decoration:none" style-hover="background:#EF7A00;border-color:#EF7A00">Formulario de solicitud <span aria-hidden="true">↗</span><span class="aviso-acceso" role="tooltip">Para acceder, primero debe iniciar sesión en su cuenta institucional @usach.cl.</span></a>
+          <a class="con-aviso" href="https://script.google.com/a/macros/usach.cl/s/AKfycbwQaDOTEEptwgDHbJ5KHMrwofEA3lMegqa1KYD_8KuXf2By1QQ6quuyYh6fGgfOTOtpgA/exec" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;align-items:center;gap:10px;font:600 12.5px Archivo,sans-serif;color:#007E80;background:#fff;border:1.5px solid #E0DCD0;border-radius:9px;padding:10px 13px;text-decoration:none" style-hover="border-color:#00A0A0;background:#F6F4EF">Plataforma de gestión interna <span aria-hidden="true">↗</span><span class="aviso-acceso" role="tooltip">Para acceder, primero debe iniciar sesión en su cuenta institucional @usach.cl.</span></a>
+          <a href="cae/sin-cuenta.html" style="font:600 12px Archivo,sans-serif;color:#007E80;padding:4px 2px 0;text-decoration:underline" style-hover="color:#EF7A00">¿No tiene cuenta @usach.cl? Vea cómo solicitar →</a>
+        </div>
+      </div>
+
+      <a href="grupos-investigacion/index.html" style="display:flex;flex-direction:column;gap:18px;background:#fff;border:1px solid #E8E4DA;border-top:4px solid #7A4FA3;border-radius:14px;padding:26px 26px 24px;text-decoration:none;color:inherit;min-height:250px;box-sizing:border-box;transition:transform .15s,box-shadow .15s" style-hover="transform:translateY(-3px);box-shadow:0 12px 32px rgba(58,68,80,.10)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <span style="font:600 12px IBM Plex Mono,monospace;color:#8A8272">05</span>
+          <span style="font:600 10.5px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#007E80;background:#E6F4F4;border-radius:999px;padding:5px 10px">Disponible</span>
+        </div>
+        <div style="flex:1">
+          <h2 style="font:800 20px/1.2 Archivo,sans-serif;color:#3A4450;margin:0 0 10px">Grupos y Programas Centro de Investigación</h2>
+          <p style="font:400 14px/1.55 Spectral,serif;color:#5A6470;margin:0;text-wrap:pretty">Catálogo público de los grupos y programas centro de la Facultad, con sus resoluciones de creación, modificación, normativa interna e integrantes, y los reglamentos y modelos de resolución para constituirlos.</p>
+        </div>
+        <span style="font:600 12.5px Archivo,sans-serif;color:#7A4FA3">Ingresar →</span>
+      </a>
+
+      <a href="comisiones-evaluacion/index.html" style="display:flex;flex-direction:column;gap:18px;background:#fff;border:1px solid #E8E4DA;border-top:4px solid #1F5F8B;border-radius:14px;padding:26px 26px 24px;text-decoration:none;color:inherit;min-height:250px;box-sizing:border-box;transition:transform .15s,box-shadow .15s" style-hover="transform:translateY(-3px);box-shadow:0 12px 32px rgba(58,68,80,.10)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <span style="font:600 12px IBM Plex Mono,monospace;color:#8A8272">06</span>
+          <span style="font:600 10.5px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#1F5F8B;background:#E4EEF5;border-radius:999px;padding:5px 10px">Cuenta @usach.cl</span>
+        </div>
+        <div style="flex:1">
+          <h2 style="font:800 20px/1.2 Archivo,sans-serif;color:#3A4450;margin:0 0 10px">Comisiones de Evaluación Académica</h2>
+          <p style="font:600 12px Archivo,sans-serif;color:#8A8272;margin:0 0 8px;letter-spacing:.02em">Procesos de Jerarquización</p>
+          <p style="font:400 14px/1.55 Spectral,serif;color:#5A6470;margin:0;text-wrap:pretty">Composición de las comisiones de evaluación de cada Departamento o Escuela (por puntaje) y de la Facultad (por criterios), con sus resoluciones, vigencia e historial.</p>
+        </div>
+        <span style="font:600 12.5px Archivo,sans-serif;color:#1F5F8B">Ingresar →</span>
+      </a>
+    </div>
+
+    <section style="margin-top:28px;background:#fff;border:1px solid #E8E4DA;border-radius:14px;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+        <div>
+          <div style="font:700 10px Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8A8272">Clima hoy · Santiago, Estación Central</div>
+          <div style="font:400 12px Archivo,sans-serif;color:#8A8272;margin-top:3px">{{ climaFecha }}</div>
+        </div>
+        <sc-if value="{{ climaListo }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;align-items:center;gap:12px">
+            {{ climaIcono }}
+            <span style="font:600 34px IBM Plex Mono,monospace;color:#3A4450;line-height:1">{{ climaTemp }}</span>
+            <span style="font:600 14px Archivo,sans-serif;color:#007E80">{{ climaEstado }}</span>
+          </div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap">
+            <sc-for list="{{ climaDatos }}" as="d" hint-placeholder-count="4">
+              <div>
+                <div style="font:600 9.5px Archivo,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8A8272">{{ d.k }}</div>
+                <div style="font:600 13px IBM Plex Mono,monospace;color:#3A4450;margin-top:2px">{{ d.v }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ climaCargando }}" hint-placeholder-val="{{ true }}">
+          <span style="font:italic 400 12.5px Spectral,serif;color:#8A8272">Consultando el pronóstico…</span>
+        </sc-if>
+        <sc-if value="{{ climaError }}" hint-placeholder-val="{{ false }}">
+          <span style="font:italic 400 12.5px Spectral,serif;color:#8A8272">Sin conexión con el servicio meteorológico. <a href="https://www.meteochile.gob.cl/" target="_blank" rel="noreferrer">Ver en la Dirección Meteorológica de Chile ↗</a></span>
+        </sc-if>
+      </div>
+      <div style="font:400 11px Archivo,sans-serif;color:#8A8272;text-align:right">
+        Datos: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" style="color:#8A8272">Open-Meteo</a> (modelos de servicios meteorológicos nacionales) · <a href="https://www.meteochile.gob.cl/" target="_blank" rel="noreferrer" style="color:#8A8272">Dirección Meteorológica de Chile ↗</a>
+        <div style="margin-top:3px">{{ climaActualizado }}</div>
+      </div>
+    </section>
+  </main>
+
+  <footer style="border-top:1px solid #E8E4DA;padding:18px clamp(24px,5vw,60px);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font:400 12px Archivo,sans-serif;color:#8A8272">
+    <span>Vicedecanato de Investigación y Postgrado · Facultad de Humanidades · Universidad de Santiago de Chile</span>
+    <span>vipfahu.netlify.app</span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { clima: null, climaEstado: "cargando", actualizado: null };
+  // Códigos WMO usados por Open-Meteo
+  WMO = { 0: "Despejado", 1: "Mayormente despejado", 2: "Parcialmente nublado", 3: "Nublado", 45: "Niebla", 48: "Niebla con escarcha",
+    51: "Llovizna ligera", 53: "Llovizna", 55: "Llovizna intensa", 56: "Llovizna helada", 57: "Llovizna helada intensa",
+    61: "Lluvia ligera", 63: "Lluvia", 65: "Lluvia intensa", 66: "Lluvia helada", 67: "Lluvia helada intensa",
+    71: "Nieve ligera", 73: "Nieve", 75: "Nieve intensa", 77: "Granos de nieve", 80: "Chubascos ligeros", 81: "Chubascos", 82: "Chubascos intensos",
+    85: "Chubascos de nieve", 86: "Chubascos de nieve intensos", 95: "Tormenta", 96: "Tormenta con granizo", 99: "Tormenta con granizo fuerte" };
+
+  async componentDidMount() {
+    await this.cargarClima();
+    this._timer = setInterval(() => this.cargarClima(), 30 * 60 * 1000);
+  }
+  componentWillUnmount() { clearInterval(this._timer); }
+
+  async cargarClima() {
+    // Estación Central, Santiago (campus USACH) · zona horaria de Chile
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=-33.449&longitude=-70.681&timezone=America/Santiago"
+      + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation"
+      + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset&forecast_days=1";
+    try {
+      const r = await fetch(url, { cache: "no-store" });
+      if (!r.ok) throw new Error(r.status);
+      const j = await r.json();
+      this.setState({ clima: j, climaEstado: "ok", actualizado: new Date() });
+    } catch (e) { console.warn("clima", e); this.setState({ climaEstado: "error" }); }
+  }
+
+  // Ícono lineal minimalista según grupo de código WMO (sol naranja, trazo grafito)
+  icono(code) {
+    const h = React.createElement, S = "#3A4450", N = "#EF7A00", A = "#00A0A0";
+    const p = (extra) => ({ fill: "none", stroke: S, strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", ...extra });
+    const sol = (cx, cy, r) => [
+      h("circle", { key: "s", cx, cy, r, ...p({ stroke: N }) }),
+      ...[0, 45, 90, 135, 180, 225, 270, 315].map(a => { const t = a * Math.PI / 180, r1 = r + 3.5, r2 = r + 7;
+        return h("line", { key: "r" + a, x1: cx + Math.cos(t) * r1, y1: cy + Math.sin(t) * r1, x2: cx + Math.cos(t) * r2, y2: cy + Math.sin(t) * r2, ...p({ stroke: N }) }); })
+    ];
+    const nube = (dx = 0, dy = 0) => h("path", { key: "n", transform: `translate(${dx} ${dy})`, d: "M14 30h20a7 7 0 0 0 .8-13.9A10 10 0 0 0 16 20a6 6 0 0 0-2 10z", ...p({ fill: "#fff" }) });
+    const gotas = () => [20, 27, 34].map((x, i) => h("line", { key: "g" + i, x1: x, y1: 35, x2: x - 2, y2: 41, ...p({ stroke: A }) }));
+    const copos = () => [20, 27, 34].map((x, i) => h("circle", { key: "c" + i, cx: x, cy: 38, r: 1.4, fill: S, stroke: "none" }));
+    const rayo = () => h("path", { key: "y", d: "M27 32l-4 8h5l-3 7", ...p({ stroke: N }) });
+    const niebla = () => [34, 39, 44].map((y, i) => h("line", { key: "f" + i, x1: 14 + (i % 2) * 4, y1: y, x2: 38 - (i % 2) * 4, y2: y, ...p() }));
+    let hijos;
+    if (code === 0) hijos = sol(24, 24, 8);
+    else if (code === 1 || code === 2) hijos = [...sol(18, 17, 6), nube(4, 4)];
+    else if (code === 3) hijos = [nube()];
+    else if (code === 45 || code === 48) hijos = [nube(0, -6), ...niebla()];
+    else if (code >= 51 && code <= 67) hijos = [nube(0, -4), ...gotas()];
+    else if (code >= 71 && code <= 77 || code === 85 || code === 86) hijos = [nube(0, -4), ...copos()];
+    else if (code >= 80 && code <= 82) hijos = [...sol(15, 14, 5), nube(4, -2), ...gotas()];
+    else if (code >= 95) hijos = [nube(0, -6), rayo()];
+    else hijos = [nube()];
+    return h("svg", { viewBox: "0 0 48 48", width: 48, height: 48, "aria-hidden": "true", style: { display: "block", flex: "none" } }, hijos);
+  }
+
+  renderVals() {
+    const st = this.state, c = st.clima, cur = c && c.current, d = c && c.daily;
+    const hoy = new Date().toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const hora = t => { try { return new Date(t).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } };
+    return {
+      climaFecha: hoy.charAt(0).toUpperCase() + hoy.slice(1),
+      climaListo: st.climaEstado === "ok", climaCargando: st.climaEstado === "cargando", climaError: st.climaEstado === "error",
+      climaIcono: cur ? this.icono(cur.weather_code) : null,
+      climaTemp: cur ? Math.round(cur.temperature_2m) + "°" : "",
+      climaEstado: cur ? (this.WMO[cur.weather_code] || "—") : "",
+      climaDatos: cur && d ? [
+        { k: "Mín · Máx", v: `${Math.round(d.temperature_2m_min[0])}° · ${Math.round(d.temperature_2m_max[0])}°` },
+        { k: "Sensación", v: Math.round(cur.apparent_temperature) + "°" },
+        { k: "Humedad", v: cur.relative_humidity_2m + " %" },
+        { k: "Viento", v: Math.round(cur.wind_speed_10m) + " km/h" },
+        { k: "Prob. lluvia", v: (d.precipitation_probability_max[0] ?? 0) + " %" },
+        { k: "Índice UV", v: d.uv_index_max[0] != null ? Math.round(d.uv_index_max[0]) : "—" },
+        { k: "Sol", v: `${hora(d.sunrise[0])} – ${hora(d.sunset[0])}` }
+      ] : [],
+      climaActualizado: st.actualizado ? "Actualizado a las " + st.actualizado.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" }) + " · se renueva cada 30 min" : ""
+    };
+  }
+}
+</script>
+</body>
+</html>
