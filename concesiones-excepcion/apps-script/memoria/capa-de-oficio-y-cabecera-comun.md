@@ -16,3 +16,8 @@ Las páginas interiores del portal enlazan `comun/oficio.css` (detalles de inter
   `.m1–.m6`/`.p1–.p6` fijan color y orden: en las plantillas DC no usar propiedades `--x` en `style` en línea.
 - **Error corregido de paso:** el ícono de nube sumaba dx/dy solo al punto inicial del trazo y el arco absoluto lo deformaba;
   ahora se desplaza con `transform`.
+- **Grupos (2026-12-02):** de dos alternativas simuladas la persona eligió el catálogo como índice en filas (programas centro y
+  grupos en bloques con recuento) y la ficha con sigla como titular, franja de datos, guía lateral e integrantes al final en
+  columnas. Costo declarado y aceptado: páginas más altas (+26 % catálogo, +57 % ficha). La guía usa botones con
+  `scrollIntoView`, no anclas `#`: un cambio de hash dispara `popstate`, que repinta la ficha y vuelve al inicio.
+  Medir y declarar el costo de cada alternativa (altura, lo que se pierde) antes de pedir autorización.

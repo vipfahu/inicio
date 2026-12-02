@@ -6,7 +6,7 @@
 <title>Grupos y Programas Centro de Investigación · FAHU USACH</title>
 <meta name="description" content="Catálogo público de los grupos y programas centro de investigación de la Facultad de Humanidades USACH: objetivos, integrantes y resoluciones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&amp;family=Spectral:ital,wght@0,400;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../comun/vip.css?v=20261202">
 <style>
   :root{--acento:#7A4FA3;--acento-f:#F1EAF7}
@@ -16,32 +16,59 @@
   .chips{display:flex;gap:6px;flex-wrap:wrap}
   .chip{border:1.5px solid var(--borde2);background:#fff;border-radius:20px;padding:6px 13px;font:600 12px Archivo,sans-serif;color:var(--tinta2);cursor:pointer}
   .chip[aria-pressed="true"]{background:var(--acento);border-color:var(--acento);color:#fff}
-  .resumen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 6px}
-  .resumen .caja{padding:14px 18px}
-  .cifra{font:600 26px 'IBM Plex Mono',monospace;color:var(--acento);line-height:1.1}
-  .tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-  .tar{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--borde);border-top:4px solid var(--acento);border-radius:14px;padding:18px 20px;text-decoration:none;color:inherit;transition:transform .15s ease-out,box-shadow .15s ease-out}
-  .tar.grupo{border-top-color:var(--teal2)}
-  .tar:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(58,68,80,.10);color:inherit}
-  .tar .sig{font:800 26px/1 Archivo,sans-serif;color:var(--acento);letter-spacing:.01em}
-  .tar.grupo .sig{color:var(--teal)}
-  .tar .nom{font:700 15px/1.3 Archivo,sans-serif;color:var(--tinta)}
-  .tar .meta{font:400 12.5px/1.5 Archivo,sans-serif;color:var(--apagado)}
-  .tar .pie{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;font:600 12px Archivo,sans-serif;color:var(--acento)}
-  /* Ficha */
-  .migas{font:600 12.5px Archivo,sans-serif;margin-bottom:14px}
-  .ficha-cab{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;margin-bottom:22px}
-  .ficha-cab .sig{font:800 clamp(34px,5vw,48px)/1 Archivo,sans-serif;color:var(--acento)}
-  .ficha-cab.grupo .sig{color:var(--teal)}
-  .ficha{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
-  .ficha section{margin:0 0 22px}
-  .ficha h2{font-size:15px;letter-spacing:.02em;margin-bottom:10px}
-  .ficha p,.ficha li{color:var(--tinta2);font-size:15px}
-  .ficha ul{padding-left:20px;margin:6px 0}
-  .dato{font:400 13px/1.5 Archivo,sans-serif;margin-bottom:10px}
-  .dato b{display:block;font:600 11px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--apagado)}
-  .rol{font:700 11px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--apagado);margin:14px 0 4px}
-  .persona{font:400 13.5px/1.45 Archivo,sans-serif;padding:5px 0;border-top:1px dashed var(--borde)}
+  /* Catálogo: índice en filas, programas centro y grupos por separado (dic 2026) */
+  body{font-family:Archivo,"Helvetica Neue",Arial,sans-serif}
+  #app{--salida:cubic-bezier(.16,1,.3,1);--mono:'IBM Plex Mono',ui-monospace,monospace}
+  .intro h1{font:800 clamp(26px,4vw,54px)/1.02 Archivo,sans-serif;font-stretch:108%;letter-spacing:-.035em;max-width:19ch;margin:10px 0 14px}
+  .lead{font-size:clamp(15.5px,1.25vw,17.5px);line-height:1.55;color:var(--tinta);max-width:68ch}
+  .cifras{margin:14px 0 0;font:400 12.5px/1.6 var(--mono);color:var(--apagado)}
+  .cifras b{font:600 18px var(--mono);color:var(--tinta);letter-spacing:-.02em;margin-right:4px}
+  .cifras i{font-style:normal;margin:0 9px}
+  .bloque{margin-top:30px}
+  .rotulo{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--apagado);padding-bottom:11px;border-bottom:1px solid var(--tinta)}
+  .indice{list-style:none;margin:0;padding:0}
+  .indice li{border-bottom:1px solid var(--borde2)}
+  .fila{--c:var(--acento);position:relative;display:grid;grid-template-columns:clamp(110px,17vw,220px) minmax(0,1fr) minmax(140px,auto) 26px;gap:clamp(12px,2.2vw,32px);align-items:center;padding:clamp(13px,1.4vw,18px) clamp(8px,1.2vw,16px);text-decoration:none;color:var(--tinta);overflow:hidden;transition:color .3s var(--salida)}
+  .fila.grupo{--c:var(--teal)}
+  .fila::before{content:"";position:absolute;inset:0;background:var(--c);transform:scaleY(0);transform-origin:bottom;transition:transform .55s var(--salida)}
+  .fila > *{position:relative}
+  .fila .sig{font:800 clamp(23px,2.9vw,40px)/1 Archivo,sans-serif;font-stretch:112%;letter-spacing:-.03em;color:var(--c);transition:color .3s var(--salida),transform .55s var(--salida)}
+  .fila .sig.vacia{font:600 10.5px/1.3 var(--mono);font-stretch:100%;letter-spacing:.1em;text-transform:uppercase;color:var(--apagado)}
+  .fila .quien b{display:block;font:700 clamp(16px,1.4vw,19.5px)/1.25 Archivo,sans-serif;letter-spacing:-.012em;text-wrap:balance}
+  .fila .quien span{display:block;margin-top:4px;font-size:14.5px;line-height:1.45;color:var(--tinta2);transition:color .3s var(--salida)}
+  .fila .cuenta{font:400 12px/1.6 var(--mono);color:var(--apagado);text-align:right;transition:color .3s var(--salida)}
+  .fila .flecha{font-size:21px;transition:transform .55s var(--salida)}
+  .fila:hover{color:#fff}
+  @media (hover:hover){
+    .fila:hover::before,.fila:focus-visible::before{transform:scaleY(1)}
+    .fila:hover,.fila:focus-visible,.fila:hover .sig,.fila:focus-visible .sig,.fila:hover .quien span,.fila:focus-visible .quien span,.fila:hover .cuenta,.fila:focus-visible .cuenta{color:#fff}
+    .fila:hover .sig{transform:translateX(8px)} .fila:hover .flecha{transform:translateX(6px)}
+  }
+  @media (hover:none){.fila:hover{color:var(--tinta)}}
+  /* Ficha: sigla como titular, franja de datos, guía lateral e integrantes al final */
+  .migas{font:600 12.5px Archivo,sans-serif;margin-bottom:6px}
+  .ficha-cab{--c:var(--acento);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;padding:14px 0 clamp(20px,2.6vw,34px)}
+  .ficha-cab.grupo{--c:var(--teal)}
+  .ficha-cab .sig{font:800 clamp(42px,8vw,108px)/.88 Archivo,sans-serif;font-stretch:114%;letter-spacing:-.05em;color:var(--c);margin:10px 0 0 -.04em}
+  .ficha-cab h1{font:800 clamp(20px,2.6vw,34px)/1.1 Archivo,sans-serif;letter-spacing:-.028em;margin:12px 0 0;text-wrap:balance}
+  .datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));margin:0;border-top:1px solid var(--tinta);border-bottom:1px solid var(--borde2)}
+  .datos div{padding:13px 18px 15px 0}
+  .datos dt{font:600 10.5px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--apagado)}
+  .datos dd{margin:3px 0 0;font:600 15px/1.35 Archivo,sans-serif;color:var(--tinta);overflow-wrap:anywhere}
+  .ficha{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:clamp(24px,5vw,72px);padding-top:clamp(24px,3.2vw,42px);align-items:start}
+  .ficha .texto{display:flex;flex-direction:column;gap:clamp(26px,3.2vw,42px);min-width:0}
+  .ficha section{margin:0;scroll-margin-top:16px}
+  .ficha h2{font:800 clamp(19px,2vw,25px)/1.1 Archivo,sans-serif;letter-spacing:-.025em;margin:0 0 12px}
+  .ficha p,.ficha li{color:var(--tinta);font-size:16px;line-height:1.55;max-width:70ch}
+  .ficha p{margin:0 0 10px}
+  .ficha ul{padding-left:20px;margin:0;display:flex;flex-direction:column;gap:6px}
+  .ficha .et{display:block;font:600 10.5px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--apagado);margin:12px 0 5px}
+  .guia{position:sticky;top:18px;display:flex;flex-direction:column;border-left:1px solid var(--borde2)}
+  .guia button{all:unset;cursor:pointer;font:600 11px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--apagado);padding:10px 14px;border-left:2px solid transparent;margin-left:-1px;transition:color .3s var(--salida),border-color .3s var(--salida)}
+  .guia button:hover,.guia button:focus-visible{color:var(--acento);border-left-color:var(--acento)}
+  .rol{font:600 10.5px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--apagado);margin:16px 0 6px}
+  .nombres{columns:3 190px;column-gap:28px}
+  .persona{break-inside:avoid;font:400 14.5px/1.4 Archivo,sans-serif;padding:7px 0;border-bottom:1px solid var(--borde2)}
   .persona small{display:block;color:var(--apagado);font-size:12px}
   .linea-t{position:relative;padding-left:20px}
   .linea-t::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--borde)}
@@ -61,9 +88,11 @@
   .refs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .ref{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:1px solid var(--borde);border-radius:10px;padding:12px 16px}
   .marco{margin-top:40px}
-  @media screen and (max-width:900px){ .ficha{grid-template-columns:1fr} }
+  @media screen and (max-width:900px){ .ficha{grid-template-columns:minmax(0,1fr)} .guia{display:none} }
   @media screen and (max-width:760px){
-    .resumen{grid-template-columns:1fr}
+    .fila{grid-template-columns:minmax(0,1fr) 22px;row-gap:5px}
+    .fila .sig,.fila .quien,.fila .cuenta{grid-column:1} .fila .cuenta{text-align:left} .fila .cuenta br{display:none}
+    .fila .flecha{grid-column:2;grid-row:1}
     .refs{grid-template-columns:1fr}
     .filtros input,.filtros select{max-width:none;width:100%}
     .ref{flex-direction:column;align-items:flex-start}
@@ -106,6 +135,7 @@ let sb;
 
 const clave = i => i.sigla || String(i.id);
 const plural = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
+const dos = n => String(n).padStart(2, "0");
 const anio = f => String(f || "").slice(0, 4);
 const esDireccion = r => /^(director|directora|coordinador|coordinadora)/i.test(r || "");
 function direccionDe(id) {
@@ -121,18 +151,19 @@ function vistaCatalogo() {
     (!q || normalizar([i.nombre, i.sigla, i.unidad, i.lineas, i.objetivo_general, (direccionDe(i.id) || {}).nombre].join(" ")).includes(q)));
   const unidades = [...new Set(est.inst.map(x => x.unidad).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
   app.innerHTML =
-    '<div class="kicker">Catálogo público</div><h1>Grupos y Programas Centro de Investigación</h1>' +
-    '<p class="lead">Instancias asociativas de investigación de la Facultad de Humanidades. Los <b>programas centro</b> se proyectan como centros de investigación; los <b>grupos</b> son instancias asociativas orientadas a promover actividades de investigación conjuntas. Cada ficha reúne sus objetivos, integrantes y resoluciones.</p>' +
-    '<div class="resumen"><div class="caja"><div class="cifra">' + est.inst.filter(i => i.tipo === "programa_centro").length + '</div><div class="nota">Programas centro</div></div>' +
-    '<div class="caja"><div class="cifra">' + est.inst.filter(i => i.tipo === "grupo").length + '</div><div class="nota">Grupos de investigación</div></div>' +
-    '<div class="caja"><div class="cifra">' + est.docs.length + '</div><div class="nota">Resoluciones publicadas</div></div></div>' +
+    '<div class="intro"><div class="kicker">Catálogo público</div><h1>Instancias asociativas de investigación de la Facultad</h1>' +
+    '<p class="lead">Los <b>programas centro</b> se proyectan como centros de investigación; los <b>grupos</b> son instancias asociativas orientadas a promover actividades de investigación conjuntas. Cada ficha reúne sus objetivos, integrantes y resoluciones.</p>' +
+    '<p class="cifras"><b>' + dos(est.inst.filter(i => i.tipo === "programa_centro").length) + '</b>programas centro<i>·</i><b>' + dos(est.inst.filter(i => i.tipo === "grupo").length) + '</b>grupos<i>·</i><b>' + est.docs.length + '</b>resoluciones publicadas</p></div>' +
     '<div class="filtros" role="search"><label class="sr" for="q">Buscar</label><input id="q" type="search" value="' + esc(est.q) + '" placeholder="Buscar por nombre, sigla, línea o dirección…">' +
     '<div class="chips" role="group" aria-label="Tipo">' + [["", "Todos"], ["programa_centro", "Programas centro"], ["grupo", "Grupos"]].map(([v, r]) => '<button class="chip" data-tipo="' + v + '" aria-pressed="' + (est.tipo === v) + '">' + r + "</button>").join("") + "</div>" +
     (unidades.length > 1 ? '<label class="sr" for="unidad">Unidad</label><select id="unidad"><option value="">Todas las unidades</option>' + unidades.map(u => "<option" + (u === est.unidad ? " selected" : "") + ">" + esc(u) + "</option>").join("") + "</select>" : "") + "</div>" +
     (est.error ? '<div class="aviso err">' + esc(est.error) + "</div>" : "") +
     (!est.inst.length ? '<div class="vacio">Aún no hay instancias publicadas.</div>'
       : !lista.length ? '<div class="vacio">Ninguna instancia coincide con la búsqueda.</div>'
-      : '<div class="tarjetas">' + lista.map(tarjeta).join("") + "</div>") +
+      : [["Programas centro", "programa_centro"], ["Grupos de investigación", "grupo"]].map(([rot, t]) => {
+          const l = lista.filter(i => i.tipo === t);
+          return l.length ? '<section class="bloque"><div class="rotulo"><span>' + rot + "</span><span>" + dos(l.length) + '</span></div><ol class="indice">' + l.map(tarjeta).join("") + "</ol></section>" : "";
+        }).join("") + (lista.some(i => i.tipo !== "programa_centro" && i.tipo !== "grupo") ? '<section class="bloque"><div class="rotulo"><span>Otras instancias</span></div><ol class="indice">' + lista.filter(i => i.tipo !== "programa_centro" && i.tipo !== "grupo").map(tarjeta).join("") + "</ol></section>" : "")) +
     marcoNormativo();
   const q2 = document.getElementById("q");
   q2.oninput = e => { est.q = e.target.value; const pos = e.target.selectionStart; vistaCatalogo(); const n = document.getElementById("q"); n.focus(); n.setSelectionRange(pos, pos); };
@@ -141,12 +172,13 @@ function vistaCatalogo() {
 
 function tarjeta(i) {
   const d = direccionDe(i.id);
-  return '<a class="tar' + (i.tipo === "grupo" ? " grupo" : "") + '" href="?i=' + encodeURIComponent(clave(i)) + '" data-ir="' + esc(clave(i)) + '">' +
-    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><span class="sig">' + esc(i.sigla || "") + "</span>" +
-    (i.tipo === "programa_centro" ? '<span class="etq nar">Programa centro</span>' : '<span class="etq teal">Grupo</span>') + "</div>" +
-    '<span class="nom">' + esc(i.nombre) + "</span>" +
-    '<span class="meta">' + [d ? (d.rol + ": " + d.nombre) : "", i.unidad, i.fecha_creacion ? "Creado en " + anio(i.fecha_creacion) : ""].filter(Boolean).map(esc).join("<br>") + "</span>" +
-    '<span class="pie"><span>' + plural(est.docs.filter(x => x.instancia === i.id).length, "resolución", "resoluciones") + " · " + plural(est.ints.filter(x => x.instancia === i.id).length, "integrante", "integrantes") + "</span><span>Ver ficha →</span></span></a>";
+  const nInt = est.ints.filter(x => x.instancia === i.id).length;
+  const meta = [d ? (d.rol + ": " + d.nombre) : "", i.unidad, i.fecha_creacion ? "Creado en " + anio(i.fecha_creacion) : ""].filter(Boolean).map(esc).join(" · ");
+  return '<li><a class="fila' + (i.tipo === "grupo" ? " grupo" : "") + '" href="?i=' + encodeURIComponent(clave(i)) + '" data-ir="' + esc(clave(i)) + '">' +
+    (i.sigla ? '<span class="sig">' + esc(i.sigla) + "</span>" : '<span class="sig vacia">Sin sigla</span>') +
+    '<span class="quien"><b>' + esc(i.nombre) + "</b>" + (meta ? "<span>" + meta + "</span>" : "") + "</span>" +
+    '<span class="cuenta">' + plural(est.docs.filter(x => x.instancia === i.id).length, "resolución", "resoluciones") + "<br>" + (nInt ? plural(nInt, "integrante", "integrantes") : "sin integrantes informados") + "</span>" +
+    '<span class="flecha" aria-hidden="true">→</span></a></li>';
 }
 
 function marcoNormativo() {
@@ -179,37 +211,43 @@ function vistaFicha(k) {
   const bloques = grupos.map(([t, f]) => {
     const l = vigentes.filter(p => !usados.has(p.id) && f(p)).sort((a, b) => (a.orden - b.orden) || a.nombre.localeCompare(b.nombre, "es"));
     l.forEach(p => usados.add(p.id));
-    return l.length ? '<div class="rol">' + t + "</div>" + l.map(persona).join("") : "";
+    return l.length ? '<div class="rol">' + t + " · " + l.length + '</div><div class="nombres">' + l.map(persona).join("") + "</div>" : "";
   }).join("");
   const declarados = ps.filter(p => !p.oficial).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
   const docs = est.docs.filter(d => d.instancia === i.id).sort((a, b) => String(a.fecha || "").localeCompare(String(b.fecha || "")));
   const sitio = urlSegura(i.sitio);
+  const nPorRes = vigentes.length + (dir ? 1 : 0);
   app.innerHTML =
     '<div class="migas"><a href="./" data-ir="">← Todas las instancias</a></div>' +
     '<div class="ficha-cab' + (i.tipo === "grupo" ? " grupo" : "") + '"><div>' +
       '<div class="kicker">' + (i.tipo === "programa_centro" ? "Programa centro" : "Grupo de investigación") + " · Facultad de Humanidades</div>" +
-      (i.sigla ? '<div class="sig">' + esc(i.sigla) + "</div>" : "") + '<h1 style="margin-top:6px">' + esc(i.nombre) + "</h1></div>" +
+      (i.sigla ? '<div class="sig">' + esc(i.sigla) + "</div>" : "") + "<h1>" + esc(i.nombre) + "</h1></div>" +
       (sitio ? '<a class="btn sec" href="' + esc(sitio) + '" target="_blank" rel="noopener">Sitio web ↗</a>' : "") + "</div>" +
-    '<div class="ficha"><div>' +
-      (i.descripcion ? '<section><h2>Presentación</h2><p>' + esc(i.descripcion) + "</p></section>" : "") +
-      (i.objetivo_general || (i.objetivos_especificos || []).length ? '<section><h2>Objetivos</h2>' + (i.objetivo_general ? "<p><b>General.</b> " + esc(i.objetivo_general) + "</p>" : "") +
-        ((i.objetivos_especificos || []).length ? "<p><b>Específicos.</b></p><ul>" + i.objetivos_especificos.map(o => "<li>" + esc(o) + "</li>").join("") + "</ul>" : "") + "</section>" : "") +
-      (i.lineas ? '<section><h2>Líneas de investigación</h2><ul>' + i.lineas.split(/;\s*/).filter(Boolean).map(l => "<li>" + esc(l) + "</li>").join("") + "</ul></section>" : "") +
-      ((i.actividades || []).length ? '<section><h2>Actividades destacadas</h2><ul>' + i.actividades.map(a => "<li>" + esc(a) + "</li>").join("") + "</ul></section>" : "") +
-      '<section><h2>Resoluciones</h2>' + (docs.length ? '<p class="nota" style="margin:-4px 0 12px">' + [plural(docs.filter(x => x.vigente).length, "vigente", "vigentes"), docs.some(x => !x.vigente) ? plural(docs.filter(x => !x.vigente).length, "no vigente", "no vigentes") : ""].filter(Boolean).join(" · ") + "</p>" : "") + CATEGORIAS.concat([["Otros documentos", ["otro"], ""]]).map(([rot, tipos, vacio]) => {
+    '<dl class="datos">' +
+      (dir ? "<div><dt>" + esc(dir.rol) + "</dt><dd>" + esc(dir.nombre) + "</dd></div>" : "") +
+      (i.unidad ? "<div><dt>Unidad</dt><dd>" + esc(i.unidad) + "</dd></div>" : "") +
+      (i.fecha_creacion ? "<div><dt>Creación</dt><dd>" + esc(fechaLarga(i.fecha_creacion)) + "</dd></div>" : "") +
+      (i.contacto ? "<div><dt>Contacto</dt><dd>" + esc(i.contacto) + "</dd></div>" : "") +
+      "<div><dt>Integrantes</dt><dd>" + (nPorRes || declarados.length ? [nPorRes ? nPorRes + " por resolución" : "", declarados.length ? plural(declarados.length, "declarado", "declarados") : ""].filter(Boolean).join(" · ") : "Sin integrantes informados") + "</dd></div>" +
+      "<div><dt>Resoluciones</dt><dd>" + (docs.length ? [plural(docs.filter(x => x.vigente).length, "vigente", "vigentes"), docs.some(x => !x.vigente) ? plural(docs.filter(x => !x.vigente).length, "no vigente", "no vigentes") : ""].filter(Boolean).join(" · ") : "Sin resoluciones publicadas") + "</dd></div></dl>" +
+    '<div class="ficha"><div class="texto">' +
+      (i.descripcion ? '<section id="s-presentacion"><h2>Presentación</h2><p>' + esc(i.descripcion) + "</p></section>" : "") +
+      (i.objetivo_general || (i.objetivos_especificos || []).length ? '<section id="s-objetivos"><h2>Objetivos</h2>' + (i.objetivo_general ? '<span class="et">General</span><p>' + esc(i.objetivo_general) + "</p>" : "") +
+        ((i.objetivos_especificos || []).length ? '<span class="et">Específicos</span><ul>' + i.objetivos_especificos.map(o => "<li>" + esc(o) + "</li>").join("") + "</ul>" : "") + "</section>" : "") +
+      (i.lineas ? '<section id="s-lineas"><h2>Líneas de investigación</h2><ul>' + i.lineas.split(/;\s*/).filter(Boolean).map(l => "<li>" + esc(l) + "</li>").join("") + "</ul></section>" : "") +
+      ((i.actividades || []).length ? '<section id="s-actividades"><h2>Actividades destacadas</h2><ul>' + i.actividades.map(a => "<li>" + esc(a) + "</li>").join("") + "</ul></section>" : "") +
+      '<section id="s-resoluciones"><h2>Resoluciones</h2>' + CATEGORIAS.concat([["Otros documentos", ["otro"], ""]]).map(([rot, tipos, vacio]) => {
         const ds = docs.filter(d => tipos.includes(d.tipo));
         if (!ds.length && !vacio) return "";
         return '<div class="cat-res"><h3>' + rot + (ds.length ? ' <span class="cuenta">' + ds.length + "</span>" : "") + "</h3>" +
           (ds.length ? '<div class="linea-t">' + ds.map(hito).join("") + "</div>" : '<p class="nota">' + vacio + "</p>") + "</div>";
       }).join("") + "</section>" +
-    '</div><aside><div class="caja">' +
-      (dir ? '<div class="dato"><b>' + esc(dir.rol) + "</b>" + esc(dir.nombre) + "</div>" : "") +
-      (i.unidad ? '<div class="dato"><b>Unidad</b>' + esc(i.unidad) + "</div>" : "") +
-      (i.fecha_creacion ? '<div class="dato"><b>Creación</b>' + esc(fechaLarga(i.fecha_creacion)) + "</div>" : "") +
-      (i.contacto ? '<div class="dato"><b>Contacto</b>' + esc(i.contacto) + "</div>" : "") +
-      '<h2 style="margin-top:16px">Integrantes</h2>' + (bloques || '<p class="nota">' + (dir ? "Aún no hay otros integrantes designados por resolución." : "Sin integrantes registrados por resolución.") + "</p>") +
-      (declarados.length ? '<div class="rol">Declarados por la instancia</div><p class="nota" style="margin:0 0 4px">Informados por la propia instancia; aún sin resolución.</p>' + declarados.map(persona).join("") : "") +
-    "</div></aside></div>";
+      '<section id="s-integrantes"><h2>Integrantes</h2>' + (bloques || '<p class="nota">' + (dir ? "Aún no hay otros integrantes designados por resolución." : "Sin integrantes registrados por resolución.") + "</p>") +
+      (declarados.length ? '<div class="rol">Declarados por la instancia · ' + declarados.length + '</div><p class="nota" style="margin:0 0 6px">Informados por la propia instancia; aún sin resolución.</p><div class="nombres">' + declarados.map(persona).join("") + "</div>" : "") + "</section>" +
+    '</div><nav class="guia" aria-label="En esta ficha">' +
+      [["presentacion", "Presentación", i.descripcion], ["objetivos", "Objetivos", i.objetivo_general || (i.objetivos_especificos || []).length], ["lineas", "Líneas", i.lineas], ["actividades", "Actividades", (i.actividades || []).length],
+       ["resoluciones", "Resoluciones · " + docs.length, true], ["integrantes", "Integrantes · " + ps.length, true]].filter(x => x[2]).map(x => '<button type="button" data-sec="s-' + x[0] + '">' + x[1] + "</button>").join("") +
+    "</nav></div>";
   window.scrollTo(0, 0);
 }
 
@@ -262,6 +300,8 @@ document.addEventListener("click", e => {
   if (ver) { verArchivo(ver.dataset.ver, ver.dataset.titulo, ver.dataset.enlace ? { enlace: ver.dataset.enlace } : null); return; }
   const cop = e.target.closest("[data-copiar]");
   if (cop) { copiarEnlace(cop.dataset.copiar); return; }
+  const sec = e.target.closest("[data-sec]");
+  if (sec) { const d = document.getElementById(sec.dataset.sec); if (d) d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); return; }
   const chip = e.target.closest("[data-tipo]");
   if (chip) { est.tipo = chip.dataset.tipo; vistaCatalogo(); }
 });
