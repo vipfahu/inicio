@@ -26,6 +26,15 @@ button{font-family:Archivo,sans-serif}
 .cabeza > div > a:first-child{display:block !important;width:max-content}
 .cabeza .titulo{font:800 17px Archivo,sans-serif;letter-spacing:-.01em;color:var(--acento)}
 .cabeza .sub{font:400 12px Archivo,sans-serif;color:var(--apagado)}
+/* Cabecera de una línea (Grupos y Comisiones, dic 2026): retorno, logotipo, título y acciones en la franja oscura */
+.cabeza.una{background:var(--tinta);border-bottom:0;padding:10px clamp(16px,5vw,60px);gap:10px 20px}
+.cabeza.una > div:first-child{gap:8px 14px}
+.cabeza.una img{height:30px;filter:brightness(0) invert(1)}
+.cabeza.una .titulo{color:#fff;font-size:15.5px}
+.cabeza.una .sub{display:none}
+.cabeza.una > div > a.volver{display:inline-flex !important;min-height:36px;padding:8px 12px}
+.cabeza.una .acciones{color:rgba(255,255,255,.8)}
+.cabeza.una .nota{color:rgba(255,255,255,.78);margin:0}
 .acciones{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 
 main{max-width:1200px;margin:0 auto;padding:28px clamp(16px,5vw,60px) 72px}

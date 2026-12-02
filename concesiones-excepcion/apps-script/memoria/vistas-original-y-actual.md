@@ -29,3 +29,8 @@ Todo rediseño del portal conserva la vista anterior y la deja seleccionable con
 ## Grupos (2ª revisión, 2 dic 2026)
 - Selector interno `gi_vista`: Cronología (por omisión), Directorio, Índice; botones `button[data-gv]`.
 - Decisión del usuario: los avisos de datos faltantes («sin registrar», fecha en rojo ≥5 años sin resolución) se muestran solo en vista previa (`?previa=1`); el público ve la celda vacía. Por qué: la página es pública y un vacío de archivo no debe leerse como instancia inactiva. Aplicar el mismo criterio en otros catálogos públicos.
+
+## Selector «Vista» al pie y cabecera de una línea (2 dic 2026)
+- El selector de `comun/vista.js` ya no es fijo: va al final de la página, en el flujo. Fijo tapaba botones y celdas (lo señalé tres veces antes de que el usuario autorizara moverlo).
+- En páginas DC, `#dc-root` y `.sc-host` miden 100 % del alto y el contenido desborda: un elemento agregado a `body` cae a media página. `vista.js` les pone `height:auto;min-height:100%`. Verificar cualquier página DC nueva.
+- Cabecera de una línea: clase `.cabeza.una` en `comun/vip.css` (Grupos y Comisiones actuales). Las originales usan `vip-original.css` y no cambian.
