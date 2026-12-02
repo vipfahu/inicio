@@ -17,185 +17,217 @@ document.addEventListener('DOMContentLoaded',function(){g();new MutationObserver
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&amp;family=Spectral:ital,wght@0,400;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#F6F4EF}a{color:#007E80}a:hover{color:#EF7A00}
+/* Concepto: la portada como índice de un registro. Tipografía monumental (Archivo de ancho variable) frente a la precisión del libro de registro (Plex Mono). */
+:root{
+  --papel:#F6F4EF; --tinta:#2C343E; --pizarra:#3A4450; --apagado:#857D6E; --linea:#DDD8CB; --blanco:#FFFEFB;
+  --teal:#007E80; --naranja:#EF7A00;
+  --salida:cubic-bezier(.16,1,.3,1); --entra-sale:cubic-bezier(.87,0,.13,1);
+  --disp:"Archivo","Arial Narrow",Arial,sans-serif; --texto:"Archivo","Helvetica Neue",Arial,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --canal:clamp(18px,5vw,72px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papel);color:var(--tinta);font:400 16.5px/1.55 var(--texto);font-variant-numeric:tabular-nums}
+::selection{background:var(--naranja);color:#fff}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--naranja);outline-offset:3px;border-radius:4px}
+
+/* Cabecera */
+.cab{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:18px var(--canal);border-bottom:1px solid var(--linea);background:var(--blanco)}
+.marca{display:flex;align-items:center;gap:18px;min-width:0}
+.marca img{height:58px;width:auto;display:block}
+.marca b{display:block;font:800 15px/1.2 var(--disp);color:var(--teal);letter-spacing:-.01em}
+.marca span{display:block;font:400 12px/1.3 var(--disp);color:var(--apagado)}
+.paneles{display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.paneles em{font-style:normal;color:var(--apagado)}
+.paneles a{position:relative;padding:8px 0;color:var(--pizarra)}
+.paneles a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;background:var(--c,var(--teal));transform:scaleX(0);transform-origin:left;transition:transform .5s var(--salida)}
+.paneles a:hover::after,.paneles a:focus-visible::after{transform:scaleX(1)}
+
+/* Héroe */
+.heroe{padding:clamp(36px,5.5vw,80px) var(--canal) clamp(32px,4.5vw,60px);display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:0 clamp(24px,4vw,64px);align-items:end}
+.ceja{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--naranja);margin:0 0 clamp(18px,2.4vw,34px)}
+h1{grid-column:1 / -1;grid-row:2;margin:0;white-space:nowrap;font:800 clamp(35px,6.4vw,106px)/.95 var(--disp);font-stretch:108%;letter-spacing:-.04em;color:var(--pizarra)}
+h1 .l{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+h1 .l > span{display:block}
+h1 i{font-style:normal;color:var(--teal)}
+h1 .sangria{padding-left:clamp(0px,5vw,84px)}
+.lado{grid-column:2;grid-row:2;align-self:end;position:relative;z-index:1;padding-bottom:.6em}
+.heroe > div:first-child{display:contents}
+.ceja{grid-column:1 / -1;grid-row:1}
+.lado p{margin:0 0 22px;font-size:clamp(15.5px,1.3vw,18px);line-height:1.5;color:var(--pizarra);text-wrap:pretty}
+.clima{border-top:1px solid var(--linea);padding-top:16px;font:400 11.5px/1.7 var(--mono);color:var(--apagado);display:flex;align-items:center;gap:16px}
+.emblema{flex:none;width:64px;height:64px;border-radius:50%;background:#FFFEFB;border:1px solid var(--linea);display:grid;place-items:center;box-shadow:0 1px 0 rgba(58,68,80,.04),0 10px 24px -14px rgba(58,68,80,.35)}
+.emblema svg{width:42px;height:42px;display:block}
+@media (prefers-reduced-motion:no-preference){.emblema .rayos{animation:gira 48s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}}
+
+.clima b{font-weight:600;color:var(--pizarra);font-size:20px;letter-spacing:-.02em;margin-right:8px}
+
+/* Índice */
+.rotulo{display:flex;justify-content:space-between;align-items:baseline;padding:0 var(--canal) 12px;font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--apagado)}
+.indice{list-style:none;margin:0;padding:0;border-top:1px solid var(--pizarra)}
+.fila{position:relative;border-bottom:1px solid var(--linea);overflow:hidden}
+.fila::before{content:"";position:absolute;inset:0;background:var(--c);transform:scaleY(0);transform-origin:bottom;transition:transform .6s var(--salida);z-index:0}
+.fila > a,.fila > .cuerpo{position:relative;z-index:1;display:grid;grid-template-columns:clamp(36px,5vw,76px) minmax(0,1fr) minmax(0,1.3fr) 150px;gap:clamp(14px,2.4vw,40px);align-items:start;padding:clamp(20px,2.4vw,32px) var(--canal);transition:color .35s var(--salida)}
+.num{font:600 12px/1 var(--mono);letter-spacing:.08em;color:var(--c);padding-top:.55em;transition:color .35s var(--salida)}
+.fila h2{margin:0;font:800 clamp(20px,2.3vw,33px)/1.08 var(--disp);font-stretch:104%;letter-spacing:-.025em;text-wrap:balance;transition:transform .6s var(--salida)}
+.fila .desc{margin:0;padding-top:.15em;font-size:clamp(15.5px,1.28vw,18px);line-height:1.5;color:var(--tinta);max-width:62ch;transition:color .35s var(--salida)}
+.fila .desc small{display:block;font:600 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;color:var(--c);transition:color .35s var(--salida)}
+.fin{display:flex;flex-direction:column;align-items:flex-end;gap:12px;padding-top:.2em;min-width:112px}
+.estado{font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--c);border:1px solid currentColor;border-radius:99px;padding:6px 10px;white-space:nowrap;transition:color .35s var(--salida)}
+.flecha{font:400 clamp(20px,2vw,28px)/1 var(--disp);transition:transform .6s var(--salida)}
+@media (hover:hover){
+  .fila:hover::before,.fila:focus-within::before{transform:scaleY(1)}
+  .fila:hover :is(a,.cuerpo),.fila:focus-within :is(a,.cuerpo){color:#fff}
+  .fila:hover :is(.num,.desc,.desc small,.estado),.fila:focus-within :is(.num,.desc,.desc small,.estado){color:#fff}
+  .fila:hover h2,.fila:focus-within h2{transform:translateX(clamp(6px,1vw,16px))}
+  .fila:hover .flecha,.fila:focus-within .flecha{transform:translateX(8px)}
+  .fila:hover .accion{border-color:rgba(255,255,255,.7);color:#fff}
+  .fila:hover .accion.pri{background:#fff;color:var(--c);border-color:#fff}
+  .fila:hover .accion.txt{border-color:transparent}
+}
+.acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.accion{font:600 12.5px/1 var(--disp);border:1.5px solid var(--linea);border-radius:8px;padding:10px 13px;color:var(--pizarra);background:transparent;transition:background .3s var(--salida),color .3s var(--salida),border-color .3s var(--salida),transform .3s var(--salida)}
+.accion.pri{background:var(--c);border-color:var(--c);color:#fff}
+.accion:hover{transform:translateY(-2px)}
+.accion.txt{border-color:transparent;padding-left:0;text-decoration:underline;text-underline-offset:3px}
+
+/* Aplicación especial */
+.especial{margin:clamp(40px,6vw,96px) var(--canal) 0;background:var(--pizarra);color:#fff;border-radius:6px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);padding:clamp(26px,4vw,60px);align-items:end;position:relative;overflow:hidden}
+.especial small{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#F5B86B;display:block;margin-bottom:18px}
+.especial h2{margin:0;font:800 clamp(24px,3.1vw,46px)/1.02 var(--disp);font-stretch:106%;letter-spacing:-.03em;text-wrap:balance}
+.especial h2 i{font-style:normal;color:#F5B86B}
+.especial p{margin:0 0 20px;color:#E6EAEE;font-size:clamp(15.5px,1.25vw,18px);line-height:1.5}
+.especial .ir{display:inline-flex;gap:10px;align-items:center;font:700 13.5px/1 var(--disp);color:var(--pizarra);background:#F5B86B;border-radius:8px;padding:13px 16px;transition:transform .5s var(--salida),background .3s var(--salida)}
+.especial .ir:hover{transform:translateY(-3px);background:#fff}
+
+.pie{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:clamp(40px,6vw,96px);padding:22px var(--canal);border-top:1px solid var(--linea);font:400 11.5px/1.5 var(--mono);color:var(--apagado)}
+
+/* Coreografía de carga: estructura → titular por líneas → lateral → filas */
+@media (prefers-reduced-motion:no-preference){
+  h1 .l > span{animation:sube .95s var(--salida) both}
+  h1 .l:nth-child(1) > span{animation-delay:.15s} h1 .l:nth-child(2) > span{animation-delay:.24s}
+  h1 .l:nth-child(3) > span{animation-delay:.33s} h1 .l:nth-child(4) > span{animation-delay:.42s}
+  .ceja,.lado,.rotulo{animation:aparece .8s var(--salida) both}.ceja{animation-delay:.05s}.lado{animation-delay:.6s}.rotulo{animation-delay:.7s}
+  .fila{animation:aparece .8s var(--salida) both;animation-delay:calc(.75s + var(--i) * .07s)}
+  @keyframes sube{from{transform:translateY(105%)}to{transform:none}}
+  @keyframes aparece{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+}
+@media (max-width:900px){
+  .heroe{grid-template-columns:minmax(0,1fr);align-items:start}
+  .lado{grid-column:1;grid-row:auto}
+  .fila > a,.fila > .cuerpo{grid-template-columns:auto minmax(0,1fr) auto;row-gap:8px}
+  .fila .desc{grid-column:2 / -1;grid-row:2;padding-top:0}
+  .fin{grid-column:3;grid-row:1;min-width:0}
+  .fin .estado{display:none}
+  .num{padding-top:.5em}
+  .especial{grid-template-columns:minmax(0,1fr)}
+  .paneles em{flex-basis:100%}
+}
+
+/* Color y orden de cada plataforma (el orden escalona la entrada) */
+.m1{--c:#007E80;--i:0}.m2{--c:#D96C00;--i:1}.m3{--c:#2F6B4F;--i:2}.m4{--c:#00696B;--i:3}.m5{--c:#7A4FA3;--i:4}.m6{--c:#1F5F8B;--i:5}
+.p1{--c:#00A0A0}.p2{--c:#EF7A00}.p3{--c:#2F6B4F}.p4{--c:#7A4FA3}.p5{--c:#1F5F8B}.p6{--c:#007E80}
+.clima a{color:var(--teal);text-decoration:underline;text-underline-offset:2px}
+.pie a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+/* Aviso de acceso con cuenta @usach.cl (Concesiones) */
 .con-aviso{position:relative}
-.con-aviso .aviso-acceso{white-space:normal;position:absolute;left:0;right:0;bottom:calc(100% + 10px);z-index:5;background:#3A4450;color:#fff;font:400 12px/1.45 Archivo,sans-serif;text-align:left;border-radius:8px;padding:9px 11px;box-shadow:0 10px 26px rgba(58,68,80,.22);opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .15s,transform .15s,visibility .15s;pointer-events:none}
-.con-aviso .aviso-acceso::after{content:"";position:absolute;left:18px;top:100%;border:6px solid transparent;border-top-color:#3A4450}
+.con-aviso .aviso-acceso{white-space:normal;position:absolute;left:0;bottom:calc(100% + 10px);width:max(100%,230px);z-index:5;background:#2C343E;color:#fff;font:400 12px/1.45 var(--disp);letter-spacing:0;text-transform:none;text-align:left;border-radius:8px;padding:9px 11px;box-shadow:0 10px 26px rgba(58,68,80,.28);opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .25s var(--salida),transform .25s var(--salida),visibility .25s;pointer-events:none}
 .con-aviso:hover .aviso-acceso,.con-aviso:focus-visible .aviso-acceso{opacity:1;visibility:visible;transform:none}
-header .con-aviso .aviso-acceso{left:auto;right:0;width:260px;bottom:auto;top:calc(100% + 10px)}
-header .con-aviso .aviso-acceso::after{top:auto;bottom:100%;left:auto;right:18px;border-top-color:transparent;border-bottom-color:#3A4450}
-@media (prefers-reduced-motion:reduce){.con-aviso .aviso-acceso{transition:none}}
-@media screen and (max-width:900px){
-  .portada-cabeza{grid-template-columns:minmax(0,1fr) !important;gap:24px !important}
-}
-@media screen and (max-width:760px){
-  [style*="repeat(3,"]{grid-template-columns:minmax(0,1fr) !important}
-  [style*="repeat(3,"] > *{min-height:0 !important}
-  header img{height:56px !important}
-  a[style*="border-radius:8px"],a[style*="border-radius: 8px"]{min-height:44px;display:flex !important;align-items:center}
-}
+.paneles .con-aviso .aviso-acceso{left:auto;right:0;bottom:auto;top:calc(100% + 8px);width:250px}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 </style>
 </helmet>
-<div style="min-height:100vh;display:flex;flex-direction:column;font-family:Spectral,Georgia,serif;color:#3A4450">
-  <header style="background:#fff;border-bottom:1px solid #E8E4DA;padding:18px clamp(24px,5vw,60px);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap">
-    <div style="display:flex;align-items:center;gap:18px">
-      <a href="/" title="Ir al portal Gestión de Información VIP" aria-label="Ir al portal Gestión de Información VIP" style="display:inline-block;line-height:0"><img src="assets/logo-fahu.png?v=1790262639328" alt="Facultad de Humanidades · Universidad de Santiago de Chile" style="display:block;height:72px;width:auto"></a>
-      <div>
-        <div style="font:800 17px Archivo,sans-serif;color:#007E80">Gestión de Información VIP</div>
-        <div style="font:400 12px Archivo,sans-serif;color:#8A8272;margin-top:2px">Vicedecanato de Investigación y Postgrado · FAHU USACH</div>
-      </div>
+<div>
+<header class="cab">
+  <div class="marca">
+    <a href="/" title="Ir al portal Gestión de Información VIP" aria-label="Ir al portal Gestión de Información VIP"><img src="assets/logo-fahu.png?v=1790262639328" alt="Facultad de Humanidades · Universidad de Santiago de Chile"></a>
+    <div><b>Gestión de Información VIP</b><span>Vicedecanato de Investigación y Postgrado · FAHU USACH</span></div>
+  </div>
+  <nav class="paneles" aria-label="Paneles del equipo VIP">
+    <em>Paneles del equipo</em>
+    <a class="p1" href="normativa-postgrados/admin.html">Normativa</a>
+    <a class="p2" href="cursos-formacion/admin.html">Cursos</a>
+    <a class="p3" href="trayectorias-academicas/index.html">Trayectorias</a>
+    <a class="p4" href="grupos-investigacion/admin.html">Grupos</a>
+    <a class="p5" href="comisiones-evaluacion/index.html">Comisiones</a>
+    <a class="p6 con-aviso" href="https://script.google.com/a/macros/usach.cl/s/AKfycbwQaDOTEEptwgDHbJ5KHMrwofEA3lMegqa1KYD_8KuXf2By1QQ6quuyYh6fGgfOTOtpgA/exec" target="_blank" rel="noopener">Concesiones ↗<span class="aviso-acceso" role="tooltip">Para acceder, primero debe iniciar sesión en su cuenta institucional @usach.cl.</span></a>
+  </nav>
+</header>
+
+<main>
+  <section class="heroe">
+    <div>
+      <p class="ceja">Vicedecanato de Investigación y Postgrado FAHU</p>
+      <h1>
+        <span class="l"><span>Central</span></span>
+        <span class="l"><span>mantenimiento</span></span>
+        <span class="l"><span class="sangria">y gestión de</span></span>
+        <span class="l"><span><i>Información</i></span></span>
+      </h1>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-      <span style="font:700 9.5px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8A8272;margin-right:2px">Paneles del equipo VIP</span>
-      <a href="normativa-postgrados/admin.html" style="font:600 11px Archivo,sans-serif;color:#3A4450;background:#F6F4EF;border:1px solid #E0DCD0;border-radius:8px;padding:8px 12px;white-space:nowrap;text-decoration:none" style-hover="border-color:#00A0A0;color:#007E80">Normativa</a>
-      <a href="cursos-formacion/admin.html" style="font:600 11px Archivo,sans-serif;color:#3A4450;background:#F6F4EF;border:1px solid #E0DCD0;border-radius:8px;padding:8px 12px;white-space:nowrap;text-decoration:none" style-hover="border-color:#EF7A00;color:#EF7A00">Cursos</a>
-      <a href="trayectorias-academicas/index.html" style="font:600 11px Archivo,sans-serif;color:#3A4450;background:#F6F4EF;border:1px solid #E0DCD0;border-radius:8px;padding:8px 12px;white-space:nowrap;text-decoration:none" style-hover="border-color:#2F6B4F;color:#2F6B4F">Trayectorias</a>
-      <a href="grupos-investigacion/admin.html" style="font:600 11px Archivo,sans-serif;color:#3A4450;background:#F6F4EF;border:1px solid #E0DCD0;border-radius:8px;padding:8px 12px;white-space:nowrap;text-decoration:none" style-hover="border-color:#7A4FA3;color:#7A4FA3">Grupos</a>
-      <a href="comisiones-evaluacion/index.html" style="font:600 11px Archivo,sans-serif;color:#3A4450;background:#F6F4EF;border:1px solid #E0DCD0;border-radius:8px;padding:8px 12px;white-space:nowrap;text-decoration:none" style-hover="border-color:#1F5F8B;color:#1F5F8B">Comisiones</a>
-      <a class="con-aviso" href="https://script.google.com/a/macros/usach.cl/s/AKfycbwQaDOTEEptwgDHbJ5KHMrwofEA3lMegqa1KYD_8KuXf2By1QQ6quuyYh6fGgfOTOtpgA/exec" target="_blank" rel="noopener" style="font:600 11px Archivo,sans-serif;color:#3A4450;background:#F6F4EF;border:1px solid #E0DCD0;border-radius:8px;padding:8px 12px;white-space:nowrap;text-decoration:none" style-hover="border-color:#007E80;color:#007E80">Concesiones ↗<span class="aviso-acceso" role="tooltip">Para acceder, primero debe iniciar sesión en su cuenta institucional @usach.cl.</span></a>
-    </div>
-  </header>
-
-  <main style="flex:1;width:100%;max-width:1080px;margin:0 auto;padding:clamp(40px,7vw,84px) clamp(24px,5vw,60px) 64px;box-sizing:border-box">
-    <div class="portada-cabeza" style="display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:36px;align-items:center;margin-bottom:44px">
-    <div style="max-width:640px">
-      <div style="font:600 11px Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#EF7A00;margin-bottom:14px">VICEDECANATO DE INVESTIGACIÓN Y POSTGRADO FAHU</div>
-      <h1 style="font:800 clamp(30px,4.2vw,44px)/1.1 Archivo,sans-serif;color:#3A4450;margin:0 0 16px;letter-spacing:-.01em;text-wrap:pretty">Central mantenimiento y gestión de Información</h1>
-      <p style="font:400 16.5px/1.6 Spectral,serif;color:#5A6470;margin:0;text-wrap:pretty">Plataformas para programas y equipos académicos de la Facultad de Humanidades de la Universidad de Santiago de Chile.</p>
-    </div>
-
-    <!-- Aplicación especial (fuera de la numeración de módulos): coordinación de reuniones -->
-    <a href="https://atmeetfahu.netlify.app" target="_blank" rel="noopener" style="display:flex;flex-direction:column;gap:12px;background:#3A4450;border-radius:14px;padding:22px 24px;text-decoration:none;color:#fff;box-sizing:border-box;transition:transform .15s,box-shadow .15s" style-hover="transform:translateY(-3px);box-shadow:0 12px 32px rgba(58,68,80,.25)">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-        <span style="font:700 10px Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#F5B66B">Aplicación especial</span>
-        <span style="font:600 10.5px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#3A4450;background:#E6F4F4;border-radius:999px;padding:5px 10px">Disponible</span>
-      </div>
-      <h2 style="font:800 19px/1.2 Archivo,sans-serif;color:#fff;margin:0">Aplicación para Coordinación de Reuniones</h2>
-      <p style="font:400 14px/1.55 Spectral,serif;color:rgba(255,255,255,.78);margin:0;text-wrap:pretty">Encuentra los horarios comunes de un grupo para agendar reuniones: cada participante indica su disponibilidad y puede dejar comentarios.</p>
-      <span style="font:600 12.5px Archivo,sans-serif;color:#F5B66B">Abrir aplicación ↗</span>
-    </a>
-    </div>
-
-    <div style="display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:20px">
-      <a href="normativa-postgrados/index.html" style="display:flex;flex-direction:column;gap:18px;background:#fff;border:1px solid #E8E4DA;border-top:4px solid #00A0A0;border-radius:14px;padding:26px 26px 24px;text-decoration:none;color:inherit;min-height:250px;box-sizing:border-box;transition:transform .15s,box-shadow .15s" style-hover="transform:translateY(-3px);box-shadow:0 12px 32px rgba(58,68,80,.10)">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-          <span style="font:600 12px IBM Plex Mono,monospace;color:#8A8272">01</span>
-          <span style="font:600 10.5px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#007E80;background:#E6F4F4;border-radius:999px;padding:5px 10px">Disponible</span>
-        </div>
-        <div style="flex:1">
-          <h2 style="font:800 20px/1.2 Archivo,sans-serif;color:#3A4450;margin:0 0 10px">Normativa Postgrados</h2>
-          <p style="font:400 14px/1.55 Spectral,serif;color:#5A6470;margin:0;text-wrap:pretty">Repositorio de reglamentos, resoluciones y lineamientos que rigen los programas de postgrado FAHU e IDEA, con buscador, filtros por materia y vigencia, y visor de PDF.</p>
-        </div>
-        <span style="font:600 12.5px Archivo,sans-serif;color:#EF7A00">Ingresar →</span>
-      </a>
-
-      <a href="cursos-formacion/index.html" style="display:flex;flex-direction:column;gap:18px;background:#fff;border:1px solid #E8E4DA;border-top:4px solid #EF7A00;border-radius:14px;padding:26px 26px 24px;text-decoration:none;color:inherit;min-height:250px;box-sizing:border-box;transition:transform .15s,box-shadow .15s" style-hover="transform:translateY(-3px);box-shadow:0 12px 32px rgba(58,68,80,.10)">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-          <span style="font:600 12px IBM Plex Mono,monospace;color:#8A8272">02</span>
-          <span style="font:600 10.5px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#007E80;background:#E6F4F4;border-radius:999px;padding:5px 10px">Disponible</span>
-        </div>
-        <div style="flex:1">
-          <h2 style="font:800 20px/1.2 Archivo,sans-serif;color:#3A4450;margin:0 0 10px">Cursos de Formación Multidisciplinar de Postgrados</h2>
-          <p style="font:400 14px/1.55 Spectral,serif;color:#5A6470;margin:0;text-wrap:pretty">Oferta semestral de cursos abiertos a estudiantes de otros programas de postgrado FAHU e IDEA: cupos, horarios, descriptores, historial por semestre y estadísticas.</p>
-        </div>
-        <span style="font:600 12.5px Archivo,sans-serif;color:#EF7A00">Ingresar →</span>
-      </a>
-
-      <a href="trayectorias-academicas/index.html" style="display:flex;flex-direction:column;gap:18px;background:#fff;border:1px solid #E8E4DA;border-top:4px solid #2F6B4F;border-radius:14px;padding:26px 26px 24px;text-decoration:none;color:inherit;min-height:250px;box-sizing:border-box;transition:transform .15s,box-shadow .15s" style-hover="transform:translateY(-3px);box-shadow:0 12px 32px rgba(58,68,80,.10)">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-          <span style="font:600 12px IBM Plex Mono,monospace;color:#8A8272">03</span>
-          <span style="font:600 10.5px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#2F6B4F;background:#E7F3EB;border-radius:999px;padding:5px 10px">Acceso con cuenta</span>
-        </div>
-        <div style="flex:1">
-          <h2 style="font:800 20px/1.2 Archivo,sans-serif;color:#3A4450;margin:0 0 10px">Trayectorias Académicas</h2>
-          <p style="font:400 14px/1.55 Spectral,serif;color:#5A6470;margin:0;text-wrap:pretty">Trayectoria del cuerpo académico de la Facultad: ingreso a la Universidad, jerarquizaciones y sus respaldos, estado del encasillamiento y síntesis por unidad. Solo para cuentas autorizadas.</p>
-        </div>
-        <span style="font:600 12.5px Archivo,sans-serif;color:#2F6B4F">Ingresar →</span>
-      </a>
-
-      <div style="display:flex;flex-direction:column;gap:18px;background:#fff;border:1px solid #E8E4DA;border-top:4px solid #007E80;border-radius:14px;padding:26px 26px 24px;min-height:250px;box-sizing:border-box;transition:transform .15s,box-shadow .15s" style-hover="transform:translateY(-3px);box-shadow:0 12px 32px rgba(58,68,80,.10)">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-          <span style="font:600 12px IBM Plex Mono,monospace;color:#8A8272">04</span>
-          <span style="font:600 10.5px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#007E80;background:#E6F4F4;border-radius:999px;padding:5px 10px">Disponible</span>
-        </div>
-        <div style="flex:1">
-          <h2 style="font:800 20px/1.2 Archivo,sans-serif;color:#3A4450;margin:0 0 10px">Concesiones Académicas de Excepción de Postgrado</h2>
-          <p style="font:400 14px/1.55 Spectral,serif;color:#5A6470;margin:0;text-wrap:pretty">Solicitud en línea de concesiones académicas de excepción y su tramitación por el Vicedecanato: admisibilidad, informe académico, pronunciamiento del programa, V°B° y seguimiento del estado. Ingreso con cuenta @usach.cl.</p>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px">
-          <a class="con-aviso" href="https://script.google.com/a/macros/usach.cl/s/AKfycbwQaDOTEEptwgDHbJ5KHMrwofEA3lMegqa1KYD_8KuXf2By1QQ6quuyYh6fGgfOTOtpgA/exec?v=solicitud" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;align-items:center;gap:10px;font:600 12.5px Archivo,sans-serif;color:#fff;background:#007E80;border:1.5px solid #007E80;border-radius:9px;padding:10px 13px;text-decoration:none" style-hover="background:#EF7A00;border-color:#EF7A00">Formulario de solicitud <span aria-hidden="true">↗</span><span class="aviso-acceso" role="tooltip">Para acceder, primero debe iniciar sesión en su cuenta institucional @usach.cl.</span></a>
-          <a class="con-aviso" href="https://script.google.com/a/macros/usach.cl/s/AKfycbwQaDOTEEptwgDHbJ5KHMrwofEA3lMegqa1KYD_8KuXf2By1QQ6quuyYh6fGgfOTOtpgA/exec" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;align-items:center;gap:10px;font:600 12.5px Archivo,sans-serif;color:#007E80;background:#fff;border:1.5px solid #E0DCD0;border-radius:9px;padding:10px 13px;text-decoration:none" style-hover="border-color:#00A0A0;background:#F6F4EF">Plataforma de gestión interna <span aria-hidden="true">↗</span><span class="aviso-acceso" role="tooltip">Para acceder, primero debe iniciar sesión en su cuenta institucional @usach.cl.</span></a>
-          <a href="cae/sin-cuenta.html" style="font:600 12px Archivo,sans-serif;color:#007E80;padding:4px 2px 0;text-decoration:underline" style-hover="color:#EF7A00">¿No tiene cuenta @usach.cl? Vea cómo solicitar →</a>
-        </div>
-      </div>
-
-      <a href="grupos-investigacion/index.html" style="display:flex;flex-direction:column;gap:18px;background:#fff;border:1px solid #E8E4DA;border-top:4px solid #7A4FA3;border-radius:14px;padding:26px 26px 24px;text-decoration:none;color:inherit;min-height:250px;box-sizing:border-box;transition:transform .15s,box-shadow .15s" style-hover="transform:translateY(-3px);box-shadow:0 12px 32px rgba(58,68,80,.10)">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-          <span style="font:600 12px IBM Plex Mono,monospace;color:#8A8272">05</span>
-          <span style="font:600 10.5px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#007E80;background:#E6F4F4;border-radius:999px;padding:5px 10px">Disponible</span>
-        </div>
-        <div style="flex:1">
-          <h2 style="font:800 20px/1.2 Archivo,sans-serif;color:#3A4450;margin:0 0 10px">Grupos y Programas Centro de Investigación</h2>
-          <p style="font:400 14px/1.55 Spectral,serif;color:#5A6470;margin:0;text-wrap:pretty">Catálogo público de los grupos y programas centro de la Facultad, con sus resoluciones de creación, modificación, normativa interna e integrantes, y los reglamentos y modelos de resolución para constituirlos.</p>
-        </div>
-        <span style="font:600 12.5px Archivo,sans-serif;color:#7A4FA3">Ingresar →</span>
-      </a>
-
-      <a href="comisiones-evaluacion/index.html" style="display:flex;flex-direction:column;gap:18px;background:#fff;border:1px solid #E8E4DA;border-top:4px solid #1F5F8B;border-radius:14px;padding:26px 26px 24px;text-decoration:none;color:inherit;min-height:250px;box-sizing:border-box;transition:transform .15s,box-shadow .15s" style-hover="transform:translateY(-3px);box-shadow:0 12px 32px rgba(58,68,80,.10)">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-          <span style="font:600 12px IBM Plex Mono,monospace;color:#8A8272">06</span>
-          <span style="font:600 10.5px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#1F5F8B;background:#E4EEF5;border-radius:999px;padding:5px 10px">Cuenta @usach.cl</span>
-        </div>
-        <div style="flex:1">
-          <h2 style="font:800 20px/1.2 Archivo,sans-serif;color:#3A4450;margin:0 0 10px">Comisiones de Evaluación Académica</h2>
-          <p style="font:600 12px Archivo,sans-serif;color:#8A8272;margin:0 0 8px;letter-spacing:.02em">Procesos de Jerarquización</p>
-          <p style="font:400 14px/1.55 Spectral,serif;color:#5A6470;margin:0;text-wrap:pretty">Composición de las comisiones de evaluación de cada Departamento o Escuela (por puntaje) y de la Facultad (por criterios), con sus resoluciones, vigencia e historial.</p>
-        </div>
-        <span style="font:600 12.5px Archivo,sans-serif;color:#1F5F8B">Ingresar →</span>
-      </a>
-    </div>
-
-    <section style="margin-top:28px;background:#fff;border:1px solid #E8E4DA;border-radius:14px;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap">
-      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
-        <div>
-          <div style="font:700 10px Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8A8272">Clima hoy · Santiago, Estación Central</div>
-          <div style="font:400 12px Archivo,sans-serif;color:#8A8272;margin-top:3px">{{ climaFecha }}</div>
-        </div>
+    <aside class="lado">
+      <p>Plataformas para programas y equipos académicos de la Facultad de Humanidades de la Universidad de Santiago de Chile.</p>
+      <div class="clima" title="{{ climaActualizado }}">
         <sc-if value="{{ climaListo }}" hint-placeholder-val="{{ false }}">
-          <div style="display:flex;align-items:center;gap:12px">
-            {{ climaIcono }}
-            <span style="font:600 34px IBM Plex Mono,monospace;color:#3A4450;line-height:1">{{ climaTemp }}</span>
-            <span style="font:600 14px Archivo,sans-serif;color:#007E80">{{ climaEstado }}</span>
-          </div>
-          <div style="display:flex;gap:16px;flex-wrap:wrap">
-            <sc-for list="{{ climaDatos }}" as="d" hint-placeholder-count="4">
-              <div>
-                <div style="font:600 9.5px Archivo,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8A8272">{{ d.k }}</div>
-                <div style="font:600 13px IBM Plex Mono,monospace;color:#3A4450;margin-top:2px">{{ d.v }}</div>
-              </div>
-            </sc-for>
-          </div>
+          <span class="emblema" role="img" aria-label="{{ climaEstado }}">{{ climaIcono }}</span>
+          <div><b>{{ climaTemp }}</b>{{ climaEstado }}<br>Santiago, Estación Central<br>{{ climaLinea }}</div>
         </sc-if>
         <sc-if value="{{ climaCargando }}" hint-placeholder-val="{{ true }}">
-          <span style="font:italic 400 12.5px Spectral,serif;color:#8A8272">Consultando el pronóstico…</span>
+          <span>Clima en Santiago: consultando el pronóstico…</span>
         </sc-if>
         <sc-if value="{{ climaError }}" hint-placeholder-val="{{ false }}">
-          <span style="font:italic 400 12.5px Spectral,serif;color:#8A8272">Sin conexión con el servicio meteorológico. <a href="https://www.meteochile.gob.cl/" target="_blank" rel="noreferrer">Ver en la Dirección Meteorológica de Chile ↗</a></span>
+          <span>Sin conexión con el servicio meteorológico. <a href="https://www.meteochile.gob.cl/" target="_blank" rel="noreferrer">Ver en la Dirección Meteorológica de Chile ↗</a></span>
         </sc-if>
       </div>
-      <div style="font:400 11px Archivo,sans-serif;color:#8A8272;text-align:right">
-        Datos: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" style="color:#8A8272">Open-Meteo</a> (modelos de servicios meteorológicos nacionales) · <a href="https://www.meteochile.gob.cl/" target="_blank" rel="noreferrer" style="color:#8A8272">Dirección Meteorológica de Chile ↗</a>
-        <div style="margin-top:3px">{{ climaActualizado }}</div>
-      </div>
-    </section>
-  </main>
+    </aside>
+  </section>
 
-  <footer style="border-top:1px solid #E8E4DA;padding:18px clamp(24px,5vw,60px);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font:400 12px Archivo,sans-serif;color:#8A8272">
-    <span>Vicedecanato de Investigación y Postgrado · Facultad de Humanidades · Universidad de Santiago de Chile</span>
-    <span>vipfahu.netlify.app</span>
-  </footer>
+  <div class="rotulo"><span>Plataformas</span><span>06</span></div>
+  <ol class="indice">
+    <li class="fila m1"><a href="normativa-postgrados/index.html">
+      <span class="num">01</span><h2>Normativa Postgrados</h2>
+      <p class="desc">Repositorio de reglamentos, resoluciones y lineamientos que rigen los programas de postgrado FAHU e IDEA, con buscador, filtros por materia y vigencia, y visor de PDF.</p>
+      <span class="fin"><span class="estado">Disponible</span><span class="flecha" aria-hidden="true">→</span></span></a></li>
+    <li class="fila m2"><a href="cursos-formacion/index.html">
+      <span class="num">02</span><h2>Cursos de Formación Multidisciplinar de Postgrados</h2>
+      <p class="desc">Oferta semestral de cursos abiertos a estudiantes de otros programas de postgrado FAHU e IDEA: cupos, horarios, descriptores, historial por semestre y estadísticas.</p>
+      <span class="fin"><span class="estado">Disponible</span><span class="flecha" aria-hidden="true">→</span></span></a></li>
+    <li class="fila m3"><a href="trayectorias-academicas/index.html">
+      <span class="num">03</span><h2>Trayectorias Académicas</h2>
+      <p class="desc">Trayectoria del cuerpo académico de la Facultad: ingreso a la Universidad, jerarquizaciones y sus respaldos, estado del encasillamiento y síntesis por unidad. Solo para cuentas autorizadas.</p>
+      <span class="fin"><span class="estado">Acceso con cuenta</span><span class="flecha" aria-hidden="true">→</span></span></a></li>
+    <li class="fila m4"><div class="cuerpo">
+      <span class="num">04</span><h2>Concesiones Académicas de Excepción de Postgrado</h2>
+      <div class="desc">Solicitud en línea de concesiones académicas de excepción y su tramitación por el Vicedecanato: admisibilidad, informe académico, pronunciamiento del programa, V°B° y seguimiento del estado. Ingreso con cuenta @usach.cl.
+        <div class="acciones">
+          <a class="accion pri con-aviso" href="https://script.google.com/a/macros/usach.cl/s/AKfycbwQaDOTEEptwgDHbJ5KHMrwofEA3lMegqa1KYD_8KuXf2By1QQ6quuyYh6fGgfOTOtpgA/exec?v=solicitud" target="_blank" rel="noopener">Formulario de solicitud ↗<span class="aviso-acceso" role="tooltip">Para acceder, primero debe iniciar sesión en su cuenta institucional @usach.cl.</span></a>
+          <a class="accion con-aviso" href="https://script.google.com/a/macros/usach.cl/s/AKfycbwQaDOTEEptwgDHbJ5KHMrwofEA3lMegqa1KYD_8KuXf2By1QQ6quuyYh6fGgfOTOtpgA/exec" target="_blank" rel="noopener">Plataforma de gestión interna ↗<span class="aviso-acceso" role="tooltip">Para acceder, primero debe iniciar sesión en su cuenta institucional @usach.cl.</span></a>
+          <a class="accion txt" href="cae/sin-cuenta.html">¿No tiene cuenta @usach.cl? Vea cómo solicitar →</a>
+        </div></div>
+      <span class="fin"><span class="estado">Disponible</span></span></div></li>
+    <li class="fila m5"><a href="grupos-investigacion/index.html">
+      <span class="num">05</span><h2>Grupos y Programas Centro de Investigación</h2>
+      <p class="desc">Catálogo público de los grupos y programas centro de la Facultad, con sus resoluciones de creación, modificación, normativa interna e integrantes, y los reglamentos y modelos de resolución para constituirlos.</p>
+      <span class="fin"><span class="estado">Disponible</span><span class="flecha" aria-hidden="true">→</span></span></a></li>
+    <li class="fila m6"><a href="comisiones-evaluacion/index.html">
+      <span class="num">06</span><h2>Comisiones de Evaluación Académica</h2>
+      <p class="desc"><small>Procesos de Jerarquización</small>Composición de las comisiones de evaluación de cada Departamento o Escuela (por puntaje) y de la Facultad (por criterios), con sus resoluciones, vigencia e historial.</p>
+      <span class="fin"><span class="estado">Cuenta @usach.cl</span><span class="flecha" aria-hidden="true">→</span></span></a></li>
+  </ol>
+
+  <a class="especial" href="https://atmeetfahu.netlify.app" target="_blank" rel="noopener">
+    <div><small>Aplicación especial · Disponible</small><h2>Aplicación para Coordinación de <i>Reuniones</i></h2></div>
+    <div><p>Encuentra los horarios comunes de un grupo para agendar reuniones: cada participante indica su disponibilidad y puede dejar comentarios.</p><span class="ir">Abrir aplicación ↗</span></div>
+  </a>
+</main>
+<footer class="pie">
+  <span>Vicedecanato de Investigación y Postgrado · Facultad de Humanidades · Universidad de Santiago de Chile</span>
+  <span>Clima: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · <a href="https://www.meteochile.gob.cl/" target="_blank" rel="noreferrer">Dirección Meteorológica de Chile</a></span>
+  <span>vipfahu.netlify.app</span>
+</footer>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
@@ -232,11 +264,13 @@ class Component extends DCLogic {
     const h = React.createElement, S = "#3A4450", N = "#EF7A00", A = "#00A0A0";
     const p = (extra) => ({ fill: "none", stroke: S, strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", ...extra });
     const sol = (cx, cy, r) => [
-      h("circle", { key: "s", cx, cy, r, ...p({ stroke: N }) }),
-      ...[0, 45, 90, 135, 180, 225, 270, 315].map(a => { const t = a * Math.PI / 180, r1 = r + 3.5, r2 = r + 7;
-        return h("line", { key: "r" + a, x1: cx + Math.cos(t) * r1, y1: cy + Math.sin(t) * r1, x2: cx + Math.cos(t) * r2, y2: cy + Math.sin(t) * r2, ...p({ stroke: N }) }); })
+      h("g", { key: "rayos", className: "rayos", style: { transformOrigin: `${cx}px ${cy}px` } },
+        [0, 45, 90, 135, 180, 225, 270, 315].map(a => { const t = a * Math.PI / 180, r1 = r + 3.5, r2 = r + 7;
+          return h("line", { key: "r" + a, x1: cx + Math.cos(t) * r1, y1: cy + Math.sin(t) * r1, x2: cx + Math.cos(t) * r2, y2: cy + Math.sin(t) * r2, ...p({ stroke: N }) }); })),
+      h("circle", { key: "s", cx, cy, r, ...p({ stroke: N }) })
     ];
-    const nube = (dx = 0, dy = 0) => h("path", { key: "n", d: `M${14 + dx} ${30 + dy}h20a7 7 0 0 0 .8-13.9A10 10 0 0 0 16 20a6 6 0 0 0-2 10z`, ...p() });
+    // La nube se desplaza con translate: sumar dx/dy solo al punto inicial deformaba el trazo (el arco «A» es absoluto).
+    const nube = (dx = 0, dy = 0) => h("path", { key: "n", transform: `translate(${dx} ${dy})`, d: "M14 30h20a7 7 0 0 0 .8-13.9A10 10 0 0 0 16 20a6 6 0 0 0-2 10z", ...p({ fill: "#FFFEFB" }) });
     const gotas = () => [20, 27, 34].map((x, i) => h("line", { key: "g" + i, x1: x, y1: 35, x2: x - 2, y2: 41, ...p({ stroke: A }) }));
     const copos = () => [20, 27, 34].map((x, i) => h("circle", { key: "c" + i, cx: x, cy: 38, r: 1.4, fill: S, stroke: "none" }));
     const rayo = () => h("path", { key: "y", d: "M27 32l-4 8h5l-3 7", ...p({ stroke: N }) });
@@ -273,6 +307,7 @@ class Component extends DCLogic {
         { k: "Índice UV", v: d.uv_index_max[0] != null ? Math.round(d.uv_index_max[0]) : "—" },
         { k: "Sol", v: `${hora(d.sunrise[0])} – ${hora(d.sunset[0])}` }
       ] : [],
+      climaLinea: cur && d ? `Mín ${Math.round(d.temperature_2m_min[0])}° · Máx ${Math.round(d.temperature_2m_max[0])}° · viento ${Math.round(cur.wind_speed_10m)} km/h` : "",
       climaActualizado: st.actualizado ? "Actualizado a las " + st.actualizado.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" }) + " · se renueva cada 30 min" : ""
     };
   }

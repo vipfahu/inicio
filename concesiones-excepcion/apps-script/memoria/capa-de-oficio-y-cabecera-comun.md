@@ -10,3 +10,9 @@ Las páginas interiores del portal enlazan `comun/oficio.css` (detalles de inter
   en general (no serif cursiva de acento).
 - **Cuidado técnico:** la animación de entrada va solo en `main`; aplicarla a sus hijos se repetiría en cada filtrado porque
   Grupos y Comisiones redibujan `#app`. No se usa desplazamiento suavizado ni cursor propio: es una herramienta de trabajo.
+- **Portada (A), aplicada el 2026-12-02 tras tres iteraciones en simulación:** índice tipográfico en filas (color de la plataforma
+  al señalarlas), todo en Archivo de ancho variable, clima reducido a un emblema circular junto al titular, Reuniones al cierre.
+  El titular conserva «Central mantenimiento y gestión de Información» (la persona no respondió si lleva «de»). Las clases
+  `.m1–.m6`/`.p1–.p6` fijan color y orden: en las plantillas DC no usar propiedades `--x` en `style` en línea.
+- **Error corregido de paso:** el ícono de nube sumaba dx/dy solo al punto inicial del trazo y el arco absoluto lo deformaba;
+  ahora se desplaza con `transform`.
