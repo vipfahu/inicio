@@ -31,3 +31,9 @@ Las páginas interiores del portal enlazan `comun/oficio.css` (detalles de inter
   Matriz (`cf_vista`, por omisión Semana), filtros en franja superior (solo CSS sobre el `aside`), panel de gráficos plegado tras
   «Ver gráficos», ficha del curso en diálogo desde la semana. La vista de fichas paginadas quedó solo en la Original.
   En plantillas DC el texto `{{ x }}` se envuelve en un `<span>`: usar selectores hijos (`.a > span`), no descendientes.
+- **Normativa (2026-12-02):** autorizadas las dos alternativas «que convivan con la lista»: selector Por materia / Por año / Lista
+  (`np_vista`, por omisión Por materia). Por materia pone los reglamentos generales primero y las 37 designaciones de cuerpos
+  académicos al final, plegadas a seis. Las vistas agrupadas reutilizan la misma fila y ficha de documento (bucle `grupos` →
+  `g.docs`). Los títulos en MAYÚSCULAS se muestran en minúsculas (`tituloVisible`) sin tocar el dato.
+- **Trampa de CSS:** en una rejilla con `grid-auto-flow:column`, ubicar un hijo en una fila extra agrega esa fila a TODAS las
+  columnas y descoloca el resto; usar colocación explícita (`grid-area`) cuando los hijos vienen en pares rótulo + lista.

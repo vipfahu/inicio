@@ -18,7 +18,7 @@
 </script>
 <meta charset="utf-8">
 <title>Normativa Postgrados · FAHU USACH</title>
-<script src="../comun/vista.js?v=20261202b"></script>
+<script src="../comun/vista.js?v=20261202b" data-par="/normativa-postgrados/index-original.html"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js?v=1788970081024"></script>
 <link rel="stylesheet" href="../comun/oficio.css?v=20261202">
@@ -27,9 +27,42 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&amp;family=Spectral:ital,wght@0,400;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#F6F4EF}a{color:#007E80}a:hover{color:#EF7A00}input:focus{outline:none;border-color:#00A0A0}
+/* Rediseño dic 2026: cabecera de una línea, filtros en franja superior, texto sin serif y tres vistas (por materia, por año, lista). */
+[style*="Spectral"]{font-family:Archivo,"Helvetica Neue",Arial,sans-serif !important;font-style:normal !important}
+header > div:first-child{display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap}
+header img{height:62px !important;margin-bottom:0 !important}
+header > div:first-child > span{margin-left:0 !important}
+[style*="250px minmax"]{grid-template-columns:minmax(0,1fr) !important;max-width:1280px !important}
+@media screen and (min-width:1001px){
+  aside[style*="border-right"]{border-right:none !important;border-bottom:1px solid #E8E4DA !important;padding:18px clamp(20px,3.5vw,44px) 12px !important;display:grid;grid-template-columns:1.25fr 1fr 1.1fr .9fr .9fr;grid-template-rows:auto minmax(0,168px) auto;gap:8px 22px}
+  aside[style*="border-right"] > *{margin-bottom:0 !important;min-height:0;min-width:0}
+  /* Los hijos van en pares rótulo + lista: cada par ocupa una columna (colocación explícita). */
+  aside[style*="border-right"] > :nth-child(1){grid-area:1/1} aside[style*="border-right"] > :nth-child(2){grid-area:2/1}
+  aside[style*="border-right"] > :nth-child(3){grid-area:1/2} aside[style*="border-right"] > :nth-child(4){grid-area:2/2}
+  aside[style*="border-right"] > :nth-child(5){grid-area:1/3} aside[style*="border-right"] > :nth-child(6){grid-area:2/3;align-self:start}
+  aside[style*="border-right"] > :nth-child(7){grid-area:1/4} aside[style*="border-right"] > :nth-child(8){grid-area:2/4}
+  aside[style*="border-right"] > :nth-child(9){grid-area:1/5} aside[style*="border-right"] > :nth-child(10){grid-area:2/5}
+  aside[style*="border-right"] > :nth-child(2),aside[style*="border-right"] > :nth-child(4),aside[style*="border-right"] > :nth-child(8),aside[style*="border-right"] > :nth-child(10){overflow-y:auto;padding-right:4px}
+  aside[style*="border-right"] > :nth-child(n+11){grid-row:3;grid-column:1 / -1;margin:2px 0 0 !important;max-width:none !important}
+}
+.np{--salida:cubic-bezier(.16,1,.3,1);--mono:'IBM Plex Mono',ui-monospace,monospace;font-family:Archivo,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.np-intro{margin-bottom:22px}
+.np-ceja{font:600 11px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#C85F00;margin:0 0 12px}
+.np-intro h1{margin:0 0 12px;font:800 clamp(26px,3.7vw,50px)/1.02 Archivo,sans-serif;font-stretch:108%;letter-spacing:-.035em;color:#3A4450;max-width:20ch;text-wrap:balance}
+.np-lead{margin:0;font-size:clamp(15.5px,1.25vw,17.5px);line-height:1.5;max-width:68ch;color:#3A4450;text-wrap:pretty}
+.np-cifras{margin:14px 0 0;font:400 12.5px/1.7 var(--mono);color:#7A7366;display:flex;flex-wrap:wrap;gap:2px 18px}
+.np-cifras b{font:600 18px var(--mono);color:#3A4450;letter-spacing:-.02em;margin-right:5px}
+.np-seg{display:inline-flex;border:1.5px solid #E0DCD0;border-radius:9px;overflow:hidden;background:#fff}
+.np-seg button{all:unset;cursor:pointer;font:600 12px/1 Archivo,sans-serif;color:#3A4450;padding:10px 13px;transition:background-color .3s var(--salida),color .3s var(--salida)}
+.np-seg button[aria-pressed="true"]{background:#3A4450;color:#fff}
+.np-seg button:focus-visible{outline:2px solid #EF7A00;outline-offset:-2px}
+.np-rot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font:600 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#7A7366;padding:22px 22px 11px;border-bottom:1px solid #3A4450;background:#FBFAF6}
+.np-rot b{font:800 clamp(17px,1.9vw,23px)/1.1 Archivo,sans-serif;font-stretch:106%;letter-spacing:-.025em;text-transform:none;color:#007E80}
+.np-mas{all:unset;cursor:pointer;display:block;padding:14px 22px;font:600 13px Archivo,sans-serif;color:#007E80;text-decoration:underline;text-underline-offset:3px;border-bottom:1px solid #F0EDE4}
+.np-mas:focus-visible{outline:2px solid #EF7A00;outline-offset:-2px}
 @media screen and (max-width:760px){
   /* header: buscador y botón a ancho completo */
   header [style*="display: flex"][style*="gap: 14px"]{flex-wrap:wrap !important;width:100%}
@@ -111,7 +144,13 @@ body{margin:0;background:#F6F4EF}a{color:#007E80}a:hover{color:#EF7A00}input:foc
         <button onClick="{{ restablecerOrden }}" style="cursor:pointer;margin-top:8px;border:1px solid #E0DCD0;background:#fff;color:#007E80;border-radius:8px;padding:7px 11px;font:600 11.5px Archivo,sans-serif" style-hover="background:#E9F5F5">Restablecer orden</button>
       </sc-if>
     </aside>
-    <main style="padding:30px clamp(20px,3.5vw,44px) 80px">
+    <main class="np" style="padding:30px clamp(20px,3.5vw,44px) 80px">
+      <div class="np-intro">
+        <p class="np-ceja">Biblioteca normativa · {{ periodoCubierto }}</p>
+        <h1>Las normas que rigen los postgrados</h1>
+        <p class="np-lead">Reglamentos, resoluciones y procedimientos que rigen los programas de postgrado de la Facultad de Humanidades e IDEA, con búsqueda en el texto de sus artículos y visor de PDF.</p>
+        <p class="np-cifras"><sc-for list="{{ cifras }}" as="k" hint-placeholder-count="3"><span><b>{{ k.n }}</b>{{ k.lab }}</span></sc-for></p>
+      </div>
       <div style="background:#3A4450;border-radius:14px;padding:{{ panPad }};margin-bottom:26px">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:{{ panGap }}">
           <button onClick="{{ panToggle }}" title="Mostrar u ocultar la síntesis" style="cursor:pointer;border:none;background:none;padding:0;display:inline-flex;align-items:center;gap:9px;font:700 13px Archivo,sans-serif;color:#fff;letter-spacing:.04em;text-transform:uppercase"><span style="font:700 11px IBM Plex Mono,monospace;color:#EF7A00;width:12px;display:inline-block">{{ panSigno }}</span>Panorama normativo</button>
@@ -147,9 +186,14 @@ body{margin:0;background:#F6F4EF}a{color:#007E80}a:hover{color:#EF7A00}input:foc
         </div>
         </sc-if>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px">
-        <h1 style="font:800 22px Archivo,sans-serif;color:#3A4450;letter-spacing:-.01em;margin:0">Documentos</h1>
-        <span style="font:600 12px IBM Plex Mono,monospace;color:#8A8272">{{ count }} resultados</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+        <h2 style="font:800 22px Archivo,sans-serif;color:#3A4450;letter-spacing:-.01em;margin:0">Documentos</h2>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <span style="font:600 12px IBM Plex Mono,monospace;color:#8A8272">{{ count }} resultados</span>
+          <div class="np-seg" role="group" aria-label="Forma de ver los documentos">
+            <sc-for list="{{ vistas }}" as="v" hint-placeholder-count="3"><button type="button" aria-pressed="{{ v.on }}" onClick="{{ v.pick }}">{{ v.label }}</button></sc-for>
+          </div>
+        </div>
       </div>
       <div style="background:#fff;border:1px solid #E8E4DA;border-radius:14px;overflow:hidden">
         <sc-if value="{{ vacio }}" hint-placeholder-val="{{ false }}">
@@ -159,7 +203,9 @@ body{margin:0;background:#F6F4EF}a{color:#007E80}a:hover{color:#EF7A00}input:foc
             <button onClick="{{ limpiar }}" style="cursor:pointer;border:1.5px solid #E0DCD0;background:#FAF9F5;color:#007E80;border-radius:9px;padding:9px 16px;font:600 12.5px Archivo,sans-serif">Limpiar filtros</button>
           </div>
         </sc-if>
-        <sc-for list="{{ docs }}" as="d" hint-placeholder-count="6">
+        <sc-for list="{{ grupos }}" as="g" hint-placeholder-count="2">
+        <sc-if value="{{ g.conTitulo }}" hint-placeholder-val="{{ false }}"><div class="np-rot"><b>{{ g.titulo }}</b><span>{{ g.resumen }}</span></div></sc-if>
+        <sc-for list="{{ g.docs }}" as="d" hint-placeholder-count="6">
           <div style="border-bottom:1px solid #F0EDE4">
             <div onClick="{{ d.toggle }}" style="cursor:pointer;display:grid;grid-template-columns:96px minmax(0,1fr) 90px;gap:18px;align-items:center;padding:16px 22px" style-hover="background:#FAF9F4">
               <div style="display:flex;flex-direction:column;gap:4px">
@@ -167,7 +213,7 @@ body{margin:0;background:#F6F4EF}a{color:#007E80}a:hover{color:#EF7A00}input:foc
                 <span style="font:600 9.5px Archivo,sans-serif;letter-spacing:.05em;text-transform:uppercase;border-radius:6px;padding:4px 6px;text-align:center;background:{{ d.vigBg }};color:{{ d.vigFg }}">{{ d.vigEstado }}</span>
               </div>
               <div>
-                <div style="font:700 14.5px/1.3 Archivo,sans-serif;color:#3A4450">{{ d.titulo }}</div>
+                <div style="font:700 15.5px/1.3 Archivo,sans-serif;color:#3A4450">{{ d.tituloVis }}</div>
                 <div style="font:400 12px Archivo,sans-serif;color:#8A8272;margin-top:3px">{{ d.ref }} · {{ d.materia }}</div>
               </div>
               <span style="font:600 12px Archivo,sans-serif;color:#EF7A00;text-align:right;white-space:nowrap">{{ d.arrow }}</span>
@@ -207,6 +253,8 @@ body{margin:0;background:#F6F4EF}a{color:#007E80}a:hover{color:#EF7A00}input:foc
             </sc-if>
           </div>
         </sc-for>
+        <sc-if value="{{ g.hayMas }}" hint-placeholder-val="{{ false }}"><button type="button" class="np-mas" onClick="{{ g.verMas }}">{{ g.masTxt }}</button></sc-if>
+        </sc-for>
       </div>
       <sc-if value="{{ hayPaginas }}" hint-placeholder-val="{{ false }}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:16px">
@@ -242,7 +290,10 @@ class Component extends DCLogic {
   state = { q: "", tipo: "Todos", ambito: "Todos", materia: "Todas", nivel: "Todos", programa: "Todos", vigencia: "Todas", sel: null,
     orden: (() => { try { return JSON.parse(localStorage.getItem("np_orden_facetas_v1") || "{}") || {}; } catch (e) { return {}; } })(),
     arrKey: "", arrIdx: -1, sobreIdx: -1,
-    panorama: (() => { try { return localStorage.getItem("np_panorama") !== "0"; } catch (e) { return true; } })() };
+    // Desde dic 2026 el panorama parte plegado (se abre con su botón) y la persona elige la vista de los documentos.
+    panorama: (() => { try { return localStorage.getItem("np_panorama") === "1"; } catch (e) { return false; } })(),
+    vista: (() => { let v = null; try { v = localStorage.getItem("np_vista"); } catch (e) {} return ["materia", "anio", "lista"].includes(v) ? v : "materia"; })(),
+    desig: false };
   docs = [];
   matrizFilas = [];
   async componentDidMount() {
@@ -399,6 +450,16 @@ class Component extends DCLogic {
         dragEnd: () => this.setState({arrKey: "", arrIdx: -1, sobreIdx: -1})};
     });
   }
+  // Solo presentación: los títulos cargados enteramente en MAYÚSCULAS se muestran en minúsculas (el dato no cambia).
+  tituloVisible(t) {
+    t = String(t || "").trim().replace(/\.$/, "");
+    if (!t || t !== t.toUpperCase() || !/[A-ZÁÉÍÓÚÑ]{4}/.test(t)) return t;
+    let r = t.charAt(0) + t.slice(1).toLowerCase();
+    ["Magíster", "Doctorado", "Educación", "Literatura", "Latinoamericana", "Chilena", "Gestión", "Liderazgo", "Educacional", "Lingüística", "Historia", "Filosofía", "Psicología", "Comunicación", "Facultad", "Humanidades", "Universidad", "Ciencias"]
+      .forEach(w => { r = r.replace(new RegExp("(^|[^\\p{L}])" + w.toLowerCase() + "(?![\\p{L}])", "gu"), "$1" + w); });
+    return r;
+  }
+
   renderVals() {
     const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
     const q = norm(this.state.q);
@@ -411,7 +472,7 @@ class Component extends DCLogic {
                    (this.state.programa==="Todos"||d.programa===this.state.programa) &&
                    (this.state.vigencia==="Todas"||(d.vigencia||"Vigente")===this.state.vigencia) &&
                    (!q || norm(d.titulo+" "+d.resumen+" "+d.ambito+" "+d.tipo+" "+d.materia+" "+d.ref+" "+(d.programa||"")+" "+(d.secciones||[]).join(" ")).includes(q)))
-      .map(d => ({...d, open: this.state.sel===d.id, arrow: this.state.sel===d.id ? "Cerrar ✕" : "Ver ficha →",
+      .map(d => ({...d, tituloVis: this.tituloVisible(d.titulo), open: this.state.sel===d.id, arrow: this.state.sel===d.id ? "Cerrar ✕" : "Ver ficha →",
                   verPdf: () => this.setState({pdf: {url: d.pdf, titulo: d.titulo, ref: d.ref, id: d.id}}),
                   copiar: () => this.copiarEnlace(d.id), copiarTxt: this.state.copiado === d.id ? "Enlace copiado ✓" : "Copiar enlace",
                   conSecciones: (d.secciones||[]).length > 0,
@@ -427,10 +488,38 @@ class Component extends DCLogic {
     const sig = [this.state.q, this.state.tipo, this.state.ambito, this.state.materia, this.state.nivel, this.state.programa, this.state.vigencia].join("|");
     if (this._sig !== undefined && this._sig !== sig) this.state.pag = 1;
     this._sig = sig;
-    const paginas = Math.max(1, Math.ceil(todos.length / PORPAG));
+    const vista = this.state.vista, enLista = vista === "lista";
+    const paginas = enLista ? Math.max(1, Math.ceil(todos.length / PORPAG)) : 1;
     const pag = Math.min(this.state.pag || 1, paginas);
     const docs = todos.slice((pag-1)*PORPAG, pag*PORPAG);
     const irA = p => this.setState({pag: p, sel: null});
+    // Vistas agrupadas (sin paginar): por materia —el marco normativo primero y las designaciones al final, plegadas— o por año.
+    const DESIG = "Designación de cuerpos académicos";
+    const ORDT = { "Ley": 0, "Reglamento": 1, "Política": 2, "Lineamiento": 3, "Procedimiento": 4, "Convenio": 5, "Resolución": 6 };
+    const anioDe = d => parseInt(String(d.anio).slice(0, 4), 10) || 0;
+    const porJerarquia = (a, b) => ((ORDT[a.tipo] ?? 9) - (ORDT[b.tipo] ?? 9)) || (anioDe(b) - anioDe(a)) || a.titulo.localeCompare(b.titulo, "es");
+    const plural = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
+    let grupos;
+    if (enLista) grupos = [{ conTitulo: false, docs, hayMas: false }];
+    else if (vista === "anio") {
+      const años = [...new Set(todos.map(anioDe))].sort((a, b) => b - a);
+      grupos = años.map(a => { const ds = todos.filter(d => anioDe(d) === a).sort((x, y) => ((x.materia === DESIG) - (y.materia === DESIG)) || porJerarquia(x, y)); const nd = ds.filter(d => d.materia === DESIG).length;
+        return { conTitulo: true, titulo: a ? String(a) : "Sin año", resumen: plural(ds.length, "documento", "documentos") + " · " + plural(ds.length - nd, "norma", "normas") + " · " + plural(nd, "designación", "designaciones"), docs: ds, hayMas: false }; });
+    } else {
+      const cuenta = {}; todos.forEach(d => { cuenta[d.materia] = (cuenta[d.materia] || 0) + 1; });
+      const peso = m => m === "Reglamentos generales" ? -1 : m === DESIG ? 1e6 : 1000 - cuenta[m];
+      const sinFiltro = !q && this.state.materia === "Todas" && this.state.programa === "Todos";
+      grupos = Object.keys(cuenta).sort((a, b) => (peso(a) - peso(b)) || a.localeCompare(b, "es")).map(m => {
+        let ds = todos.filter(d => d.materia === m);
+        if (m !== DESIG) return { conTitulo: true, titulo: m, resumen: String(ds.length).padStart(2, "0"), docs: ds.sort(porJerarquia), hayMas: false };
+        ds.sort((x, y) => (anioDe(y) - anioDe(x)) || x.titulo.localeCompare(y.titulo, "es"));
+        const plegable = sinFiltro && ds.length > 6, abierta = this.state.desig || ds.some(d => d.id === this.state.sel && ds.indexOf(d) >= 6);
+        return { conTitulo: true, titulo: m, resumen: plural(ds.length, "resolución", "resoluciones") + " · por programa", docs: plegable && !abierta ? ds.slice(0, 6) : ds, hayMas: plegable,
+          masTxt: abierta ? "Mostrar solo las seis más recientes ↑" : "Ver las " + ds.length + " designaciones →", verMas: () => this.setState(s => ({ desig: !s.desig, sel: null })) };
+      });
+    }
+    const setVista = v => () => { try { localStorage.setItem("np_vista", v); } catch (e) {} this.setState({ vista: v, pag: 1, sel: null }); };
+    const nDesig = this.docs.filter(d => d.materia === DESIG).length;
     const materias = [...new Set(this.docs.map(d => d.materia))];
     const kpis = [
       {n: String(this.docs.length), lab: "documentos en la biblioteca"},
@@ -480,7 +569,10 @@ class Component extends DCLogic {
         this.sincronizar();
         window.scrollTo({top: 0, behavior: "smooth"});
       },
-      docs, count: todos.length, total: this.docs.length, kpis, matriz, barras, cols,
+      docs, grupos, count: todos.length, total: this.docs.length, kpis, matriz, barras, cols,
+      vistas: [["materia", "Por materia"], ["anio", "Por año"], ["lista", "Lista"]].map(([v, label]) => ({ label, on: String(vista === v), pick: setVista(v) })),
+      cifras: [{ n: String(this.docs.length - nDesig), lab: "normas y procedimientos" }, { n: String(nDesig), lab: "designaciones de cuerpos académicos" }, kpis[2]],
+      periodoCubierto: kpis[3].n,
       hayPaginas: paginas > 1,
       rango: ((pag-1)*PORPAG + 1) + "–" + Math.min(pag*PORPAG, todos.length) + " de " + todos.length,
       pagTexto: "Página " + pag + " de " + paginas,
