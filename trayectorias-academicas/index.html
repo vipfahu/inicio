@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Trayectorias Académicas · FAHU USACH</title>
-<script src="../comun/vista.js?v=20261202b"></script>
+<script src="../comun/vista.js?v=20261202b" data-par="/trayectorias-academicas/index-original"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded',function(){g();new MutationObserver
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&amp;family=Spectral:ital,wght@0,400;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:focus,textarea:focus,select:focus{outline:none;border-color:#00A0A0}
 @media screen and (max-width:760px){
@@ -41,9 +41,63 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
   [style*="420px"] > section{order:1}
   [style*="position: sticky"],[style*="position:sticky"]{position:static !important}
 }
+/* Vistas de la matriz (línea de tiempo y tabla) y ficha en panel lateral */
+/* El panel lateral es fijo a la ventana: main no puede quedar con transform (lo deja la animación de entrada de oficio.css) */
+main{animation:none !important;transform:none !important}
+.tr-cif{margin:0 2px 12px;font:400 12.5px/1.4 Archivo,sans-serif;color:#6F685B}
+.tr-seg{margin-left:auto;display:flex;background:#F1EEE8;border-radius:8px;padding:3px}
+.tr-seg button{cursor:pointer;border:0;background:none;border-radius:6px;padding:6px 11px;font:600 12px Archivo,sans-serif;color:#6F685B;min-height:0}
+.tr-seg button.on{background:#3A4450;color:#fff}
+.tr-v-tiempo .tr-orden,.tr-oc{display:none !important}
+.tr-cerrar{display:none;cursor:pointer;border:1.5px solid #E0DCD0;background:#fff;color:#3A4450;border-radius:8px;padding:8px 12px;font:600 12px Archivo,sans-serif;margin:0 0 12px auto}
+.tr-ancha{grid-template-columns:minmax(0,1fr) !important}
+.tr-ancha > aside.tr-ficha{position:fixed !important;top:0 !important;right:0;bottom:0;width:min(480px,100vw);box-sizing:border-box;overflow:auto;background:#F1EFE8;padding:16px;z-index:60;box-shadow:-18px 0 40px rgba(44,52,62,.22);transform:translateX(105%);visibility:hidden;transition:transform .35s cubic-bezier(.16,1,.3,1),visibility 0s .35s}
+.tr-ancha > aside.tr-ficha.abierta{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.tr-ancha > aside.tr-ficha .tr-cerrar{display:block}
+.tr-ch{display:inline-block;font:700 10px/1 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:5px 7px;white-space:nowrap}
+.tr-al{display:inline-block;font:600 10.5px/1 "IBM Plex Mono",monospace;background:#FCE6D3;color:#8A4A0A;border-radius:10px;padding:4px 7px;margin-left:6px}
+.tr-ley{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font:400 12px Archivo,sans-serif;color:#5A6470;margin:0 2px 12px}
+.tr-li{display:inline-flex;align-items:center;gap:6px}.tr-ord{margin-left:auto;color:#8A8272}
+.tr-mu{display:inline-block;width:22px;height:8px;border-radius:2px}
+.tr-prov{background:repeating-linear-gradient(135deg,#D9A441 0 3px,#F3E3BD 3px 6px)}.tr-sa{opacity:.42}
+.tr-pm{display:inline-block;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #2C343E}.tr-pm.tr-in{background:#2C343E}
+.tr-g{background:#fff;border:1px solid #E8E4DA;border-radius:12px;margin-bottom:14px;overflow:hidden}
+.tr-gh,.tr-f{display:grid;grid-template-columns:minmax(190px,25%) minmax(0,1fr) 150px;align-items:center;column-gap:16px;padding:0 16px}
+.tr-gh{background:#F7F5EF;border-bottom:1px solid #E8E4DA;padding-top:11px;padding-bottom:6px;row-gap:2px}
+.tr-gn{font:700 14px Archivo,sans-serif;color:#3A4450}.tr-gs{grid-column:1;grid-row:2;font:400 11.5px Archivo,sans-serif;color:#8A8272}
+.tr-eje{grid-column:2;grid-row:1 / 3;position:relative;height:16px;align-self:end}
+.tr-m{position:absolute;transform:translateX(-50%);font:600 10px "IBM Plex Mono",monospace;color:#8A8272}
+.tr-f{width:100%;min-height:30px !important;height:30px;text-align:left;cursor:pointer;border:0;border-bottom:1px solid #F1EEE8;background:#fff;color:#2C343E;transition:background .2s}
+.tr-f:hover,.tr-f.sel,.tr-r:hover,.tr-r.sel{background:#F2F7F3}.tr-f.sel,.tr-r.sel{box-shadow:inset 3px 0 #EF7A00}.tr-f.baja,.tr-r.baja{opacity:.6}
+.tr-n{display:block;font:600 13px Archivo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-pi{position:relative;display:block;height:30px;background-image:linear-gradient(90deg,#EFECE4 1px,transparent 1px)}
+.tr-tr{position:absolute;top:11px;height:8px;border-radius:2px}
+.tr-pt{position:absolute;top:10px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #2C343E;transform:translateX(-50%)}.tr-pt.tr-in{background:#2C343E}
+.tr-sd{font:400 11.5px/30px "IBM Plex Mono",monospace;color:#B4472E;background:#fff;padding-right:8px}
+.tr-fin{text-align:right;white-space:nowrap}
+.tr-tb{background:#fff;border:1px solid #E8E4DA;border-radius:12px;overflow:hidden}
+.tr-th,.tr-r{display:grid;grid-template-columns:minmax(200px,2.2fr) 70px 64px 112px minmax(0,1.1fr) minmax(0,1.1fr) 70px;column-gap:14px;align-items:center;padding:0 16px}
+.tr-th{background:#F7F5EF;border-bottom:1px solid #E8E4DA;min-height:36px}
+.tr-th button{border:0;background:none;padding:0;text-align:left;font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#8A8272;min-height:0}
+.tr-th button.ord{cursor:pointer;color:#3A4450}.tr-th button.ord:hover{color:#C85F00}
+.tr-r{width:100%;text-align:left;cursor:pointer;border:0;border-bottom:1px solid #F1EEE8;background:#fff;color:#2C343E;min-height:44px;padding-top:5px;padding-bottom:5px;font:400 13px Archivo,sans-serif;transition:background .2s}
+.tr-nb{display:block;font:600 13.5px Archivo,sans-serif}.tr-su{display:block;font:400 11.5px Archivo,sans-serif;color:#8A8272}
+.tr-mo{font:400 12.5px "IBM Plex Mono",monospace}.tr-jz.ok{color:#2F6B4F}.tr-jz.pe{color:#94571B;font-weight:600}.tr-en.dif .tr-er{color:#B4472E;font-weight:600}
+@media screen and (max-width:1120px){
+  .tr-matriz > aside.tr-ficha{position:fixed !important;top:0 !important;right:0;bottom:0;width:min(480px,100vw);box-sizing:border-box;overflow:auto;background:#F1EFE8;padding:16px;z-index:60;box-shadow:-18px 0 40px rgba(44,52,62,.22);transform:translateX(105%);visibility:hidden;transition:transform .35s cubic-bezier(.16,1,.3,1),visibility 0s .35s}
+  .tr-matriz > aside.tr-ficha.abierta{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.16,1,.3,1)}
+  .tr-matriz > aside.tr-ficha .tr-cerrar{display:block}
+}
+@media screen and (max-width:760px){
+  .tr-seg{margin-left:0;width:100%}.tr-seg button{flex:1;min-height:40px}.tr-ord{margin-left:0}
+  .tr-gh,.tr-f{grid-template-columns:minmax(0,1fr) auto;padding:0 12px}.tr-gh{padding-top:10px}.tr-gs{grid-column:1 / 3}.tr-eje{grid-column:1 / 3;grid-row:3;margin-top:8px}
+  .tr-f{height:auto;padding-top:7px;padding-bottom:2px}.tr-f .tr-fin{grid-column:2;grid-row:1}.tr-f .tr-pi{grid-column:1 / 3;grid-row:2;height:24px}.tr-tr{top:8px}.tr-pt{top:7px}.tr-sd{line-height:24px}
+  .tr-th{display:none}.tr-r{display:flex;flex-wrap:wrap;column-gap:10px;row-gap:2px;padding:9px 12px}.tr-c1{flex:1 1 60%}.tr-mo{display:none}.tr-cj{margin-left:auto}.tr-jz,.tr-en{font-size:12px}.tr-en .tr-su{display:inline;margin-left:5px}.tr-en .tr-er::before{content:"· encas.: ";color:#8A8272;font-weight:400}.tr-ca{margin-left:auto}
+}
+@media (prefers-reduced-motion:reduce){.tr-matriz > aside.tr-ficha,.tr-f,.tr-r{transition:none !important}}
 </style>
 </helmet>
-<div style="min-height:100vh;font-family:Spectral,serif;color:#3A4450">
+<div style="min-height:100vh;font-family:Archivo,sans-serif;color:#3A4450">
 
   <sc-if value="{{ vistaAcceso }}" hint-placeholder-val="{{ true }}">
     <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px">
@@ -55,7 +109,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
         </div>
         <div style="background:#fff;border:1px solid #E8E4DA;border-radius:16px;padding:26px">
           <h1 style="font:800 16px Archivo,sans-serif;margin:0 0 4px;color:#3A4450">{{ accesoTitulo }}</h1>
-          <p style="font:400 12.5px/1.55 Spectral,serif;color:#8A8272;margin:0 0 18px">{{ accesoNota }}</p>
+          <p style="font:400 12.5px/1.55 Archivo,sans-serif;color:#8A8272;margin:0 0 18px">{{ accesoNota }}</p>
           <div style="display:flex;flex-direction:column;gap:11px">
             <sc-if value="{{ modoRegistro }}" hint-placeholder-val="{{ false }}">
               <input value="{{ lNombre }}" onChange="{{ setLNombre }}" placeholder="Nombre y apellido" style="box-sizing:border-box;width:100%;padding:11px 14px;border:1.5px solid #E0DCD0;border-radius:9px;font:400 13px Archivo,sans-serif;background:#FAF9F5">
@@ -69,7 +123,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
           </div>
           <div style="margin:16px 0 0;padding-top:15px;border-top:1px solid #F0EDE4;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
             <button onClick="{{ cambiarModo }}" style="cursor:pointer;border:none;background:none;padding:0;font:600 12px Archivo,sans-serif;color:#007E80">{{ cambiarModoLabel }}</button>
-            <p style="font:italic 400 11.5px/1.5 Spectral,serif;color:#8A8272;margin:0">Esta plataforma contiene datos personales y respaldos internos: el acceso se limita a las cuentas autorizadas por el Vicedecanato.</p>
+            <p style="font:400 11.5px/1.5 Archivo,sans-serif;color:#8A8272;margin:0">Esta plataforma contiene datos personales y respaldos internos: el acceso se limita a las cuentas autorizadas por el Vicedecanato.</p>
           </div>
         </div>
         <div style="margin-top:16px;background:#3A4450;border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
@@ -84,7 +138,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
     <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px">
       <div style="width:100%;max-width:460px;background:#fff;border:1px solid #E8E4DA;border-radius:16px;padding:26px;text-align:center">
         <div style="font:800 16px Archivo,sans-serif;color:#3A4450;margin-bottom:8px">{{ estadoTitulo }}</div>
-        <p style="font:400 13px/1.55 Spectral,serif;color:#5A6470;margin:0 0 16px">{{ estadoNota }}</p>
+        <p style="font:400 13px/1.55 Archivo,sans-serif;color:#5A6470;margin:0 0 16px">{{ estadoNota }}</p>
         <sc-if value="{{ estadoConSalir }}" hint-placeholder-val="{{ false }}">
           <button onClick="{{ salir }}" style="cursor:pointer;border:1.5px solid #E0DCD0;background:#FAF9F5;color:#007E80;border-radius:9px;padding:9px 16px;font:600 12.5px Archivo,sans-serif">Cerrar sesión</button>
         </sc-if>
@@ -93,16 +147,12 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
   </sc-if>
 
   <sc-if value="{{ vistaPanel }}" hint-placeholder-val="{{ false }}">
-    <div style="background:#3A4450;padding:12px clamp(20px,5vw,60px);display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.12)">
-      <a href="../index.html" style="display:inline-flex;align-items:center;gap:8px;min-height:40px;box-sizing:border-box;padding:9px 16px;border-radius:8px;background:{{ retornoBg }};color:{{ retornoFg }};font:700 12.5px Archivo,sans-serif;letter-spacing:.01em;text-decoration:none" style-hover="background:#fff;color:#3A4450"><span style="font:700 14px Archivo,sans-serif;line-height:1">←</span>{{ retornoLabel }}</a>
-      <span style="font:600 12px Archivo,sans-serif;color:rgba(255,255,255,.75)">/ Trayectorias Académicas</span>
-    </div>
-    <header style="background:#3A4450;padding:14px clamp(20px,5vw,60px);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
-      <div style="display:flex;align-items:center;gap:14px">
-        <a href="/" title="Ir al portal Gestión de Información VIP" aria-label="Ir al portal Gestión de Información VIP" style="display:inline-block;line-height:0"><img src="assets/logo-fahu.png?v=1791307004054" alt="" style="height:52px;width:auto;display:block;filter:brightness(0) invert(1)"></a>
+    <header style="background:#3A4450;padding:10px clamp(20px,5vw,60px);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <a href="../index.html" style="display:inline-flex;align-items:center;gap:8px;min-height:36px;box-sizing:border-box;padding:8px 13px;border-radius:8px;background:{{ retornoBg }};color:{{ retornoFg }};font:700 12.5px Archivo,sans-serif;letter-spacing:.01em;text-decoration:none" style-hover="background:#fff;color:#3A4450"><span style="font:700 14px Archivo,sans-serif;line-height:1">←</span>{{ retornoLabel }}</a>
+        <a href="/" title="Ir al portal Gestión de Información VIP" aria-label="Ir al portal Gestión de Información VIP" style="display:inline-block;line-height:0"><img src="assets/logo-fahu.png?v=1791307004054" alt="" style="height:34px;width:auto;display:block;filter:brightness(0) invert(1)"></a>
         <div>
           <div style="font:800 15px Archivo,sans-serif;color:#fff">Trayectorias Académicas</div>
-          <div style="font:400 11.5px Archivo,sans-serif;color:rgba(255,255,255,.65)">Facultad de Humanidades · USACH</div>
         </div>
       </div>
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
@@ -135,7 +185,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
         <div style="background:#fff;border:1px dashed #D9D3C4;border-radius:14px;padding:26px;margin-bottom:20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap">
           <div style="flex:1;min-width:240px">
             <div style="font:800 15px Archivo,sans-serif;color:#3A4450;margin-bottom:4px">La base está vacía</div>
-            <p style="font:400 13px/1.6 Spectral,serif;color:#5A6470;margin:0">Carga la matriz institucional normalizada —99 académicos y académicas con su modo de ingreso, jerarquías y antecedentes— ejecutando <strong>data/supabase/seed-trayectorias.sql</strong> en el editor SQL de Supabase.</p>
+            <p style="font:400 13px/1.6 Archivo,sans-serif;color:#5A6470;margin:0">Carga la matriz institucional normalizada —99 académicos y académicas con su modo de ingreso, jerarquías y antecedentes— ejecutando <strong>data/supabase/seed-trayectorias.sql</strong> en el editor SQL de Supabase.</p>
           </div>
 
         </div>
@@ -143,7 +193,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
 
       <sc-if value="{{ tabPanorama }}" hint-placeholder-val="{{ true }}">
         <h2 style="font:800 20px Archivo,sans-serif;margin:0 0 6px;color:#3A4450">Panorama del cuerpo académico</h2>
-        <p style="font:400 13.5px/1.6 Spectral,serif;color:#5A6470;margin:0 0 20px;max-width:780px">Síntesis de la matriz de trayectorias: composición por jerarquía, estado de los procesos de jerarquización, antigüedad y vías de ingreso a la Universidad.</p>
+        <p style="font:400 13.5px/1.6 Archivo,sans-serif;color:#5A6470;margin:0 0 20px;max-width:780px">Síntesis de la matriz de trayectorias: composición por jerarquía, estado de los procesos de jerarquización, antigüedad y vías de ingreso a la Universidad.</p>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px">
           <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="5">
             <div style="background:#fff;border:1px solid #E8E4DA;border-radius:12px;padding:16px 18px">
@@ -206,7 +256,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
             <div style="display:flex;flex-direction:column;gap:7px">
               <sc-for list="{{ estadoUnidad }}" as="u" hint-placeholder-count="7">
                 <button onClick="{{ u.ir }}" onMouseMove="{{ u.over }}" onMouseLeave="{{ tipOff }}" style="cursor:pointer;border:none;background:none;padding:0;width:100%;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:10px;align-items:center">
-                  <span style="font:400 12px Spectral,serif;color:#3A4450;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ u.name }}</span>
+                  <span style="font:400 12px Archivo,sans-serif;color:#3A4450;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ u.name }}</span>
                   <span style="height:9px;background:#EFECE4;border-radius:5px;overflow:hidden;display:block"><span style="display:block;height:100%;background:#2F6B4F;width:{{ u.w }}"></span></span>
                   <span style="font:600 11px IBM Plex Mono,monospace;color:#5A6470;text-align:right">{{ u.label }}</span>
                 </button>
@@ -218,7 +268,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
             <div style="display:flex;flex-direction:column;gap:7px">
               <sc-for list="{{ porModo }}" as="m" hint-placeholder-count="8">
                 <button onClick="{{ m.ir }}" onMouseMove="{{ m.over }}" onMouseLeave="{{ tipOff }}" style="cursor:pointer;border:none;background:none;padding:0;width:100%;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:10px;align-items:center">
-                  <span style="font:400 12px Spectral,serif;color:#3A4450;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ m.name }}</span>
+                  <span style="font:400 12px Archivo,sans-serif;color:#3A4450;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ m.name }}</span>
                   <span style="height:9px;background:#EFECE4;border-radius:5px;overflow:hidden;display:block"><span style="display:block;height:100%;background:#1D3F5C;width:{{ m.w }}"></span></span>
                   <span style="font:600 11px IBM Plex Mono,monospace;color:#5A6470;text-align:right">{{ m.n }}</span>
                 </button>
@@ -230,7 +280,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
         <div style="background:#fff;border:1px solid #E8E4DA;border-radius:14px;padding:22px 24px;margin-bottom:18px">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:16px">
             <div style="font:700 10px Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8A8272">Ingresos por año</div>
-            <div style="font:400 12px Spectral,serif;color:#8A8272">{{ ingresoRango }}</div>
+            <div style="font:400 12px Archivo,sans-serif;color:#8A8272">{{ ingresoRango }}</div>
           </div>
           <div style="display:flex;align-items:flex-end;gap:3px;height:130px;padding-bottom:4px">
             <sc-for list="{{ porAnio }}" as="a" hint-placeholder-count="30">
@@ -260,7 +310,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
             <div style="display:flex;flex-direction:column;gap:7px">
               <sc-for list="{{ antigUnidad }}" as="u" hint-placeholder-count="7">
                 <div onMouseMove="{{ u.over }}" onMouseLeave="{{ tipOff }}" style="display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:10px;align-items:center;cursor:default">
-                  <span style="font:400 12px Spectral,serif;color:#3A4450;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ u.name }}</span>
+                  <span style="font:400 12px Archivo,sans-serif;color:#3A4450;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ u.name }}</span>
                   <span style="height:9px;background:#EFECE4;border-radius:5px;overflow:hidden;display:block"><span style="display:block;height:100%;background:#5E8C6A;width:{{ u.w }}"></span></span>
                   <span style="font:600 11px IBM Plex Mono,monospace;color:#5A6470;text-align:right">{{ u.label }}</span>
                 </div>
@@ -269,11 +319,11 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
           </div>
           <div style="background:#fff;border:1px solid #E8E4DA;border-radius:14px;padding:22px 24px">
             <div style="font:700 10px Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8A8272;margin-bottom:6px">Del ingreso a la última jerarquización</div>
-            <p style="font:italic 400 12px/1.5 Spectral,serif;color:#8A8272;margin:0 0 14px">{{ brechaNota }}</p>
+            <p style="font:400 12px/1.5 Archivo,sans-serif;color:#8A8272;margin:0 0 14px">{{ brechaNota }}</p>
             <div style="display:flex;flex-direction:column;gap:7px">
               <sc-for list="{{ brecha }}" as="b" hint-placeholder-count="6">
                 <div onMouseMove="{{ b.over }}" onMouseLeave="{{ tipOff }}" style="display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:10px;align-items:center;cursor:default">
-                  <span style="font:400 12px Spectral,serif;color:#3A4450;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ b.name }}</span>
+                  <span style="font:400 12px Archivo,sans-serif;color:#3A4450;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ b.name }}</span>
                   <span style="height:9px;background:#EFECE4;border-radius:5px;overflow:hidden;display:block"><span style="display:block;height:100%;background:#C4762A;width:{{ b.w }}"></span></span>
                   <span style="font:600 11px IBM Plex Mono,monospace;color:#5A6470;text-align:right">{{ b.label }}</span>
                 </div>
@@ -284,7 +334,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
       </sc-if>
 
       <sc-if value="{{ tabPersonas }}" hint-placeholder-val="{{ false }}">
-        <div style="display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:24px;align-items:start">
+        <div class="{{ matrizCls }}" style="display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:24px;align-items:start">
           <section>
             <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px">
               <h2 style="font:800 19px Archivo,sans-serif;margin:0;color:#3A4450">Matriz de trayectorias <span style="font:600 12px IBM Plex Mono,monospace;color:#8A8272">{{ nFiltradas }} de {{ nTotal }}</span></h2>
@@ -321,7 +371,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
                 <label style="display:flex;align-items:center;gap:10px;font:600 12px Archivo,sans-serif;color:#5A6470;cursor:pointer">
                   <input type="checkbox" checked="{{ soloAlertas }}" onChange="{{ setSoloAlertas }}" style="width:17px;height:17px;accent-color:#C4762A">Ver solo fichas con datos o respaldos faltantes
                 </label>
-                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                <div class="tr-orden" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
                   <span style="font:700 9.5px Archivo,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8A8272">Ordenar por</span>
                   <select value="{{ ordenKey }}" onChange="{{ setOrden }}" style="padding:7px 10px;border:1.5px solid #E0DCD0;border-radius:8px;font:600 11.5px Archivo,sans-serif;background:#FAF9F5;color:#3A4450">
                     <sc-for list="{{ ordenOpc }}" as="o" hint-placeholder-count="5"><option value="{{ o.k }}">{{ o.label }}</option></sc-for>
@@ -334,11 +384,63 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
                 <sc-for list="{{ escala }}" as="j" hint-placeholder-count="4">
                   <span style="display:inline-flex;gap:6px;align-items:center;font:700 10px Archivo,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:{{ j.fg }};background:{{ j.bg }};border-left:4px solid {{ j.solid }};border-radius:5px;padding:4px 8px">{{ j.name }} <span style="font:600 10px IBM Plex Mono,monospace;opacity:.85">{{ j.n }}</span></span>
                 </sc-for>
+                <div class="tr-seg" role="group" aria-label="Vista de la matriz">
+                  <sc-for list="{{ vistas }}" as="v" hint-placeholder-count="3"><button class="{{ v.cls }}" onClick="{{ v.pick }}">{{ v.name }}</button></sc-for>
+                </div>
               </div>
             </div>
-            <div style="background:#fff;border:1px solid #E8E4DA;border-radius:14px;overflow:hidden">
+            <p class="tr-cif">{{ trCifras }}</p>
+            <sc-if value="{{ vTiempo }}" hint-placeholder-val="{{ false }}">
+              <div class="tr-ley">
+                <span class="tr-li"><span class="tr-mu tr-prov"></span>Jerarquía provisoria</span>
+                <sc-for list="{{ escala }}" as="j" hint-placeholder-count="4"><span class="tr-li"><span class="tr-mu" style="background:{{ j.solid }}"></span>{{ j.name }}</span></sc-for>
+                <span class="tr-li"><span class="tr-mu tr-sa" style="background:#8A8272"></span>Jerarquizada, sin año registrado</span>
+                <span class="tr-li"><span class="tr-pm tr-in"></span>Ingreso</span>
+                <span class="tr-li"><span class="tr-pm"></span>Jerarquización</span>
+                <span class="tr-li tr-ord">Por unidad, según año de ingreso</span>
+              </div>
+              <sc-for list="{{ ltGrupos }}" as="g" hint-placeholder-count="2">
+                <div class="tr-g">
+                  <div class="tr-gh">
+                    <div class="tr-gn">{{ g.name }}</div>
+                    <div class="tr-gs">{{ g.nota }}</div>
+                    <div class="tr-eje"><sc-for list="{{ g.marcas }}" as="m" hint-placeholder-count="6"><span class="tr-m" style="left:{{ m.l }}">{{ m.a }}</span></sc-for></div>
+                  </div>
+                  <sc-for list="{{ g.filas }}" as="p" hint-placeholder-count="6">
+                    <button class="{{ p.cls }}" onClick="{{ p.abrir }}" title="{{ p.titulo }}">
+                      <span class="tr-n">{{ p.nombre }}</span>
+                      <span class="tr-pi" style="background-size:{{ p.rej }}">
+                        <sc-if value="{{ p.sinAnio }}" hint-placeholder-val="{{ false }}"><span class="tr-sd">sin año de ingreso</span></sc-if>
+                        <sc-for list="{{ p.segs }}" as="x" hint-placeholder-count="2"><span class="{{ x.cls }}" title="{{ x.t }}" style="left:{{ x.l }};width:{{ x.w }};background:{{ x.bg }}"></span></sc-for>
+                        <sc-for list="{{ p.pts }}" as="x" hint-placeholder-count="2"><span class="{{ x.cls }}" title="{{ x.t }}" style="left:{{ x.l }}"></span></sc-for>
+                      </span>
+                      <span class="tr-fin"><span class="tr-ch" style="color:{{ p.chipFg }};background:{{ p.chipBg }}">{{ p.jer }}</span><sc-if value="{{ p.tieneAlertas }}" hint-placeholder-val="{{ false }}"><span class="tr-al" title="Datos o respaldos por revisar">{{ p.nAlertas }}</span></sc-if></span>
+                    </button>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </sc-if>
+            <sc-if value="{{ vTabla }}" hint-placeholder-val="{{ false }}">
+              <div class="tr-tb">
+                <div class="tr-th">
+                  <sc-for list="{{ tbCols }}" as="c" hint-placeholder-count="7"><button class="{{ c.cls }}" onClick="{{ c.pick }}" title="{{ c.t }}">{{ c.name }}</button></sc-for>
+                </div>
+                <sc-for list="{{ tbFilas }}" as="p" hint-placeholder-count="8">
+                  <button class="{{ p.cls }}" onClick="{{ p.abrir }}">
+                    <span class="tr-c1"><span class="tr-nb">{{ p.nombre }}</span><span class="tr-su">{{ p.unidadC }}</span></span>
+                    <span class="tr-mo">{{ p.anio }}</span>
+                    <span class="tr-mo">{{ p.antig }}</span>
+                    <span class="tr-cj"><span class="tr-ch" style="color:{{ p.chipFg }};background:{{ p.chipBg }}">{{ p.jer }}</span></span>
+                    <span class="{{ p.jzCls }}">{{ p.jz }}</span>
+                    <span class="{{ p.encCls }}"><span class="tr-er">{{ p.enc }}</span><span class="tr-su">estimación: {{ p.est }}</span></span>
+                    <span class="tr-ca"><sc-if value="{{ p.tieneAlertas }}" hint-placeholder-val="{{ false }}"><span class="tr-al">{{ p.nAlertas }}</span></sc-if></span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
+            <div class="{{ fichasCls }}" style="background:#fff;border:1px solid #E8E4DA;border-radius:14px;overflow:hidden">
               <sc-if value="{{ listaVacia }}" hint-placeholder-val="{{ false }}">
-                <div style="padding:30px;text-align:center;font:400 13.5px/1.6 Spectral,serif;color:#5A6470">Ninguna ficha coincide con esos filtros.</div>
+                <div style="padding:30px;text-align:center;font:400 13.5px/1.6 Archivo,sans-serif;color:#5A6470">Ninguna ficha coincide con esos filtros.</div>
               </sc-if>
               <sc-for list="{{ lista }}" as="p" hint-placeholder-count="10">
                 <button onClick="{{ p.abrir }}" style="width:100%;text-align:left;cursor:pointer;border:none;border-bottom:1px solid #F0EDE4;border-left:4px solid {{ p.color }};background:{{ p.bg }};display:flex;gap:14px;justify-content:space-between;align-items:flex-start;padding:13px 18px 13px 15px">
@@ -362,7 +464,8 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
             </div>
           </section>
 
-          <aside style="position:sticky;top:16px">
+          <aside class="{{ fichaCls }}" style="position:sticky;top:16px">
+            <button class="tr-cerrar" onClick="{{ cerrarFicha }}">Cerrar ✕</button>
             <sc-if value="{{ edAbierto }}" hint-placeholder-val="{{ false }}">
               <div style="background:#fff;border:1px solid #E8E4DA;border-radius:14px;padding:20px 22px;margin-bottom:16px">
                 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px">
@@ -383,7 +486,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
                         </select>
                       </sc-if>
                       <sc-if value="{{ c.esArea }}" hint-placeholder-val="{{ false }}">
-                        <textarea value="{{ c.valor }}" onChange="{{ c.set }}" rows="3" style="box-sizing:border-box;width:100%;padding:9px 12px;border:1.5px solid #E0DCD0;border-radius:8px;font:400 12.5px/1.5 Spectral,serif;background:#FAF9F5;resize:vertical"></textarea>
+                        <textarea value="{{ c.valor }}" onChange="{{ c.set }}" rows="3" style="box-sizing:border-box;width:100%;padding:9px 12px;border:1.5px solid #E0DCD0;border-radius:8px;font:400 12.5px/1.5 Archivo,sans-serif;background:#FAF9F5;resize:vertical"></textarea>
                       </sc-if>
                     </label>
                   </sc-for>
@@ -392,7 +495,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
               </div>
             </sc-if>
             <sc-if value="{{ sinSeleccion }}" hint-placeholder-val="{{ true }}">
-              <div style="background:#fff;border:1px dashed #D9D3C4;border-radius:14px;padding:30px;text-align:center;font:400 13.5px/1.6 Spectral,serif;color:#5A6470">Elige a una persona de la matriz para ver su trayectoria completa: ingreso, jerarquizaciones y respaldos.</div>
+              <div style="background:#fff;border:1px dashed #D9D3C4;border-radius:14px;padding:30px;text-align:center;font:400 13.5px/1.6 Archivo,sans-serif;color:#5A6470">Elige a una persona de la matriz para ver su trayectoria completa: ingreso, jerarquizaciones y respaldos.</div>
             </sc-if>
             <sc-if value="{{ haySeleccion }}" hint-placeholder-val="{{ false }}">
               <div style="background:#fff;border:1px solid #E8E4DA;border-radius:14px;overflow:hidden">
@@ -406,13 +509,13 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
                     <sc-if value="{{ sel.inactiva }}" hint-placeholder-val="{{ false }}">
                       <div style="background:#FCF6E8;border:1px solid #E8D9B8;border-radius:10px;padding:11px 14px;margin-bottom:12px">
                         <div style="font:700 9.5px Archivo,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8A5A00">Ficha desactivada · {{ sel.bajaMotivo }}</div>
-                        <div style="font:400 12.5px/1.5 Spectral,serif;color:#5A6470;margin-top:3px">{{ sel.bajaDetalle }}</div>
+                        <div style="font:400 12.5px/1.5 Archivo,sans-serif;color:#5A6470;margin-top:3px">{{ sel.bajaDetalle }}</div>
                       </div>
                     </sc-if>
                     <sc-for list="{{ sel.datos }}" as="d" hint-placeholder-count="6">
                       <div>
                         <div style="font:700 9.5px Archivo,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8A8272">{{ d.label }}</div>
-                        <div style="font:400 13px/1.45 Spectral,serif;color:#3A4450;margin-top:3px">{{ d.valor }}</div>
+                        <div style="font:400 13px/1.45 Archivo,sans-serif;color:#3A4450;margin-top:3px">{{ d.valor }}</div>
                       </div>
                     </sc-for>
                   </div>
@@ -421,7 +524,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
                     <div style="background:#FCEBD9;border:1px solid #F5D3B0;border-radius:10px;padding:12px 14px;margin-bottom:18px">
                       <div style="font:700 9.5px Archivo,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8A5A00;margin-bottom:6px">Por revisar</div>
                       <sc-for list="{{ sel.alertas }}" as="a" hint-placeholder-count="2">
-                        <div style="font:400 12.5px/1.5 Spectral,serif;color:#7A4A00">· {{ a }}</div>
+                        <div style="font:400 12.5px/1.5 Archivo,sans-serif;color:#7A4A00">· {{ a }}</div>
                       </sc-for>
                     </div>
                   </sc-if>
@@ -438,11 +541,11 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
                       <sc-for list="{{ sel.crit }}" as="c" hint-placeholder-count="4">
                         <div style="display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:baseline">
                           <span style="font:700 12px IBM Plex Mono,monospace;color:{{ c.color }}">{{ c.marca }}</span>
-                          <span style="font:400 12px/1.45 Spectral,serif;color:#3A4450">{{ c.label }} <span style="color:#8A8272">· {{ c.detalle }}</span></span>
+                          <span style="font:400 12px/1.45 Archivo,sans-serif;color:#3A4450">{{ c.label }} <span style="color:#8A8272">· {{ c.detalle }}</span></span>
                         </div>
                       </sc-for>
                     </div>
-                    <div style="font:400 12px/1.5 Spectral,serif;color:#5A6470;margin-top:10px;padding-top:10px;border-top:1px solid #E8E4DA">Envío STD: <strong style="color:#3A4450">{{ sel.encEnvio }}</strong> · {{ sel.encRespaldos }} respaldo(s) de encasillamiento en la trayectoria</div>
+                    <div style="font:400 12px/1.5 Archivo,sans-serif;color:#5A6470;margin-top:10px;padding-top:10px;border-top:1px solid #E8E4DA">Envío STD: <strong style="color:#3A4450">{{ sel.encEnvio }}</strong> · {{ sel.encRespaldos }} respaldo(s) de encasillamiento en la trayectoria</div>
                     <sc-if value="{{ sel.encDifiere }}" hint-placeholder-val="{{ false }}">
                       <div style="font:600 11.5px/1.45 Archivo,sans-serif;color:#8A3D2E;background:#F9EDE9;border-radius:7px;padding:8px 10px;margin-top:10px">El valor registrado no coincide con la estimación por criterios. Revisa los datos o aplica la estimación.</div>
                     </sc-if>
@@ -473,9 +576,9 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
                           </div>
                           <label style="display:block">
                             <span style="display:block;font:700 9.5px Archivo,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8A8272;margin-bottom:4px">Observación del proceso</span>
-                            <textarea value="{{ encObs }}" onChange="{{ setEncObs }}" rows="3" placeholder="Respuesta de la VRA, estado del decreto, etc." style="box-sizing:border-box;width:100%;padding:9px 12px;border:1.5px solid #E0DCD0;border-radius:8px;font:400 12.5px/1.5 Spectral,serif;background:#fff;resize:vertical"></textarea>
+                            <textarea value="{{ encObs }}" onChange="{{ setEncObs }}" rows="3" placeholder="Respuesta de la VRA, estado del decreto, etc." style="box-sizing:border-box;width:100%;padding:9px 12px;border:1.5px solid #E0DCD0;border-radius:8px;font:400 12.5px/1.5 Archivo,sans-serif;background:#fff;resize:vertical"></textarea>
                           </label>
-                          <p style="font:italic 400 11.5px/1.5 Spectral,serif;color:#8A8272;margin:0">Al guardar un memorándum se crea el hito «Encasillamiento» en la trayectoria; carga allí el PDF del envío como respaldo.</p>
+                          <p style="font:400 11.5px/1.5 Archivo,sans-serif;color:#8A8272;margin:0">Al guardar un memorándum se crea el hito «Encasillamiento» en la trayectoria; carga allí el PDF del envío como respaldo.</p>
                           <div style="display:flex;gap:8px">
                             <button onClick="{{ encGuardar }}" style="cursor:pointer;border:none;background:#2F6B4F;color:#fff;border-radius:8px;padding:10px 14px;font:700 12.5px Archivo,sans-serif">Guardar</button>
                             <button onClick="{{ encCerrar }}" style="cursor:pointer;border:none;background:none;color:#8A8272;padding:10px 6px;font:600 12px Archivo,sans-serif">Cancelar</button>
@@ -487,7 +590,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
 
                   <div style="font:700 9.5px Archivo,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8A8272;margin-bottom:10px">Trayectoria</div>
                   <sc-if value="{{ sel.sinEventos }}" hint-placeholder-val="{{ false }}">
-                    <p style="font:italic 400 12.5px/1.5 Spectral,serif;color:#8A8272;margin:0 0 16px">Sin hitos registrados todavía.</p>
+                    <p style="font:400 12.5px/1.5 Archivo,sans-serif;color:#8A8272;margin:0 0 16px">Sin hitos registrados todavía.</p>
                   </sc-if>
                   <div style="display:flex;flex-direction:column;gap:0;margin-bottom:18px">
                     <sc-for list="{{ sel.eventos }}" as="e" hint-placeholder-count="2">
@@ -499,7 +602,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
                         </div>
                         <div style="min-width:0">
                           <div style="font:700 12.5px Archivo,sans-serif;color:#3A4450">{{ e.tipo }}<span style="font:400 12px Archivo,sans-serif;color:#8A8272"> {{ e.jerarquia }}</span></div>
-                          <div style="font:400 12.5px/1.5 Spectral,serif;color:#5A6470;margin-top:3px">{{ e.acta }}</div>
+                          <div style="font:400 12.5px/1.5 Archivo,sans-serif;color:#5A6470;margin-top:3px">{{ e.acta }}</div>
                           <sc-if value="{{ e.hayArchivos }}" hint-placeholder-val="{{ false }}">
                             <div style="display:flex;flex-direction:column;gap:4px;margin-top:8px">
                               <sc-for list="{{ e.archivos }}" as="a" hint-placeholder-count="1">
@@ -576,8 +679,8 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
 
       <sc-if value="{{ tabEncasillamiento }}" hint-placeholder-val="{{ false }}">
         <h2 style="font:800 20px Archivo,sans-serif;margin:0 0 6px;color:#3A4450">Encasillamiento</h2>
-        <p style="font:400 13.5px/1.6 Spectral,serif;color:#5A6470;margin:0 0 8px;max-width:820px">Estado del proceso: quién califica, qué antecedentes ya fueron enviados por STD (Sistema de Trazabilidad Documental) y qué observó la Vicerrectoría Académica.</p>
-        <p style="font:italic 400 12.5px/1.55 Spectral,serif;color:#8A8272;margin:0 0 20px;max-width:820px">La estimación aplica cuatro criterios a cada ficha: (a) contratación vigente, (b) antigüedad de al menos 5 años, (c) jerarquización realizada y (d) sin sanción del art. 121 c) del DFL 29/2004 en los últimos 5 años. Se compara con el valor registrado; las diferencias aparecen primero.</p>
+        <p style="font:400 13.5px/1.6 Archivo,sans-serif;color:#5A6470;margin:0 0 8px;max-width:820px">Estado del proceso: quién califica, qué antecedentes ya fueron enviados por STD (Sistema de Trazabilidad Documental) y qué observó la Vicerrectoría Académica.</p>
+        <p style="font:400 12.5px/1.55 Archivo,sans-serif;color:#8A8272;margin:0 0 20px;max-width:820px">La estimación aplica cuatro criterios a cada ficha: (a) contratación vigente, (b) antigüedad de al menos 5 años, (c) jerarquización realizada y (d) sin sanción del art. 121 c) del DFL 29/2004 en los últimos 5 años. Se compara con el valor registrado; las diferencias aparecen primero.</p>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:22px">
           <sc-for list="{{ encKpis }}" as="k" hint-placeholder-count="4">
             <div style="background:#fff;border:1px solid #E8E4DA;border-radius:12px;padding:16px 18px">
@@ -594,7 +697,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
                 <span style="display:block;font:700 13px Archivo,sans-serif;color:#3A4450">{{ e.nombre }}</span>
                 <span style="display:block;font:400 11.5px Archivo,sans-serif;color:#8A8272;margin-top:2px">{{ e.unidad }}</span>
                 <sc-if value="{{ e.hayObs }}" hint-placeholder-val="{{ false }}">
-                  <span style="display:block;font:400 12px/1.5 Spectral,serif;color:#5A6470;margin-top:5px">{{ e.obs }}</span>
+                  <span style="display:block;font:400 12px/1.5 Archivo,sans-serif;color:#5A6470;margin-top:5px">{{ e.obs }}</span>
                 </sc-if>
               </span>
               <span style="display:flex;flex-direction:column;gap:5px;align-items:flex-start">
@@ -604,7 +707,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
                   <span style="font:600 9.5px Archivo,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#8A3D2E;background:#F9EDE9;border-radius:5px;padding:3px 6px">Revisar</span>
                 </sc-if>
               </span>
-              <span style="font:400 11.5px/1.45 Spectral,serif;color:#5A6470">{{ e.envio }}</span>
+              <span style="font:400 11.5px/1.45 Archivo,sans-serif;color:#5A6470">{{ e.envio }}</span>
             </button>
           </sc-for>
         </div>
@@ -612,8 +715,8 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
 
       <sc-if value="{{ tabRespaldos }}" hint-placeholder-val="{{ false }}">
         <h2 style="font:800 20px Archivo,sans-serif;margin:0 0 6px;color:#3A4450">Respaldos</h2>
-        <p style="font:400 13.5px/1.6 Spectral,serif;color:#5A6470;margin:0 0 8px;max-width:820px">Cada hito de trayectoria debe terminar con su documento alojado en la plataforma, en un depósito privado al que solo acceden las cuentas autorizadas. Los enlaces a Google Drive que trae la matriz siguen disponibles como referencia mientras se migran.</p>
-        <p style="font:italic 400 12.5px/1.55 Spectral,serif;color:#8A8272;margin:0 0 20px;max-width:820px">La migración se hace desde aquí: abre el enlace externo, descarga el documento y cárgalo en el mismo hito. Al subirlo queda asociado al hito y el contador avanza.</p>
+        <p style="font:400 13.5px/1.6 Archivo,sans-serif;color:#5A6470;margin:0 0 8px;max-width:820px">Cada hito de trayectoria debe terminar con su documento alojado en la plataforma, en un depósito privado al que solo acceden las cuentas autorizadas. Los enlaces a Google Drive que trae la matriz siguen disponibles como referencia mientras se migran.</p>
+        <p style="font:400 12.5px/1.55 Archivo,sans-serif;color:#8A8272;margin:0 0 20px;max-width:820px">La migración se hace desde aquí: abre el enlace externo, descarga el documento y cárgalo en el mismo hito. Al subirlo queda asociado al hito y el contador avanza.</p>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px">
           <div style="background:#fff;border:1px solid #E8E4DA;border-radius:12px;padding:16px 18px">
             <div style="font:600 28px IBM Plex Mono,monospace;color:#2F6B4F;line-height:1">{{ respPct }}</div>
@@ -635,14 +738,14 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
         <input value="{{ rq }}" onChange="{{ setRq }}" placeholder="Buscar por apellido, unidad, tipo de hito o acta…" style="box-sizing:border-box;width:100%;max-width:520px;padding:10px 14px;border:1.5px solid #E0DCD0;border-radius:9px;font:400 13px Archivo,sans-serif;background:#fff;margin-bottom:14px">
         <div style="background:#fff;border:1px solid #E8E4DA;border-radius:14px;overflow:hidden">
           <sc-if value="{{ respSinPendientes }}" hint-placeholder-val="{{ false }}">
-            <div style="padding:30px;text-align:center;font:400 13.5px/1.6 Spectral,serif;color:#5A6470">No quedan hitos sin documento con ese criterio.</div>
+            <div style="padding:30px;text-align:center;font:400 13.5px/1.6 Archivo,sans-serif;color:#5A6470">No quedan hitos sin documento con ese criterio.</div>
           </sc-if>
           <sc-for list="{{ respLista }}" as="r" hint-placeholder-count="8">
             <div style="display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid #F0EDE4">
               <div style="min-width:240px;flex:1">
                 <div style="font:700 13px Archivo,sans-serif;color:#3A4450">{{ r.nombre }}</div>
                 <div style="font:400 11.5px Archivo,sans-serif;color:#8A8272;margin-top:2px">{{ r.unidad }} · {{ r.tipo }} {{ r.anio }}</div>
-                <div style="font:400 12.5px/1.5 Spectral,serif;color:#5A6470;margin-top:5px">{{ r.acta }}</div>
+                <div style="font:400 12.5px/1.5 Archivo,sans-serif;color:#5A6470;margin-top:5px">{{ r.acta }}</div>
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
                 <sc-if value="{{ r.hayEnlace }}" hint-placeholder-val="{{ true }}">
@@ -657,20 +760,20 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
           </sc-for>
         </div>
         <sc-if value="{{ hayRespMas }}" hint-placeholder-val="{{ false }}">
-          <p style="font:400 12.5px Spectral,serif;color:#8A8272;margin:12px 0 0">{{ respMas }}</p>
+          <p style="font:400 12.5px Archivo,sans-serif;color:#8A8272;margin:12px 0 0">{{ respMas }}</p>
         </sc-if>
       </sc-if>
 
       <sc-if value="{{ tabMotivos }}" hint-placeholder-val="{{ false }}">
         <h2 style="font:800 20px Archivo,sans-serif;margin:0 0 6px;color:#3A4450">Motivos de desactivación de fichas</h2>
-        <p style="font:400 13.5px/1.6 Spectral,serif;color:#5A6470;margin:0 0 18px;max-width:820px">Catálogo que se ofrece al <strong>desactivar</strong> una ficha desde la matriz. Al <strong>renombrar</strong> un motivo, el nuevo nombre se aplica a las fichas que lo registran; para eliminarlo no debe quedar ninguna ficha con ese motivo. La desactivación siempre es reversible desde la ficha.</p>
+        <p style="font:400 13.5px/1.6 Archivo,sans-serif;color:#5A6470;margin:0 0 18px;max-width:820px">Catálogo que se ofrece al <strong>desactivar</strong> una ficha desde la matriz. Al <strong>renombrar</strong> un motivo, el nuevo nombre se aplica a las fichas que lo registran; para eliminarlo no debe quedar ninguna ficha con ese motivo. La desactivación siempre es reversible desde la ficha.</p>
         <sc-if value="{{ sinTablaMotivos }}" hint-placeholder-val="{{ false }}">
           <div style="background:#F9EDE9;border:1px solid #E8CFC8;border-radius:12px;padding:14px 18px;margin-bottom:16px;font:400 12.5px/1.55 Archivo,sans-serif;color:#8A3D2E">Falta instalar la desactivación de fichas: ejecuta una vez <strong>data/supabase/migracion-bajas.sql</strong> en el editor SQL de Supabase. Hasta entonces, no es posible desactivar fichas ni editar motivos.</div>
         </sc-if>
         <div style="display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start">
           <section style="background:#fff;border:1px solid #E8E4DA;border-radius:14px;overflow:hidden">
             <sc-if value="{{ sinMotivos }}" hint-placeholder-val="{{ false }}">
-              <div style="padding:30px;text-align:center;font:400 13.5px/1.6 Spectral,serif;color:#5A6470">Aún no hay motivos registrados. Créalos con el formulario de la derecha.</div>
+              <div style="padding:30px;text-align:center;font:400 13.5px/1.6 Archivo,sans-serif;color:#5A6470">Aún no hay motivos registrados. Créalos con el formulario de la derecha.</div>
             </sc-if>
             <sc-for list="{{ motLista }}" as="m" hint-placeholder-count="3">
               <div style="display:grid;grid-template-columns:minmax(0,1fr) 110px 90px;gap:14px;align-items:center;padding:13px 20px;border-bottom:1px solid #F0EDE4">
@@ -713,14 +816,14 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
 
       <sc-if value="{{ tabUnidades }}" hint-placeholder-val="{{ false }}">
         <h2 style="font:800 20px Archivo,sans-serif;margin:0 0 6px;color:#3A4450">Unidades académicas</h2>
-        <p style="font:400 13.5px/1.6 Spectral,serif;color:#5A6470;margin:0 0 18px;max-width:820px">Departamentos, escuelas e institutos a los que se adscriben las fichas. Al <strong>renombrar</strong> una unidad, el nuevo nombre se aplica a todas sus fichas. Una unidad <strong>desactivada</strong> se conserva en el historial pero no se ofrece en fichas nuevas; para eliminarla no debe quedar ninguna persona adscrita.</p>
+        <p style="font:400 13.5px/1.6 Archivo,sans-serif;color:#5A6470;margin:0 0 18px;max-width:820px">Departamentos, escuelas e institutos a los que se adscriben las fichas. Al <strong>renombrar</strong> una unidad, el nuevo nombre se aplica a todas sus fichas. Una unidad <strong>desactivada</strong> se conserva en el historial pero no se ofrece en fichas nuevas; para eliminarla no debe quedar ninguna persona adscrita.</p>
         <sc-if value="{{ sinTablaUnidades }}" hint-placeholder-val="{{ false }}">
           <div style="background:#F9EDE9;border:1px solid #E8CFC8;border-radius:12px;padding:14px 18px;margin-bottom:16px;font:400 12.5px/1.55 Archivo,sans-serif;color:#8A3D2E">Falta instalar el catálogo: ejecuta una vez <strong>data/supabase/migracion-unidades.sql</strong> en el editor SQL de Supabase. Mientras tanto, las unidades se leen de las fichas y no se pueden editar aquí.</div>
         </sc-if>
         <div style="display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start">
           <section style="background:#fff;border:1px solid #E8E4DA;border-radius:14px;overflow:hidden">
             <sc-if value="{{ sinUnidades }}" hint-placeholder-val="{{ false }}">
-              <div style="padding:30px;text-align:center;font:400 13.5px/1.6 Spectral,serif;color:#5A6470">Aún no hay unidades registradas. Créalas con el formulario de la derecha.</div>
+              <div style="padding:30px;text-align:center;font:400 13.5px/1.6 Archivo,sans-serif;color:#5A6470">Aún no hay unidades registradas. Créalas con el formulario de la derecha.</div>
             </sc-if>
             <sc-for list="{{ uniLista }}" as="u" hint-placeholder-count="7">
               <div style="display:grid;grid-template-columns:minmax(0,1fr) 120px 90px;gap:14px;align-items:center;padding:13px 20px;border-bottom:1px solid #F0EDE4;background:{{ u.bg }}">
@@ -768,7 +871,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
           <aside style="background:#fff;border:1px solid #E8E4DA;border-radius:14px;padding:20px">
             <h3 style="font:800 15px Archivo,sans-serif;margin:0 0 12px;color:#3A4450">Nueva unidad</h3>
             <sc-if value="{{ sinTablaUnidades }}" hint-placeholder-val="{{ false }}">
-              <p style="font:400 12.5px/1.55 Spectral,serif;color:#5A6470;margin:0">Disponible una vez instalado el catálogo: ejecuta <strong>migracion-unidades.sql</strong> en Supabase y vuelve a esta pestaña.</p>
+              <p style="font:400 12.5px/1.55 Archivo,sans-serif;color:#5A6470;margin:0">Disponible una vez instalado el catálogo: ejecuta <strong>migracion-unidades.sql</strong> en Supabase y vuelve a esta pestaña.</p>
             </sc-if>
             <sc-if value="{{ puedeEditarUnidades }}" hint-placeholder-val="{{ true }}">
             <div style="display:flex;flex-direction:column;gap:10px">
@@ -787,8 +890,8 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
 
           <section style="margin-bottom:26px">
             <h2 style="font:800 19px Archivo,sans-serif;margin:0 0 6px;color:#3A4450">Acceso por plataforma</h2>
-            <p style="font:400 13.5px/1.6 Spectral,serif;color:#5A6470;margin:0 0 6px;max-width:820px">Una misma cuenta puede tener niveles distintos en Normativa, Cursos y Trayectorias: <strong>Sin acceso</strong> (no entra), <strong>Consulta</strong> (solo ve), <strong>Edición</strong> (carga y modifica) o <strong>Administración</strong> (además gestiona cuentas de esa plataforma).</p>
-            <p style="font:italic 400 12px/1.5 Spectral,serif;color:#8A8272;margin:0 0 14px">{{ accNota }}</p>
+            <p style="font:400 13.5px/1.6 Archivo,sans-serif;color:#5A6470;margin:0 0 6px;max-width:820px">Una misma cuenta puede tener niveles distintos en Normativa, Cursos y Trayectorias: <strong>Sin acceso</strong> (no entra), <strong>Consulta</strong> (solo ve), <strong>Edición</strong> (carga y modifica) o <strong>Administración</strong> (además gestiona cuentas de esa plataforma).</p>
+            <p style="font:400 12px/1.5 Archivo,sans-serif;color:#8A8272;margin:0 0 14px">{{ accNota }}</p>
             <sc-if value="{{ accSinMigrar }}" hint-placeholder-val="{{ false }}">
               <div style="font:600 12.5px/1.5 Archivo,sans-serif;color:#94571B;background:#FBEEDD;border-radius:10px;padding:12px 16px;margin-bottom:14px">Los accesos por plataforma aún no están instalados: hoy toda cuenta entra a las tres plataformas con su rol global. Ejecuta una vez <strong>data/supabase/migracion-accesos.sql</strong> en Supabase para activarlos.</div>
             </sc-if>
@@ -833,8 +936,8 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
             </sc-if>
           </section>
         <h2 style="font:800 20px Archivo,sans-serif;margin:0 0 6px;color:#3A4450">Cuentas y permisos</h2>
-        <p style="font:400 13.5px/1.6 Spectral,serif;color:#5A6470;margin:0 0 8px;max-width:840px">Dos niveles de acceso. <strong>Administración</strong>: edita fichas, agrega hitos, carga respaldos y gestiona cuentas. <strong>Solo visión</strong>: consulta la matriz, las síntesis y los respaldos, sin modificar nada. Sin cuenta no se ve ninguna información.</p>
-        <p style="font:italic 400 12.5px/1.55 Spectral,serif;color:#8A8272;margin:0 0 20px;max-width:840px">Las cuentas son las mismas de todo el sistema VIP: una cuenta «Solo visión» aquí equivale a «Editor/a» en Normativa y Cursos (donde sí puede cargar documentos o cursos de sus programas). Cambiar el nivel aquí lo cambia en los tres subsistemas.</p>
+        <p style="font:400 13.5px/1.6 Archivo,sans-serif;color:#5A6470;margin:0 0 8px;max-width:840px">Dos niveles de acceso. <strong>Administración</strong>: edita fichas, agrega hitos, carga respaldos y gestiona cuentas. <strong>Solo visión</strong>: consulta la matriz, las síntesis y los respaldos, sin modificar nada. Sin cuenta no se ve ninguna información.</p>
+        <p style="font:400 12.5px/1.55 Archivo,sans-serif;color:#8A8272;margin:0 0 20px;max-width:840px">Las cuentas son las mismas de todo el sistema VIP: una cuenta «Solo visión» aquí equivale a «Editor/a» en Normativa y Cursos (donde sí puede cargar documentos o cursos de sus programas). Cambiar el nivel aquí lo cambia en los tres subsistemas.</p>
         <div style="display:flex;flex-direction:column;gap:26px;max-width:940px">
           <section>
             <h3 style="font:800 15px Archivo,sans-serif;margin:0 0 12px;color:#3A4450">Personas con acceso <span style="font:600 11px IBM Plex Mono,monospace;color:#8A8272">{{ nUsers }}</span></h3>
@@ -880,7 +983,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
           </sc-if>
           <section style="background:#fff;border:1px solid #E8E4DA;border-radius:14px;padding:22px 24px;max-width:460px">
             <h3 style="font:800 15px Archivo,sans-serif;margin:0 0 4px;color:#3A4450">Autorizar una cuenta nueva</h3>
-            <p style="font:italic 400 12px/1.45 Spectral,serif;color:#8A8272;margin:0 0 16px">Se autoriza el correo; la persona crea su contraseña en la pantalla de acceso con la opción «Primera vez».</p>
+            <p style="font:400 12px/1.45 Archivo,sans-serif;color:#8A8272;margin:0 0 16px">Se autoriza el correo; la persona crea su contraseña en la pantalla de acceso con la opción «Primera vez».</p>
             <div style="display:flex;flex-direction:column;gap:11px">
               <input value="{{ uNombre }}" onChange="{{ setUNombre }}" placeholder="Nombre y apellido" style="box-sizing:border-box;width:100%;padding:10px 13px;border:1.5px solid #E0DCD0;border-radius:9px;font:400 13px Archivo,sans-serif;background:#FAF9F5">
               <input value="{{ uCorreo }}" onChange="{{ setUCorreo }}" type="email" placeholder="correo@usach.cl *" style="box-sizing:border-box;width:100%;padding:10px 13px;border:1.5px solid #E0DCD0;border-radius:9px;font:400 13px Archivo,sans-serif;background:#FAF9F5">
@@ -888,7 +991,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
                 <option value="editor">Solo visión en Trayectorias</option>
                 <option value="administrador">Administración de Trayectorias</option>
               </select>
-              <p style="font:italic 400 11.5px/1.5 Spectral,serif;color:#8A8272;margin:-4px 0 0">La persona entrará solo a Trayectorias con ese nivel; el acceso a Normativa o Cursos se fija después en «Acceso por plataforma».</p>
+              <p style="font:400 11.5px/1.5 Archivo,sans-serif;color:#8A8272;margin:-4px 0 0">La persona entrará solo a Trayectorias con ese nivel; el acceso a Normativa o Cursos se fija después en «Acceso por plataforma».</p>
               <button onClick="{{ invitar }}" style="cursor:pointer;border:none;background:#2F6B4F;color:#fff;border-radius:9px;padding:12px;font:700 13.5px Archivo,sans-serif">Autorizar cuenta</button>
             </div>
           </section>
@@ -897,7 +1000,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
 
       <sc-if value="{{ tabSistema }}" hint-placeholder-val="{{ false }}">
         <h2 style="font:800 20px Archivo,sans-serif;margin:0 0 6px;color:#3A4450">Sistema</h2>
-        <p style="font:400 13.5px/1.6 Spectral,serif;color:#5A6470;margin:0 0 20px;max-width:820px">Estado de la base de datos, depuración del depósito de documentos y registro de movimientos. Solo para administración.</p>
+        <p style="font:400 13.5px/1.6 Archivo,sans-serif;color:#5A6470;margin:0 0 20px;max-width:820px">Estado de la base de datos, depuración del depósito de documentos y registro de movimientos. Solo para administración.</p>
         <div style="display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start">
           <div style="display:flex;flex-direction:column;gap:18px">
             <section style="background:#fff;border:1px solid #E8E4DA;border-radius:14px;padding:22px 24px">
@@ -908,16 +1011,16 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
                     <span style="font:700 14px IBM Plex Mono,monospace;color:{{ s.color }}">{{ s.marca }}</span>
                     <div>
                       <div style="font:700 12.5px Archivo,sans-serif;color:#3A4450">{{ s.name }}</div>
-                      <div style="font:400 12px/1.45 Spectral,serif;color:#5A6470;margin-top:2px">{{ s.detalle }} · <span style="font:600 11px IBM Plex Mono,monospace;color:#8A8272">{{ s.accion }}</span></div>
+                      <div style="font:400 12px/1.45 Archivo,sans-serif;color:#5A6470;margin-top:2px">{{ s.detalle }} · <span style="font:600 11px IBM Plex Mono,monospace;color:#8A8272">{{ s.accion }}</span></div>
                     </div>
                   </div>
                 </sc-for>
               </div>
               <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">
                 <button onClick="{{ recargar }}" style="cursor:pointer;border:1.5px solid #CFE0D5;background:#F2F7F3;color:#2F6B4F;border-radius:8px;padding:8px 13px;font:600 12px Archivo,sans-serif">Volver a comprobar</button>
-                <span style="font:italic 400 12px/1.5 Spectral,serif;color:#8A8272">Si una migración ya se ejecutó y sigue marcada, corre en Supabase <strong>notify pgrst, 'reload schema';</strong> y vuelve a comprobar.</span>
+                <span style="font:400 12px/1.5 Archivo,sans-serif;color:#8A8272">Si una migración ya se ejecutó y sigue marcada, corre en Supabase <strong>notify pgrst, 'reload schema';</strong> y vuelve a comprobar.</span>
               </div>
-              <p style="font:italic 400 12px/1.5 Spectral,serif;color:#8A8272;margin:12px 0 0">Los scripts SQL están en <strong>data/supabase/</strong> del proyecto y se ejecutan una sola vez en el editor SQL de Supabase, en el orden indicado.</p>
+              <p style="font:400 12px/1.5 Archivo,sans-serif;color:#8A8272;margin:12px 0 0">Los scripts SQL están en <strong>data/supabase/</strong> del proyecto y se ejecutan una sola vez en el editor SQL de Supabase, en el orden indicado.</p>
             </section>
 
             <section style="background:#fff;border:1px solid #E8E4DA;border-radius:14px;padding:22px 24px">
@@ -925,14 +1028,14 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
                 <div style="font:700 10px Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8A8272">Registro de actividad</div>
                 <button type="button" onClick="{{ recargar }}" style="flex:none;font:600 12px Archivo,sans-serif;color:#2F6B4F;background:#fff;border:1px solid #CFE0D5;border-radius:8px;padding:6px 11px;cursor:pointer">Actualizar</button>
               </div>
-              <p style="font:400 12.5px/1.5 Spectral,serif;color:#5A6470;margin:0 0 12px">Últimos 60 movimientos de este subsistema (fichas, hitos, respaldos, cuentas).</p>
-              <sc-if value="{{ sinActividad }}" hint-placeholder-val="{{ false }}"><div style="padding:18px;text-align:center;font:400 13px Spectral,serif;color:#8A8272">Sin movimientos todavía.</div></sc-if>
+              <p style="font:400 12.5px/1.5 Archivo,sans-serif;color:#5A6470;margin:0 0 12px">Últimos 60 movimientos de este subsistema (fichas, hitos, respaldos, cuentas).</p>
+              <sc-if value="{{ sinActividad }}" hint-placeholder-val="{{ false }}"><div style="padding:18px;text-align:center;font:400 13px Archivo,sans-serif;color:#8A8272">Sin movimientos todavía.</div></sc-if>
               <div style="display:flex;flex-direction:column">
                 <sc-for list="{{ actividad }}" as="a" hint-placeholder-count="5">
                   <div style="display:grid;grid-template-columns:150px 120px minmax(0,1fr);gap:14px;align-items:baseline;padding:9px 0;border-bottom:1px solid #F0EDE4">
                     <span style="font:400 11px IBM Plex Mono,monospace;color:#8A8272">{{ a.fecha }}</span>
                     <span style="font:600 11px Archivo,sans-serif;color:#2F6B4F">{{ a.accion }}</span>
-                    <span style="font:400 12.5px Spectral,serif;color:#3A4450">{{ a.detalle }}<span style="color:#8A8272"> · {{ a.correo }}</span></span>
+                    <span style="font:400 12.5px Archivo,sans-serif;color:#3A4450">{{ a.detalle }}<span style="color:#8A8272"> · {{ a.correo }}</span></span>
                   </div>
                 </sc-for>
               </div>
@@ -941,7 +1044,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
 
           <aside style="background:#fff;border:1px solid #E8E4DA;border-radius:14px;padding:22px 24px">
             <div style="font:700 10px Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8A8272;margin-bottom:8px">Depósito de documentos</div>
-            <p style="font:400 12.5px/1.55 Spectral,serif;color:#5A6470;margin:0 0 14px">Revisa si quedaron archivos en el depósito que ya no pertenecen a ningún hito (por ejemplo, tras eliminar una ficha o por una carga interrumpida).</p>
+            <p style="font:400 12.5px/1.55 Archivo,sans-serif;color:#5A6470;margin:0 0 14px">Revisa si quedaron archivos en el depósito que ya no pertenecen a ningún hito (por ejemplo, tras eliminar una ficha o por una carga interrumpida).</p>
             <button onClick="{{ buscarHuerfanos }}" disabled="{{ huerfanosBusy }}" style="cursor:pointer;border:1.5px solid #CFE0D5;background:#F2F7F3;color:#2F6B4F;border-radius:8px;padding:10px 14px;font:600 12px Archivo,sans-serif;width:100%">Revisar el depósito</button>
             <sc-if value="{{ huerfanosListos }}" hint-placeholder-val="{{ false }}">
               <div style="font:600 12px/1.5 Archivo,sans-serif;color:#3A4450;margin-top:14px">{{ depositoResumen }}</div>
@@ -961,14 +1064,14 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
 
       <sc-if value="{{ tabCompletitud }}" hint-placeholder-val="{{ false }}">
         <h2 style="font:800 20px Archivo,sans-serif;margin:0 0 6px;color:#3A4450">Completitud de la matriz</h2>
-        <p style="font:400 13.5px/1.6 Spectral,serif;color:#5A6470;margin:0 0 20px;max-width:780px">Qué tan poblado está cada campo y qué fichas requieren corroboración o respaldo. Es el mapa de trabajo para completar el archivo.</p>
+        <p style="font:400 13.5px/1.6 Archivo,sans-serif;color:#5A6470;margin:0 0 20px;max-width:780px">Qué tan poblado está cada campo y qué fichas requieren corroboración o respaldo. Es el mapa de trabajo para completar el archivo.</p>
         <div style="display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start">
           <div style="background:#fff;border:1px solid #E8E4DA;border-radius:14px;padding:22px 24px">
             <div style="font:700 10px Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8A8272;margin-bottom:14px">Campos poblados</div>
             <div style="display:flex;flex-direction:column;gap:9px">
               <sc-for list="{{ campos }}" as="c" hint-placeholder-count="10">
                 <div onMouseMove="{{ c.over }}" onMouseLeave="{{ tipOff }}" style="display:grid;grid-template-columns:200px 1fr 90px;gap:14px;align-items:center;cursor:default">
-                  <span style="font:400 12.5px Spectral,serif;color:#3A4450">{{ c.name }}</span>
+                  <span style="font:400 12.5px Archivo,sans-serif;color:#3A4450">{{ c.name }}</span>
                   <span style="height:10px;background:#EFECE4;border-radius:5px;overflow:hidden;display:block"><span style="display:block;height:100%;background:{{ c.color }};width:{{ c.w }}"></span></span>
                   <span style="font:600 11px IBM Plex Mono,monospace;color:#5A6470;text-align:right">{{ c.label }}</span>
                 </div>
@@ -981,7 +1084,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
               <sc-for list="{{ pendientes }}" as="p" hint-placeholder-count="5">
                 <div onMouseMove="{{ p.over }}" onMouseLeave="{{ tipOff }}" style="cursor:default">
                   <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline">
-                    <span style="font:400 12.5px/1.4 Spectral,serif;color:#3A4450">{{ p.name }}</span>
+                    <span style="font:400 12.5px/1.4 Archivo,sans-serif;color:#3A4450">{{ p.name }}</span>
                     <span style="font:600 12px IBM Plex Mono,monospace;color:#C4762A">{{ p.n }}</span>
                   </div>
                   <span style="display:block;height:8px;background:#EFECE4;border-radius:4px;overflow:hidden;margin-top:5px"><span style="display:block;height:100%;background:#C4762A;width:{{ p.w }}"></span></span>
@@ -997,7 +1100,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
       <div onClick="{{ bajaCerrar }}" style="position:fixed;inset:0;z-index:60;background:rgba(58,68,80,.62);display:flex;align-items:flex-start;justify-content:center;padding:clamp(12px,6vh,80px) 16px;overflow-y:auto">
         <div onClick="{{ detener }}" role="dialog" aria-label="Desactivar ficha" style="width:100%;max-width:480px;background:#fff;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.3);padding:24px 26px 22px;box-sizing:border-box">
           <h2 style="font:800 18px Archivo,sans-serif;color:#3A4450;margin:0">Desactivar ficha</h2>
-          <p style="font:400 13px/1.55 Spectral,serif;color:#5A6470;margin:6px 0 16px">{{ bajaNombre }} dejará de contarse en los indicadores. Sus datos, hitos y respaldos se conservan y la ficha puede reactivarse en cualquier momento.</p>
+          <p style="font:400 13px/1.55 Archivo,sans-serif;color:#5A6470;margin:6px 0 16px">{{ bajaNombre }} dejará de contarse en los indicadores. Sus datos, hitos y respaldos se conservan y la ficha puede reactivarse en cualquier momento.</p>
           <div style="display:flex;flex-direction:column;gap:10px">
             <div style="font:700 9.5px Archivo,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8A8272">Motivo</div>
             <select value="{{ bajaMotivoVal }}" onChange="{{ setBajaMotivo }}" style="padding:10px 12px;border:1.5px solid #E0DCD0;border-radius:9px;font:400 13px Archivo,sans-serif;background:#FAF9F5;color:#3A4450">
@@ -1005,7 +1108,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
               <sc-for list="{{ motivosOpc }}" as="m" hint-placeholder-count="3"><option value="{{ m }}">{{ m }}</option></sc-for>
             </select>
             <sc-if value="{{ sinMotivos }}" hint-placeholder-val="{{ false }}">
-              <div style="font:400 12px/1.5 Spectral,serif;color:#8A3D2E">No hay motivos en el catálogo. Agrégalos en Administración de sistema ▸ Motivos de baja (requiere migracion-bajas.sql).</div>
+              <div style="font:400 12px/1.5 Archivo,sans-serif;color:#8A3D2E">No hay motivos en el catálogo. Agrégalos en Administración de sistema ▸ Motivos de baja (requiere migracion-bajas.sql).</div>
             </sc-if>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
               <div>
@@ -1031,7 +1134,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px">
             <div>
               <h2 style="font:800 18px Archivo,sans-serif;color:#3A4450;margin:0">Mi cuenta</h2>
-              <p style="font:400 12.5px/1.5 Spectral,serif;color:#8A8272;margin:4px 0 0">La misma cuenta sirve para Normativa, Cursos y Trayectorias: lo que cambies aquí aplica a todo el sistema VIP.</p>
+              <p style="font:400 12.5px/1.5 Archivo,sans-serif;color:#8A8272;margin:4px 0 0">La misma cuenta sirve para Normativa, Cursos y Trayectorias: lo que cambies aquí aplica a todo el sistema VIP.</p>
             </div>
             <button onClick="{{ cerrarCuenta }}" aria-label="Cerrar" style="cursor:pointer;border:1px solid #E0DCD0;background:#FAF9F5;color:#3A4450;border-radius:8px;width:34px;height:34px;font:600 15px Archivo,sans-serif;flex:none">×</button>
           </div>
@@ -1045,7 +1148,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
               <input value="{{ cNombreVal }}" onChange="{{ setCNombreVal }}" placeholder="Nombre y apellido" style="flex:1;min-width:200px;box-sizing:border-box;padding:10px 13px;border:1.5px solid #E0DCD0;border-radius:9px;font:400 13px Archivo,sans-serif;background:#FAF9F5;min-height:44px">
               <button onClick="{{ guardarNombre }}" style="cursor:pointer;border:none;background:#2F6B4F;color:#fff;border-radius:9px;padding:10px 16px;font:600 12.5px Archivo,sans-serif;min-height:44px">Guardar</button>
             </div>
-            <p style="font:400 11.5px/1.5 Spectral,serif;color:#8A8272;margin:7px 0 0">Así aparecerás en el registro de actividad y en la lista de cuentas.</p>
+            <p style="font:400 11.5px/1.5 Archivo,sans-serif;color:#8A8272;margin:7px 0 0">Así aparecerás en el registro de actividad y en la lista de cuentas.</p>
           </section>
 
           <section style="border-top:1px solid #F0EDE4;margin-top:16px;padding-top:16px">
@@ -1055,7 +1158,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
               <input type="email" value="{{ cCorreoVal }}" onChange="{{ setCCorreoVal }}" placeholder="nuevo.correo@usach.cl" style="flex:1;min-width:200px;box-sizing:border-box;padding:10px 13px;border:1.5px solid #E0DCD0;border-radius:9px;font:400 13px Archivo,sans-serif;background:#FAF9F5;min-height:44px">
               <button onClick="{{ guardarCorreo }}" style="cursor:pointer;border:none;background:#2F6B4F;color:#fff;border-radius:9px;padding:10px 16px;font:600 12.5px Archivo,sans-serif;min-height:44px">Cambiar</button>
             </div>
-            <p style="font:400 11.5px/1.5 Spectral,serif;color:#8A8272;margin:7px 0 0">Recibirás un enlace de confirmación en el correo nuevo. El cambio se aplica al abrirlo; hasta entonces sigues entrando con el actual.</p>
+            <p style="font:400 11.5px/1.5 Archivo,sans-serif;color:#8A8272;margin:7px 0 0">Recibirás un enlace de confirmación en el correo nuevo. El cambio se aplica al abrirlo; hasta entonces sigues entrando con el actual.</p>
           </section>
 
           <section style="border-top:1px solid #F0EDE4;margin-top:16px;padding-top:16px">
@@ -1066,7 +1169,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">
               <button onClick="{{ guardarClave }}" style="cursor:pointer;border:none;background:#2F6B4F;color:#fff;border-radius:9px;padding:10px 16px;font:600 12.5px Archivo,sans-serif;min-height:44px">{{ textoGuardarClave }}</button>
-              <span style="font:400 11.5px/1.5 Spectral,serif;color:#8A8272">Se aplica de inmediato; las otras sesiones abiertas se cierran.</span>
+              <span style="font:400 11.5px/1.5 Archivo,sans-serif;color:#8A8272">Se aplica de inmediato; las otras sesiones abiertas se cierran.</span>
             </div>
           </section>
         </div>
@@ -1091,7 +1194,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
           <div style="flex:1;min-height:0;background:#EAE6DC;display:flex;align-items:center;justify-content:center">
             {{ visorContenido }}
             <sc-if value="{{ visor.otro }}" hint-placeholder-val="{{ false }}">
-              <div style="text-align:center;padding:30px;font:400 13.5px/1.6 Spectral,serif;color:#5A6470">Este tipo de archivo no se puede previsualizar aquí. <a href="{{ visor.url }}" target="_blank" rel="noreferrer">Descárgalo o ábrelo en otra pestaña</a>.</div>
+              <div style="text-align:center;padding:30px;font:400 13.5px/1.6 Archivo,sans-serif;color:#5A6470">Este tipo de archivo no se puede previsualizar aquí. <a href="{{ visor.url }}" target="_blank" rel="noreferrer">Descárgalo o ábrelo en otra pestaña</a>.</div>
             </sc-if>
           </div>
         </div>
@@ -1133,7 +1236,7 @@ class Component extends DCLogic {
     tab: "panorama", personas: [], eventos: [], archivos: [], sinTablaArchivos: false, visor: null, aviso: "", avisoTipo: "ok",
     perfiles: [], invitaciones: [], uform: { nombre: "", correo: "", rol: "editor" },
     edAbierto: false, ed: null, nuevaAbierta: false, rq: "", encAbierto: false, enc: null,
-    escala: "bosque", orden: "apellido", ordenDir: 1, unidades: [], sinTablaUnidades: false, uniError: "", colEncError: "", archError: "", uniEditId: null, uniNombre: "", uniTipo: "", nuNombre: "", nuTipo: "Departamento",
+    escala: "bosque", vista: (() => { try { return localStorage.getItem("tr_vista") || "tiempo"; } catch (e) { return "tiempo"; } })(), orden: "apellido", ordenDir: 1, unidades: [], sinTablaUnidades: false, uniError: "", colEncError: "", archError: "", uniEditId: null, uniNombre: "", uniTipo: "", nuNombre: "", nuTipo: "Departamento",
     evEditId: null, actividad: [], actError: "", huerfanos: null, huerfanosBusy: false, totalDeposito: 0, bytesDeposito: 0, sinColEnc: false,
     q: "", fUnidad: "Todas las unidades", fJer: "Todas las jerarquías", fEstado: "Todo estado de jerarquización", fModo: "Todos los modos de ingreso", soloAlertas: false,
     fEnc: "Todo encasillamiento", fActiva: "Fichas activas", motivos: [], sinTablaMotivos: false, motError: "", motEditId: null, motNombre: "", nmNombre: "",
@@ -2268,6 +2371,60 @@ class Component extends DCLogic {
       ordenOpc: [["apellido", "Apellido"], ["nombre", "Nombre"], ["jerarquia", "Jerarquía"], ["unidad", "Unidad"], ["ingreso", "Año de ingreso"]].map(([k, label]) => ({ k, label })),
       ordenKey: st.orden, setOrden: e => this.setState({ orden: e.target.value, ordenDir: 1 }),
       ordenDirLabel: st.ordenDir === 1 ? "A → Z" : "Z → A", ordenInvertir: () => this.setState(s => ({ ordenDir: -s.ordenDir })),
+      // ---- Vistas de la matriz: línea de tiempo, tabla y fichas ----
+      ...(() => {
+        const vista = ["tiempo", "tabla", "fichas"].includes(st.vista) ? st.vista : "tiempo";
+        const abrirP = p => () => this.setState({ selId: p.id, evAbierto: false, nuevaAbierta: false, edAbierto: false, ed: null, encAbierto: false, enc: null });
+        const comun = p => ({ nombre: nombreDe(p), jer: (p.jer_actual || "Sin jerarquía").replace("Profesor ", ""), chipBg: this.jer(p.jer_actual).bg, chipFg: this.jer(p.jer_actual).fg,
+          tieneAlertas: (alertasDe[p.id] || []).length > 0, nAlertas: (alertasDe[p.id] || []).length, abrir: abrirP(p) });
+        const jzDe = p => evsDe(p.id).filter(e => e.tipo === "Jerarquización" && e.anio).sort((a, b) => a.anio - b.anio);
+        const estado = (base, p) => base + (st.selId === p.id ? " sel" : "") + (esActiva(p) ? "" : " baja");
+        const fuera = { ltGrupos: [], tbFilas: [], tbCols: [] };
+        if (vista === "tiempo") {
+          const anios = filtradas.map(p => p.anio_ingreso).filter(Boolean);
+          const A0 = Math.floor((anios.length ? Math.min(...anios) : HOY - 30) / 5) * 5, A1 = Math.max(HOY, A0 + 5), num = a => (Math.min(A1, Math.max(A0, a)) - A0) / (A1 - A0) * 100;
+          const marcas = []; for (let a = A0; a <= A1; a += 5) marcas.push({ a, l: num(a).toFixed(2) + "%" });
+          const rej = (5 / (A1 - A0) * 100).toFixed(3) + "% 100%";
+          const PROV = "repeating-linear-gradient(135deg,#D9A441 0 3px,#F3E3BD 3px 6px)";
+          const fila = p => { const ini = p.anio_ingreso, jz = ini ? jzDe(p) : [], segs = [], pts = [];
+            const seg = (a, b, bg, cls, t) => { const x = num(a), y = num(b); if (y >= x) segs.push({ l: x.toFixed(2) + "%", w: Math.max(y - x, .6).toFixed(2) + "%", bg, cls, t }); };
+            if (ini) { const cl = a => Math.max(ini, a);
+              if (jz.length) { if (cl(jz[0].anio) > ini) seg(ini, cl(jz[0].anio), PROV, "tr-tr", `Jerarquía provisoria · ${ini}–${jz[0].anio}`);
+                jz.forEach((e, k) => { const fin = k + 1 < jz.length ? cl(jz[k + 1].anio) : A1; seg(cl(e.anio), fin, e.jerarquia ? col(e.jerarquia) : "#8A8272", "tr-tr", `${(e.jerarquia || "Jerarquización").replace("Profesor ", "")} desde ${e.anio}`); }); }
+              else if (p.estado_jer === "Realizada") seg(ini, A1, col(p.jer_actual), "tr-tr tr-sa", "Jerarquización realizada, sin año registrado");
+              else seg(ini, A1, PROV, "tr-tr", `Jerarquía provisoria desde ${ini}`);
+              pts.push({ l: num(ini).toFixed(2) + "%", cls: "tr-pt tr-in", t: `Ingreso · ${ini}` });
+              jz.forEach(e => pts.push({ l: num(cl(e.anio)).toFixed(2) + "%", cls: "tr-pt", t: `Jerarquización · ${e.anio}${e.jerarquia ? " · " + e.jerarquia.replace("Profesor ", "") : ""}` })); }
+            return { ...comun(p), cls: estado("tr-f", p), sinAnio: !ini, rej, segs, pts,
+              titulo: `${nombreDe(p)} · ${ini ? "ingreso " + ini : "sin año de ingreso"} · ${p.estado_jer === "Realizada" ? "jerarquización realizada" : "jerarquización pendiente"}` }; };
+          const g = {}; filtradas.forEach(p => { const u = p.unidad || "Sin unidad registrada"; (g[u] = g[u] || []).push(p); });
+          fuera.ltGrupos = Object.entries(g).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([name, ps]) => {
+            const pend = ps.filter(p => p.estado_jer !== "Realizada").length;
+            return { name, marcas, nota: `${ps.length} ${ps.length === 1 ? "persona" : "personas"} · ${pend} con jerarquización pendiente`,
+              filas: [...ps].sort((a, b) => (a.anio_ingreso || 9999) - (b.anio_ingreso || 9999) || norm(nombreDe(a)).localeCompare(norm(nombreDe(b)))).map(fila) }; });
+        }
+        if (vista === "tabla") {
+          const fl = st.ordenDir === 1 ? " ↑" : " ↓";
+          fuera.tbCols = [["Académico/a", "apellido"], ["Ingreso", "ingreso"], ["Antig.", "ingreso"], ["Jerarquía", "jerarquia"], ["Jerarquización", null], ["Encasillamiento", null], ["Revisar", null]].map(([name, k], i) => ({
+            name: name + (k && st.orden === k && i !== 2 ? fl : ""), cls: k ? "ord" : "", t: k ? "Ordenar por esta columna" : "",
+            pick: k ? () => this.setState(s => s.orden === k ? { ordenDir: -s.ordenDir } : { orden: k, ordenDir: 1 }) : () => {} }));
+          fuera.tbFilas = ordenadas.map(p => { const jz = jzDe(p), ult = jz.length ? jz[jz.length - 1].anio : null, real = p.estado_jer === "Realizada";
+            const c = califica0(p.califica_encasillamiento), e = this.criterios(p, HOY).estim;
+            return { ...comun(p), cls: estado("tr-r", p), unidadC: (p.unidad || "Sin unidad").replace("Departamento de", "Dpto.").replace("Escuela de", "Esc."),
+              anio: p.anio_ingreso || "—", antig: p.anio_ingreso ? `${HOY - p.anio_ingreso} a` : "—",
+              jz: real ? (ult ? `Realizada · ${ult}` : "Realizada") : "Pendiente", jzCls: "tr-jz " + (real ? "ok" : "pe"),
+              enc: c, est: e, encCls: "tr-en" + (c !== "Planta" && e !== "Sin determinar" && c !== e ? " dif" : "") }; });
+        }
+        const pend = filtradas.filter(p => p.estado_jer !== "Realizada").length, rev = filtradas.filter(p => (alertasDe[p.id] || []).length > 0).length;
+        return { ...fuera, vTiempo: vista === "tiempo", vTabla: vista === "tabla",
+          vistas: [["tiempo", "Línea de tiempo"], ["tabla", "Tabla"], ["fichas", "Fichas"]].map(([id, name]) => ({ name, cls: vista === id ? "on" : "",
+            pick: () => { try { localStorage.setItem("tr_vista", id); } catch (e) {} this.setState({ vista: id }); } })),
+          matrizCls: "tr-matriz tr-v-" + vista + (vista === "fichas" ? "" : " tr-ancha"),
+          fichaCls: "tr-ficha" + (st.selId || st.edAbierto || st.nuevaAbierta ? " abierta" : ""),
+          fichasCls: vista === "fichas" || filtradas.length === 0 ? "" : "tr-oc",
+          cerrarFicha: () => this.setState({ selId: null, evAbierto: false, nuevaAbierta: false, edAbierto: false, ed: null, encAbierto: false, enc: null }),
+          trCifras: `${filtradas.length - pend} con jerarquización realizada · ${pend} ${pend === 1 ? "pendiente" : "pendientes"} · ${rev} con datos o respaldos por revisar` };
+      })(),
       lista: ordenadas.map(p => ({
         nombre: nombreDe(p), unidad: p.unidad, jer: (p.jer_actual || "—").replace("Profesor ", ""), color: col(p.jer_actual), chipBg: this.jer(p.jer_actual).bg, chipFg: this.jer(p.jer_actual).fg,
         estado: p.estado_jer === "Realizada" ? "Jerarquización realizada" : "Jerarquización pendiente",

@@ -11,3 +11,11 @@ Todo rediseño del portal conserva la vista anterior y la deja seleccionable con
   anterior. Las versiones intermedias quedan solo en git.
 - **Costo a recordar:** los arreglos funcionales van en las dos versiones (p. ej., la corrección de las nubes se aplicó a ambas portadas).
 - **Por omisión** se muestra la actual; la preferencia vive en `localStorage` (`vip_vista`), por navegador.
+
+## Trayectorias (2 dic 2026)
+
+- El usuario autorizó línea de tiempo y tabla «que convivan con las fichas»: selector interno `tr_vista`, línea de tiempo por omisión.
+- Lección técnica: `comun/oficio.css` anima `main` con `transform`; cualquier hijo con `position:fixed` queda anclado a `main` y no a la ventana. Si una página necesita un panel fijo, debe anular esa animación en `main`.
+- En páginas con datos personales (Trayectorias) las simulaciones y pruebas se hacen con Supabase simulado y personas inventadas; no se consulta la base real. Guion reutilizable: `cap.cjs`/`prob.cjs` del scratchpad de la sesión (no está en el repo).
+- El arreglo funcional de la ficha en teléfono fue distinto en cada versión: panel lateral en la actual, desplazamiento hasta la ficha en la original.
+
