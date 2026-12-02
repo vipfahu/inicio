@@ -32,7 +32,7 @@
     if (!caja) {
       caja = document.createElement("div");
       caja.setAttribute("role", "group"); caja.setAttribute("aria-label", "Vista del sitio");
-      caja.style.cssText = "position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:2px;" +
+      caja.style.cssText = "position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:2px;" +
         "background:#fff;border:1px solid #D9D3C4;border-radius:999px;padding:4px 4px 4px 12px;box-shadow:0 6px 20px rgba(58,68,80,.16);font:600 11.5px/1 Archivo,Arial,sans-serif;color:#6F685B";
       var estilo = document.createElement("style");
       estilo.textContent = "@media print{[data-vip-vista]{display:none!important}}[data-vip-vista] button{all:unset;cursor:pointer;padding:8px 11px;border-radius:999px;color:#3A4450;font:600 11.5px/1 Archivo,Arial,sans-serif}" +
