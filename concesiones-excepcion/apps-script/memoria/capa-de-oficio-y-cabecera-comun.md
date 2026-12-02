@@ -21,3 +21,9 @@ Las páginas interiores del portal enlazan `comun/oficio.css` (detalles de inter
   columnas. Costo declarado y aceptado: páginas más altas (+26 % catálogo, +57 % ficha). La guía usa botones con
   `scrollIntoView`, no anclas `#`: un cambio de hash dispara `popstate`, que repinta la ficha y vuelve al inicio.
   Medir y declarar el costo de cada alternativa (altura, lo que se pierde) antes de pedir autorización.
+- **Comisiones (2026-12-02):** ante dos alternativas, la persona pidió que convivieran, seleccionables por quien usa la página.
+  Quedó un selector «Cuadro de cupos / Índice» en «Composición vigente» (se recuerda en `localStorage` como `ce_vista`; por
+  omisión, cuadro). Ambas vistas comparten `pieCom`, `estadoCom` y `origen`, y conservan los controles de edición.
+  Cuando dude entre dos vistas válidas, ofrecer que convivan es una salida que esta persona valora.
+- **Comisiones estaba vacía** (9 comisiones, 0 integrantes, 0 resoluciones) y sin ingreso Google: para revisar páginas con
+  sesión se ejecuta la página local con Supabase simulado y datos de ejemplo inventados, declarándolo.

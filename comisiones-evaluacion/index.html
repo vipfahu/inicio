@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Comisiones de Evaluación Académica · FAHU USACH</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&amp;family=Spectral:ital,wght@0,400;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../comun/vip.css?v=20261202">
 <style>
   :root{--acento:#1F5F8B}
@@ -16,14 +16,57 @@
   .google[disabled]{opacity:.55;cursor:default}
   details.equipo{margin-top:16px;border-top:1px solid #F0EDE4;padding-top:12px}
   details.equipo summary{cursor:pointer;font:600 12.5px Archivo,sans-serif;color:var(--tinta2)}
-  .grilla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-  .com{background:#fff;border:1px solid var(--borde);border-top:4px solid var(--acento);border-radius:12px;padding:16px 18px}
-  .com.facultad,.com.especial{grid-column:1/-1;border-top-color:var(--naranja)}
-  .com header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:8px}
-  .com .sub{font:400 12px Archivo,sans-serif;color:var(--apagado)}
-  .miembro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border-top:1px dashed var(--borde);font:400 13.5px Archivo,sans-serif}
-  .miembro:first-of-type{border-top:0}
-  .miembro small{display:block;color:var(--apagado);font-size:12px}
+  /* Composición vigente: dos vistas que elige la persona (cuadro de cupos / índice desplegable), dic 2026 */
+  body{font-family:Archivo,"Helvetica Neue",Arial,sans-serif}
+  #app{--salida:cubic-bezier(.16,1,.3,1);--mono:'IBM Plex Mono',ui-monospace,monospace;--falta:#A85500}
+  .intro h1{font:800 clamp(26px,3.9vw,50px)/1.02 Archivo,sans-serif;font-stretch:108%;letter-spacing:-.035em;max-width:20ch;margin:10px 0 14px}
+  .lead{font-size:clamp(15.5px,1.25vw,17.5px);line-height:1.55;color:var(--tinta);max-width:68ch}
+  .cifras{margin:14px 0 4px;font:400 12.5px/1.6 var(--mono);color:var(--apagado)}
+  .cifras b{font:600 18px var(--mono);color:var(--tinta);letter-spacing:-.02em;margin-right:4px}
+  .cifras i{font-style:normal;margin:0 9px}
+  .cifras .falta b{color:var(--falta)}
+  .selector{display:inline-flex;border:1.5px solid var(--borde2);border-radius:9px;overflow:hidden;background:#fff}
+  .selector button{all:unset;cursor:pointer;font:600 12px/1 Archivo,sans-serif;color:var(--tinta2);padding:10px 13px;transition:background-color .3s var(--salida),color .3s var(--salida)}
+  .selector button[aria-pressed="true"]{background:var(--tinta);color:#fff}
+  .selector button:focus-visible{outline:2px solid var(--naranja);outline-offset:-2px}
+  .rotulo{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--apagado);padding-bottom:11px;border-bottom:1px solid var(--tinta);margin-top:30px}
+  .lista-com{list-style:none;margin:0;padding:0}
+  .com{--c:var(--acento);border-bottom:1px solid var(--borde2)}
+  .com.facultad,.com.especial{--c:#C85F00}
+  .com h2{margin:0;font:800 clamp(19px,2vw,27px)/1.05 Archivo,sans-serif;font-stretch:108%;letter-spacing:-.028em;color:var(--c);text-wrap:balance}
+  .estado{font:600 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid currentColor;border-radius:99px;padding:6px 10px;white-space:nowrap;color:var(--ok)}
+  .estado.falta{color:var(--falta)} .estado.cero{color:var(--apagado)}
+  .res-linea{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font:400 12px/1.5 var(--mono);color:var(--apagado)}
+  /* Vista 1: cuadro de cupos */
+  .com.cuadro{display:grid;grid-template-columns:clamp(170px,19vw,250px) minmax(0,1fr);gap:10px clamp(16px,2.4vw,36px);padding:20px 0}
+  .com.cuadro .quien{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+  .com .modo{font-size:13px;line-height:1.35;color:var(--apagado)}
+  .cupos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .cupo{background:#fff;border:1px solid var(--borde2);border-left:3px solid var(--c);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .cupo b{font:700 15.5px/1.25 Archivo,sans-serif;letter-spacing:-.01em;color:var(--tinta)}
+  .cupo span{font-size:13.5px;color:var(--tinta)}
+  .cupo small{font:600 10.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--apagado);margin-top:5px}
+  .cupo em{font-style:normal;font-size:12px;color:var(--apagado)}
+  .cupo .btn{align-self:flex-start;margin-top:8px}
+  .cupo.vac{background:transparent;border:1.5px dashed #C9C2B2}
+  .cupo.vac b{color:var(--falta);font-weight:600} .cupo.vac span{color:var(--apagado)}
+  .com.cuadro .abajo{grid-column:2;display:flex;flex-direction:column;gap:8px}
+  /* Vista 2: índice desplegable */
+  .cab2{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:clamp(150px,20vw,270px) minmax(0,1fr) auto auto 22px;gap:clamp(12px,2vw,28px);align-items:center;padding:16px 4px;transition:background-color .3s var(--salida)}
+  .cab2:hover{background:rgba(31,95,139,.05)}
+  .cab2:focus-visible{outline:2px solid var(--naranja);outline-offset:-2px}
+  .cab2 .nombres{font-size:14.5px;line-height:1.4;color:var(--tinta);min-width:0}
+  .puntos{display:flex;gap:5px}
+  .puntos i{width:11px;height:11px;border-radius:50%;border:1.5px solid #B9B2A2}
+  .puntos i.p{background:var(--c);border-color:var(--c)}
+  .cab2 .mas{font:400 22px/1 var(--mono);color:var(--apagado);text-align:center}
+  .det{display:flex;flex-direction:column;gap:12px;padding:4px 4px 20px calc(clamp(150px,20vw,270px) + clamp(12px,2vw,28px) + 4px)}
+  .det .tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .det .m{border-top:2px solid var(--c);padding-top:10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .det .m b{font:700 15.5px/1.25 Archivo,sans-serif;color:var(--tinta)}
+  .det .m span{font-size:13.5px}
+  .det .m small{font:400 11.5px/1.5 var(--mono);color:var(--apagado)}
+  .det .m .btn{align-self:flex-start;margin-top:8px}
   .res{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #F0EDE4;font:400 13px Archivo,sans-serif}
   .controles{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .linea{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 14px;padding:10px 0;border-top:1px solid #F0EDE4;font:400 13px Archivo,sans-serif}
@@ -32,8 +75,13 @@
   .norma p,.norma li{color:var(--tinta2);font-size:14.5px}
   .barra-fecha{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
   .barra-fecha input,.barra-fecha select{width:auto}
+  @media screen and (max-width:820px){
+    .com.cuadro{grid-template-columns:minmax(0,1fr)} .com.cuadro .abajo{grid-column:1} .cupos{grid-template-columns:minmax(0,1fr)}
+    .com.cuadro .quien{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 12px} .com.cuadro .quien h2{flex-basis:100%}
+    .cab2{grid-template-columns:minmax(0,1fr) auto 22px;row-gap:6px} .cab2 .nombres{grid-column:1/-1;grid-row:2} .puntos{display:none}
+    .det{padding-left:4px} .det .tres{grid-template-columns:minmax(0,1fr)}
+  }
   @media screen and (max-width:760px){
-    .grilla{grid-template-columns:1fr}
     .linea{grid-template-columns:1fr}
     .miembro,.res{grid-template-columns:1fr;display:grid}
   }
@@ -67,7 +115,9 @@ const TIPO = {
 const JERARQUIAS = ["Profesor Titular", "Profesor Asociado", "Profesor Asistente", "Otra"];
 const ROLES = ["", "Presidente/a", "Secretario/a", "Integrante", "Suplente"];
 const app = document.getElementById("app");
-const st = { pestana: "vigente", com: [], res: [], int: [], unidades: [], nivel: "ninguno", fecha: hoyISO(), comHist: "" };
+const st = { pestana: "vigente", com: [], res: [], int: [], unidades: [], nivel: "ninguno", fecha: hoyISO(), comHist: "", vista: vistaGuardada(), abiertas: new Set() };
+// La persona elige cómo ver la composición: «cupos» (cuadro con los tres cupos de cada comisión) o «indice» (una línea por comisión que se despliega).
+function vistaGuardada() { try { return localStorage.getItem("ce_vista") === "indice" ? "indice" : "cupos"; } catch (e) { return "cupos"; } }
 let sb, cfg, googleActivo = false;
 const puede = () => st.nivel === "edicion" || st.nivel === "administracion";
 
@@ -136,8 +186,11 @@ async function cargar() {
 /* ---------- Vistas ---------- */
 function pintar() {
   const tabs = [["vigente", "Composición vigente"], ["historial", "Historial"], ["norma", "Norma aplicable"]];
-  app.innerHTML = '<div class="kicker">Procesos de Jerarquización</div><h1>Comisiones de Evaluación Académica</h1>' +
-    '<p class="lead">Integrantes de la Comisión de Evaluación de cada Departamento o Escuela (evaluación por puntaje), de la Comisión de Evaluación de la Facultad (evaluación por criterios) y de la comisión especial, con las resoluciones que los designan y su vigencia.</p>' +
+  const vis = st.com.filter(c => c.activa), nMs = c => st.int.filter(m => m.comision === c.id && vigenteEn(m, st.fecha)).length;
+  const designados = vis.reduce((n, c) => n + Math.min(nMs(c), TIPO[c.tipo].esperado), 0), cupos = vis.reduce((n, c) => n + TIPO[c.tipo].esperado, 0), incompletas = vis.filter(c => nMs(c) < TIPO[c.tipo].esperado).length;
+  app.innerHTML = '<div class="intro"><div class="kicker">Procesos de Jerarquización</div><h1>Quién evalúa en cada comisión</h1>' +
+    '<p class="lead">Cada comisión se integra con tres académicos designados por resolución. Las de Departamento o Escuela evalúan por puntaje; la de la Facultad y la especial, por criterios.</p>' +
+    '<p class="cifras"><b>' + String(vis.length).padStart(2, "0") + "</b>comisiones<i>·</i><b>" + designados + "</b>de " + cupos + ' integrantes designados<i>·</i><span class="' + (incompletas ? "falta" : "") + '"><b>' + incompletas + "</b>con cupos sin designar</span></p></div>" +
     (puede() ? '<div class="aviso ok">Tienes permiso de ' + (st.nivel === "administracion" ? "administración" : "edición") + ": puedes registrar integrantes y resoluciones.</div>" : "") +
     '<div class="pestanas" role="tablist">' + tabs.map(([id, r]) => '<button role="tab" aria-selected="' + (st.pestana === id) + '" data-tab="' + id + '">' + r + "</button>").join("") + "</div><div id=\"contenido\"></div>";
   app.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { st.pestana = b.dataset.tab; pintar(); });
@@ -163,34 +216,67 @@ function advertencias(c, ms) {
   return a.length ? '<div class="aviso av" style="margin:8px 0 0">Revisar: ' + esc(a.join("; ")) + ".</div>" : "";
 }
 
-function miembroHtml(m, conFechas) {
-  const r = resDe(m.resolucion), rt = resDe(m.resolucion_termino);
-  return '<div class="miembro"><span><b>' + esc(m.nombre) + "</b>" + (m.rol ? ' <span class="etq gris">' + esc(m.rol) + "</span>" : "") +
-    "<small>" + esc([m.jerarquia, m.unidad_origen].filter(Boolean).join(" · ")) + "</small>" +
-    "<small>" + esc((conFechas ? "Desde " + fechaLarga(m.desde) + (m.hasta ? " hasta " + fechaLarga(m.hasta) : " · sin término registrado") : (m.hasta ? "Vigente hasta " + fechaLarga(m.hasta) : "Desde " + fechaLarga(m.desde)))) +
-    (r ? " · Nombrado por " + esc(refRes(r)) : "") + (rt ? " · Término: " + esc(refRes(rt)) : "") + "</small>" +
-    (m.nota ? "<small>" + esc(m.nota) + "</small>" : "") + "</span>" +
-    (puede() ? '<span><button class="btn sec chico" data-editar-int="' + m.id + '">Editar</button></span>' : "<span></span>") + "</div>";
+const cortoU = u => String(u || "").replace(/^Departamento de /, "").replace(/^Escuela de /, "");
+const tituloCom = c => c.tipo === "departamento" ? cortoU(c.unidad) : c.tipo === "facultad" ? "Facultad" : "Evaluación especial";
+function origen(c, m) {
+  if (!m.unidad_origen) return "";
+  if (c.tipo !== "departamento") return cortoU(m.unidad_origen);
+  return m.unidad_origen === c.unidad ? "De la unidad" : "Externo · " + cortoU(m.unidad_origen);
 }
+function estadoCom(c, n) {
+  const esp = TIPO[c.tipo].esperado;
+  return n >= esp ? '<span class="estado">' + n + " de " + esp + "</span>" : n ? '<span class="estado falta">' + n + " de " + esp + "</span>" : '<span class="estado cero">Sin designar</span>';
+}
+const editarInt = m => puede() ? '<button class="btn sec chico" data-editar-int="' + m.id + '">Editar</button>' : "";
 
 function vistaVigente() {
   const f = st.fecha;
-  const tarjeta = c => {
-    const ms = st.int.filter(m => m.comision === c.id && vigenteEn(m, f)).sort((a, b) => String(a.rol || "z").localeCompare(String(b.rol || "z")) || a.nombre.localeCompare(b.nombre, "es"));
+  const msDe = c => st.int.filter(m => m.comision === c.id && vigenteEn(m, f)).sort((a, b) => String(a.rol || "z").localeCompare(String(b.rol || "z")) || a.nombre.localeCompare(b.nombre, "es"));
+  const pieCom = (c, ms) => {
     const ultima = st.res.filter(r => r.comision === c.id)[0];
-    return '<article class="com ' + c.tipo + '"><header><div><h2>' + esc(nombreCom(c)) + '</h2><div class="sub">' + esc(c.tipo === "departamento" ? TIPO.departamento.nombre + " · " + TIPO.departamento.modo : TIPO[c.tipo].modo) + "</div></div>" +
-      (c.activa ? "" : '<span class="etq gris">Inactiva</span>') + "</header>" +
-      (ms.length ? ms.map(m => miembroHtml(m, false)).join("") : '<p class="nota">Sin integrantes registrados a esta fecha.</p>') +
+    return '<div class="res-linea"><span>' + (ultima ? esc(refRes(ultima)) + (ultima.materia ? " · " + esc(ultima.materia) : "") : "Sin resolución publicada") + "</span>" + (ultima ? botonRes(ultima) : "") + "</div>" +
       advertencias(c, ms) +
-      (ultima ? '<div class="res"><span class="nota">Última resolución: ' + esc(refRes(ultima)) + (ultima.materia ? " · " + esc(ultima.materia) : "") + "</span>" + botonRes(ultima) + "</div>" : "") +
-      (puede() ? '<div class="controles"><button class="btn chico" data-nuevo-int="' + c.id + '">+ Integrante</button><button class="btn sec chico" data-nueva-res="' + c.id + '">+ Resolución</button></div>' : "") +
-      "</article>";
+      (puede() ? '<div class="controles"><button class="btn chico" data-nuevo-int="' + c.id + '">+ Integrante</button><button class="btn sec chico" data-nueva-res="' + c.id + '">+ Resolución</button></div>' : "");
   };
+  const cabCom = c => "<h2>" + esc(tituloCom(c)) + "</h2>";
+  const inactiva = c => c.activa ? "" : '<span class="etq gris">Inactiva</span>';
+
+  // Vista 1 · cuadro de cupos: los tres cupos de cada comisión, ocupados o vacantes.
+  const filaCupos = c => {
+    const ms = msDe(c), vac = Math.max(0, TIPO[c.tipo].esperado - ms.length);
+    return '<li class="com cuadro ' + c.tipo + '"><div class="quien">' + cabCom(c) + '<span class="modo">' + esc(TIPO[c.tipo].modo) + "</span>" + estadoCom(c, ms.length) + inactiva(c) + "</div>" +
+      '<div class="cupos">' + ms.map(m => '<div class="cupo"><b>' + esc(m.nombre) + "</b>" + (m.rol ? '<span><span class="etq gris">' + esc(m.rol) + "</span></span>" : "") +
+        (m.jerarquia ? "<span>" + esc(m.jerarquia) + "</span>" : "") + (origen(c, m) ? "<small>" + esc(origen(c, m)) + "</small>" : "") +
+        (m.hasta ? "<em>Vigente hasta " + esc(fechaLarga(m.hasta)) + "</em>" : "") + (m.nota ? "<em>" + esc(m.nota) + "</em>" : "") + editarInt(m) + "</div>").join("") +
+        '<div class="cupo vac"><b>Vacante</b><span>Sin designación vigente</span></div>'.repeat(vac) + "</div>" +
+      '<div class="abajo">' + pieCom(c, ms) + "</div></li>";
+  };
+
+  // Vista 2 · índice desplegable: una línea por comisión; el detalle se abre al pulsarla.
+  const filaIndice = c => {
+    const ms = msDe(c), esp = TIPO[c.tipo].esperado, ab = st.abiertas.has(c.id);
+    return '<li class="com indice ' + c.tipo + '"><button class="cab2" data-abrir="' + c.id + '" aria-expanded="' + ab + '">' + cabCom(c) +
+      '<span class="nombres">' + (ms.length ? ms.map(m => esc(m.nombre)).join(" · ") : "Sin integrantes designados a esta fecha") + (c.activa ? "" : " · comisión inactiva") + "</span>" +
+      '<span class="puntos" aria-hidden="true">' + '<i class="p"></i>'.repeat(Math.min(ms.length, esp)) + "<i></i>".repeat(Math.max(0, esp - ms.length)) + "</span>" + estadoCom(c, ms.length) +
+      '<span class="mas" aria-hidden="true">' + (ab ? "–" : "+") + "</span></button>" +
+      (ab ? '<div class="det"><span class="modo">' + esc(c.tipo === "departamento" ? TIPO.departamento.nombre + " · " + TIPO.departamento.modo : TIPO[c.tipo].nombre + " · " + TIPO[c.tipo].modo) + "</span>" +
+        (ms.length ? '<div class="tres">' + ms.map(m => { const r = resDe(m.resolucion);
+          return '<div class="m"><b>' + esc(m.nombre) + "</b>" + (m.rol ? '<span><span class="etq gris">' + esc(m.rol) + "</span></span>" : "") +
+            "<span>" + esc([m.jerarquia, origen(c, m)].filter(Boolean).join(" · ")) + "</span>" +
+            "<small>" + esc(m.hasta ? "Vigente hasta " + fechaLarga(m.hasta) : "Desde " + fechaLarga(m.desde)) + (r ? "<br>Nombrado por " + esc(refRes(r)) : "") + (m.nota ? "<br>" + esc(m.nota) : "") + "</small>" + editarInt(m) + "</div>"; }).join("") + "</div>" : "") +
+        pieCom(c, ms) + "</div>" : "") + "</li>";
+  };
+
+  const fila = st.vista === "indice" ? filaIndice : filaCupos;
   const visibles = st.com.filter(c => c.activa || puede());
+  const fac = visibles.filter(c => c.tipo !== "departamento"), dep = visibles.filter(c => c.tipo === "departamento");
+  const bloque = (rot, l) => l.length ? '<div class="rotulo"><span>' + rot + "</span><span>" + String(l.length).padStart(2, "0") + '</span></div><ol class="lista-com">' + l.map(fila).join("") + "</ol>" : "";
   return '<div class="barra-fecha"><label for="fechaConsulta" style="margin:0">Composición al</label><input type="date" id="fechaConsulta" value="' + esc(f) + '">' +
     (f !== hoyISO() ? '<span class="etq nar">Consulta histórica</span>' : '<span class="nota">Cambia la fecha para ver la composición en otro momento.</span>') +
-    (puede() ? '<span style="flex:1"></span><button class="btn sec chico" data-nueva-com>+ Comisión de otra unidad</button>' : "") + "</div>" +
-    (visibles.length ? '<div class="grilla">' + visibles.map(tarjeta).join("") + "</div>" : '<div class="vacio">No hay comisiones registradas.</div>');
+    '<span style="flex:1"></span><span class="selector" role="group" aria-label="Forma de ver la composición">' +
+      [["cupos", "Cuadro de cupos"], ["indice", "Índice"]].map(([v, r]) => '<button type="button" data-vista="' + v + '" aria-pressed="' + (st.vista === v) + '">' + r + "</button>").join("") + "</span>" +
+    (puede() ? '<button class="btn sec chico" data-nueva-com>+ Comisión de otra unidad</button>' : "") + "</div>" +
+    (visibles.length ? bloque("Facultad", fac) + bloque("Departamentos y Escuelas", dep) : '<div class="vacio">No hay comisiones registradas.</div>');
 }
 
 function botonRes(r) {
@@ -362,6 +448,10 @@ function abrirCompartido() {
 }
 
 document.addEventListener("click", e => {
+  const v = e.target.closest("[data-vista]");
+  if (v) { st.vista = v.dataset.vista; try { localStorage.setItem("ce_vista", st.vista); } catch (err) { /* sin almacenamiento: vale solo para esta visita */ } pintar(); const b = app.querySelector('[data-vista="' + st.vista + '"]'); if (b) b.focus(); return; }
+  const ab = e.target.closest("[data-abrir]");
+  if (ab) { const id = Number(ab.dataset.abrir); st.abiertas.has(id) ? st.abiertas.delete(id) : st.abiertas.add(id); pintar(); const b = app.querySelector('[data-abrir="' + id + '"]'); if (b) b.focus(); return; }
   const t = e.target.closest("[data-nuevo-int],[data-editar-int],[data-nueva-res],[data-editar-res],[data-ver-res],[data-nueva-com],[data-copiar-res]");
   if (!t) return;
   if (t.dataset.copiarRes) return copiarEnlace(enlaceRes(Number(t.dataset.copiarRes)), NOTA_ENLACE);
