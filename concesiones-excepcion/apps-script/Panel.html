@@ -73,7 +73,8 @@
   .sig h3{font:800 17px/1.25 Archivo,sans-serif;margin:5px 0 4px} .sig .pz{font:400 12.5px Archivo,sans-serif;color:var(--tinta2);margin-bottom:12px} .sig .pz.mal{color:#8A3D2E;font-weight:600}
   details.plg{border:1px dashed #D8D3C5;border-radius:10px;padding:10px 14px;margin-top:12px} details.plg>summary{cursor:pointer;font:600 12.5px Archivo,sans-serif;color:var(--tinta2)}
   details.plg.suelto{margin-top:16px;background:transparent} .arch-fila{flex-wrap:wrap}
-  @media (max-width:760px){.grid2.guiada .lado{order:-1} .ruta .track i{width:9px;height:9px} .ruta .track i.a{width:15px;height:15px}}
+  .ir-dec{display:none}
+  @media (max-width:760px){.ir-dec{display:block;width:100%;margin-bottom:16px;text-align:center} .grid2.guiada .lado{order:-1} .ruta .track i{width:9px;height:9px} .ruta .track i.a{width:15px;height:15px}}
   .filtros{display:grid;grid-template-columns:var(--cols,2fr 1fr 1fr 1fr);gap:10px;margin:16px 0}
   .grid2{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:26px;align-items:start}
   .pila>*+*{margin-top:16px}
@@ -513,6 +514,8 @@ function pintarExp() {
     '<div style="text-align:right"><span id="exp_estado">' + tag(e.estado, true) + '</span><div class="mono" style="font-size:11.5px;color:var(--apagado);margin-top:8px">Recibida ' + fecha(e.fecha_recepcion) + (cierre(e.estado) ? '' : ' · ' + dias(e.estado_desde) + ' días en este estado') + '</div>' +
       (edita ? '<div class="bvs" role="group" aria-label="Forma de ver la ficha" style="margin-top:10px">' + [['guiada', 'Guiada'], ['completa', 'Completa']].map(v => '<button data-fv="' + v[0] + '" class="' + (S.fichaVista === v[0] ? 'act' : '') + '" aria-pressed="' + (S.fichaVista === v[0]) + '">' + v[1] + '</button>').join('') + '</div>' : '') + '</div></div>' +
     (guiada ? rutaHtml(e) : '') +
+    // V°B° en teléfono: los datos van antes que la decisión; este enlace lleva a ella sin recorrer toda la ficha.
+    (guiada && enVb(e.estado) ? '<button id="ir_dec" class="ir-dec">Ir a la decisión ↓</button>' : '') +
     (e.revisar === 'SÍ' ? '<div class="aviso a-amb" style="margin-bottom:16px">Revisar (migración): ' + h(e.nota_migracion) + '</div>' : '') +
     '<div class="grid2' + (guiada && !enVb(e.estado) ? ' guiada' : '') + '"><div class="pila">' +
       '<div class="tarjeta"><h3>I. Persona solicitante</h3><div class="dl"><div><span class="et">RUN o pasaporte</span><div class="mono">' + h(e.run || '—') + '</div></div>' +
@@ -532,6 +535,7 @@ function pintarExp() {
       '<div class="tarjeta"><span class="et">Seguimiento del estudiante</span><div class="sub" style="white-space:normal">El estudiante ve el estado de sus solicitudes ingresando con su cuenta USACH en:</div><div class="mono" style="font-size:11px;word-break:break-all;margin-top:6px">' + h(S.ini.urlSeguimiento) + '</div></div>' +
     '</div></div>';
   $('volver').onclick = ev => { ev.preventDefault(); ir('bandeja'); };
+  if ($('ir_dec')) $('ir_dec').onclick = () => { const d = document.querySelector('.sig'); if (!d) return; d.scrollIntoView({ block: 'start' }); const b = d.querySelector('[data-hacia]'); if (b) b.focus({ preventScroll: true }); };
   $('app').querySelectorAll('button[data-fv]').forEach(b => b.onclick = () => { S.fichaVista = b.dataset.fv; try { localStorage.setItem('cae_ficha_vista', S.fichaVista); } catch (x) {} pintarExp(); });
   document.querySelectorAll('[data-arch]').forEach(b => b.onclick = () => descargar(b.dataset.arch));
   document.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => ver(b.dataset.ver, b.dataset.nombre));

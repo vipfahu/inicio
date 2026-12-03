@@ -43,3 +43,5 @@ Tipo: diseño
 - `api_expediente` solo agrega campos (`ruta`, `grupo`, `unidad`, `plazo`, `principal`, `camposPaso`).
 - En teléfono la tarjeta del paso va antes de los datos, **salvo en los pasos de V°B°** (`vb`, `vb_rechazo`): ahí los datos y
   la bitácora van primero, para que la decisión se tome después de leer (pedido de la persona, 2026-12-03).
+  Para no obligar a recorrer la ficha, en esos pasos hay un botón «Ir a la decisión ↓» bajo la ruta (solo teléfono): salta con
+  `scrollIntoView` (sin ancla `#`, que dentro del iframe de Apps Script no es confiable, y sin desplazamiento suave).
