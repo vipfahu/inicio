@@ -113,6 +113,30 @@ function rutaProceso(estado, visitados) {
   });
 }
 
+/**
+ * Ficha guiada: qué campos de gestión corresponden a cada paso. El N° STD y los comentarios de la analista acompañan todo el
+ * trámite; los demás se muestran en el paso en que se llenan (y siempre que ya tengan contenido, lo que decide el panel).
+ */
+const CAMPOS_POR_PASO = {
+  obs_vicedecano: ['vb', 'vb_rechazo'],
+  propuesta_comite: ['programa', 'vb'],
+  resolucion: ['resolucion', 'rechazo_vb', 'firma_decanato', 'rechazo_firma_decanato', 'res_recibida', 'res_rechazo_recibida']
+};
+function camposDelPaso(estado) {
+  return ['n_std', 'comentarios_analista'].concat(Object.keys(CAMPOS_POR_PASO).filter(k => CAMPOS_POR_PASO[k].indexOf(estado) >= 0));
+}
+/**
+ * Ficha guiada: la salida que continúa el trámite (el paso que sigue en la ruta), para destacarla sobre las demás. En los pasos de
+ * V°B° no hay salida principal: ahí todas las opciones son la decisión del Vicedecano/a y se muestran juntas.
+ */
+function salidaPrincipal(estado, visitados) {
+  if (estado === 'vb' || estado === 'vb_rechazo') return '';
+  const e = estadoPorId(estado);
+  if (!e || !e.siguientes.length) return '';
+  const ruta = rutaProceso(estado, visitados || []).map(x => x.id), sig = ruta[ruta.indexOf(estado) + 1];
+  return sig && e.siguientes.indexOf(sig) >= 0 ? sig : '';
+}
+
 function estadoPorId(id) {
   return ESTADOS.find(e => e.id === id) || null;
 }
@@ -736,7 +760,7 @@ function validarSolicitud(d, ctx) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { origenRechazoPropuesto, esRenuncia, textoRenunciaPrograma, asegurarIndicacionRenuncia, capitalizarNombre, rutaProceso, RUTA_PRINCIPAL, grupoBandeja, esRolRC, ROLES_RC, tipoVista, mimePorNombre, entradaZipUtil, encargoDe, requiereVicedecano, normalizarRun, normalizarPasaporte, feriadosDesdeEventos, OCULTOS_AL_ESTUDIANTE, sumarDiasHabiles, recordatorioPendiente, RECORDATORIOS, camposRequeridos,
+  module.exports = { origenRechazoPropuesto, esRenuncia, textoRenunciaPrograma, asegurarIndicacionRenuncia, capitalizarNombre, rutaProceso, RUTA_PRINCIPAL, grupoBandeja, camposDelPaso, salidaPrincipal, CAMPOS_POR_PASO, esRolRC, ROLES_RC, tipoVista, mimePorNombre, entradaZipUtil, encargoDe, requiereVicedecano, normalizarRun, normalizarPasaporte, feriadosDesdeEventos, OCULTOS_AL_ESTUDIANTE, sumarDiasHabiles, recordatorioPendiente, RECORDATORIOS, camposRequeridos,
     ESTADOS, CAMPOS_REQUERIDOS, TIPOS_CATALOGO, NIVELES, ROLES, estadoPorId, esCierre, transicionValida, eventoTransicion,
     normalizarFolio, siguienteFolio, estadoMigrado, separarTipos, rellenar, variablesSinResolver, resolverDestinatarios,
     diasHabilesEntre, necesitaRecordatorio, nivelSuficiente, puedeVerSolicitud, validarCuenta, esSi, listaRoles, validarSolicitud, resumenCuenta, RECORDATORIO_MANUAL, recordatorioManual, PLAZOS_ANALISTA, plazoAnalista, listaCasosAnalista, sinSeguimientoEnLinea, quitarSeguimiento, NOTA_SIN_SEGUIMIENTO, VARIABLES_OPCIONALES, describirCambioTexto, ROTULOS_GESTION

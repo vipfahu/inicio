@@ -184,6 +184,15 @@ function api_expediente(folio) {
   const visitados = estadosVisitados_(out.bitacora);
   out.anteriores = ESTADOS.filter(e => e.id !== s.estado && visitados.indexOf(e.id) >= 0).map(e => ({ id: e.id, etiqueta: e.etiqueta }));
   out.vbDado = visitados.indexOf('aviso_rc') >= 0 || visitados.indexOf('rechazo_vb') >= 0;
+  // Ficha guiada (se agrega; la ficha completa y la vista original no lo usan): ruta de pasos, a quién le toca, plazo de la analista,
+  // salida que continúa el trámite y campos que corresponden al paso.
+  out.ruta = rutaProceso(s.estado, visitados).map(x => ({ id: x.id, etiqueta: x.etiqueta, situacion: x.situacion }));
+  const g = grupoBandeja(s.estado);
+  out.grupo = g.grupo; out.unidad = g.unidad;
+  const pl = g.grupo === 'cerrada' ? null : plazoAnalista(s, new Date(), parametros_(), feriados_());
+  out.plazo = pl ? { tarea: pl.tarea, dias: pl.plazo, transcurridos: pl.transcurridos, situacion: pl.situacion } : null;
+  out.principal = salidaPrincipal(s.estado, visitados);
+  out.camposPaso = camposDelPaso(s.estado);
   // Recordatorio manual: solo en pasos donde se espera una respuesta ajena.
   const evRec = recordatorioManual(s.estado);
   if (evRec) {

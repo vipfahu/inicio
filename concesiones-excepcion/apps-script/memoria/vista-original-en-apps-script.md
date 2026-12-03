@@ -29,3 +29,15 @@ Tipo: diseño
   API y no debe romperse. Por qué importa: la vista original no tiene servidor propio.
 - Con plazo de analista, los días que se muestran son los de ese plazo (`plazo.transcurridos`), no los días en el estado:
   mostrar ambos contadores daba «0 días · plazo vencido».
+
+## Ficha guiada (2026-12-03)
+- La ficha abre «Guiada»: ruta de pasos arriba, tarjeta «Paso siguiente» con la salida que continúa el trámite destacada y las
+  demás en «Otras salidas», y solo los campos del paso. Convive con la «Completa» (selector en la ficha; `localStorage`, clave
+  `cae_ficha_vista`). Solo para nivel Edición o superior; Consulta ve la ficha de siempre.
+- Las reglas viven en `Logica.gs` y tienen prueba: `salidaPrincipal` (el paso que sigue en la ruta; vacío en `vb` y `vb_rechazo`,
+  donde todas las opciones son la decisión) y `CAMPOS_POR_PASO`/`camposDelPaso`. Un estado nuevo abierto sin salida principal
+  hace fallar la prueba.
+- Los campos plegados siguen en la página (dentro de `<details>`): `guardarGestion` lee los seis `g_*` siempre. No quitarlos del
+  DOM o «Guardar cambios» los borraría. Un campo con contenido nunca se pliega; el Vicedecano/a siempre ve su observación.
+- `panelGestion(e, edita, guiada)` sirve a ambas fichas: los botones, el V°B° «por otro medio» y los avisos se escriben una vez.
+- `api_expediente` solo agrega campos (`ruta`, `grupo`, `unidad`, `plazo`, `principal`, `camposPaso`).

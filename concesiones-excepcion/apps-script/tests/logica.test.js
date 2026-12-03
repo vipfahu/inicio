@@ -531,3 +531,22 @@ test('bandeja por acción: cada estado cae en un grupo y solo en uno', () => {
   // Todo estado abierto con tarea de analista está en «equipo» o en «otra» (seguimiento), nunca en V°B° ni cerrado.
   Object.keys(L.PLAZOS_ANALISTA).forEach(id => assert.ok(['equipo', 'otra'].indexOf(g(id).grupo) >= 0, id));
 });
+
+test('ficha guiada: salida principal y campos de cada paso', () => {
+  assert.equal(L.salidaPrincipal('recibida', []), 'revision');
+  assert.equal(L.salidaPrincipal('revision', ['revision']), 'aceptada');
+  assert.equal(L.salidaPrincipal('programa', []), 'vb');
+  assert.equal(L.salidaPrincipal('vb', []), '', 'el V°B° es una decisión: sin salida destacada');
+  assert.equal(L.salidaPrincipal('vb_rechazo', ['revision']), '');
+  assert.equal(L.salidaPrincipal('rechazo_vb', ['vb', 'rechazo_vb']), 'rechazo_firma_decanato');
+  assert.equal(L.salidaPrincipal('res_rechazo_recibida', ['rechazo_vb']), 'negado');
+  assert.equal(L.salidaPrincipal('resuelto', []), '');
+  // Toda salida principal es una transición válida del estado.
+  L.ESTADOS.forEach(e => { const p = L.salidaPrincipal(e.id, ['rechazo_vb']); if (p) assert.ok(e.siguientes.indexOf(p) >= 0, e.id); });
+  // Todo estado abierto fuera del V°B° tiene salida principal (si no, la ficha guiada quedaría sin botón destacado).
+  L.ESTADOS.filter(e => e.siguientes.length && e.id !== 'vb' && e.id !== 'vb_rechazo').forEach(e => assert.ok(L.salidaPrincipal(e.id, ['rechazo_vb']), e.id));
+  assert.deepEqual(L.camposDelPaso('recibida'), ['n_std', 'comentarios_analista']);
+  assert.ok(L.camposDelPaso('vb').indexOf('obs_vicedecano') >= 0 && L.camposDelPaso('vb').indexOf('propuesta_comite') >= 0);
+  assert.ok(L.camposDelPaso('res_recibida').indexOf('resolucion') >= 0);
+  Object.keys(L.CAMPOS_POR_PASO).forEach(k => L.CAMPOS_POR_PASO[k].forEach(id => assert.ok(L.estadoPorId(id), k + ' → ' + id)));
+});

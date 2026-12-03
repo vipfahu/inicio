@@ -392,6 +392,12 @@ Vicedecano/a», «Esperan a otra unidad», y «Cerradas» plegadas), con la pist
 hábiles frente al plazo (vencidos primero). El selector «Por acción / Lista» conserva la tabla ordenable anterior; la elección se
 recuerda en cada navegador. La clasificación de estados está en `grupoBandeja` (`Logica.gs`).
 
+## Ficha guiada (dic 2026)
+La ficha de una solicitud abre en modo «Guiada» para quien edita: la ruta de pasos, una tarjeta con la tarea pendiente, el plazo y
+la salida que continúa el trámite (las demás quedan en «Otras salidas»; en el V°B° se muestran todas), y solo los campos del paso
+(`CAMPOS_POR_PASO` en `Logica.gs`); el resto, la eliminación y los datos vacíos de otros pasos quedan plegados. El selector
+«Guiada / Completa» conserva la ficha anterior y recuerda la elección en cada navegador.
+
 ## Vista original (dic 2026)
 
 `…/exec?vista=original` (y `?v=solicitud&vista=original`, `?v=seguimiento&vista=original`) sirve la versión anterior al rediseño del 2 de diciembre de 2026 desde `PanelOriginal.html`, `SolicitudOriginal.html` y `SeguimientoOriginal.html`. Usa las mismas funciones `api_*` y los mismos permisos. Estos tres archivos no se reemplazan en rediseños posteriores.

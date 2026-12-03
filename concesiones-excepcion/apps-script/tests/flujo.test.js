@@ -2034,3 +2034,17 @@ test('bandeja: cada fila trae grupo, ruta y plazo para la vista «Por acción»,
   const programa = l.find(s => s.estado === 'programa');
   assert.deepEqual([programa.grupo, programa.unidad], ['otra', 'Programa']);
 });
+
+test('expediente: trae los datos de la ficha guiada (ruta, grupo, plazo, salida principal, campos del paso)', () => {
+  const env = instalar(preparar());
+  const { ctx, estado } = env;
+  estado.usuario = 'analista.uno@usach.cl';
+  ctx.api_bandeja().forEach(s => {
+    const e = ctx.api_expediente(s.folio);
+    assert.equal(e.ruta.filter(x => x.situacion === 'actual').length, 1, s.folio);
+    assert.equal(e.grupo, s.grupo);
+    assert.ok(e.camposPaso.indexOf('n_std') >= 0);
+    if (e.principal) assert.ok(e.siguientes.some(x => x.id === e.principal), s.folio);
+    if (e.grupo === 'cerrada') { assert.equal(e.plazo, null); assert.equal(e.principal, ''); }
+  });
+});
