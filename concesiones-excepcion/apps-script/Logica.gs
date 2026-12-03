@@ -127,10 +127,13 @@ function camposDelPaso(estado) {
 }
 /**
  * Ficha guiada: la salida que continúa el trámite (el paso que sigue en la ruta), para destacarla sobre las demás. En los pasos de
- * V°B° no hay salida principal: ahí todas las opciones son la decisión del Vicedecano/a y se muestran juntas.
+ * V°B° no hay salida principal: ahí todas las opciones son la decisión del Vicedecano/a y se muestran juntas. Tampoco en la revisión
+ * de admisibilidad (2026-12-03, pedido de la persona): ese paso es un veredicto entre resultados con consecuencias distintas para el
+ * estudiante, y destacar «Admisible» lo presentaría como la respuesta esperable.
  */
+const PASOS_DE_DECISION = ['vb', 'vb_rechazo', 'revision'];
 function salidaPrincipal(estado, visitados) {
-  if (estado === 'vb' || estado === 'vb_rechazo') return '';
+  if (PASOS_DE_DECISION.indexOf(estado) >= 0) return '';
   const e = estadoPorId(estado);
   if (!e || !e.siguientes.length) return '';
   const ruta = rutaProceso(estado, visitados || []).map(x => x.id), sig = ruta[ruta.indexOf(estado) + 1];
@@ -760,7 +763,7 @@ function validarSolicitud(d, ctx) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { origenRechazoPropuesto, esRenuncia, textoRenunciaPrograma, asegurarIndicacionRenuncia, capitalizarNombre, rutaProceso, RUTA_PRINCIPAL, grupoBandeja, camposDelPaso, salidaPrincipal, CAMPOS_POR_PASO, esRolRC, ROLES_RC, tipoVista, mimePorNombre, entradaZipUtil, encargoDe, requiereVicedecano, normalizarRun, normalizarPasaporte, feriadosDesdeEventos, OCULTOS_AL_ESTUDIANTE, sumarDiasHabiles, recordatorioPendiente, RECORDATORIOS, camposRequeridos,
+  module.exports = { origenRechazoPropuesto, esRenuncia, textoRenunciaPrograma, asegurarIndicacionRenuncia, capitalizarNombre, rutaProceso, RUTA_PRINCIPAL, grupoBandeja, camposDelPaso, salidaPrincipal, CAMPOS_POR_PASO, PASOS_DE_DECISION, esRolRC, ROLES_RC, tipoVista, mimePorNombre, entradaZipUtil, encargoDe, requiereVicedecano, normalizarRun, normalizarPasaporte, feriadosDesdeEventos, OCULTOS_AL_ESTUDIANTE, sumarDiasHabiles, recordatorioPendiente, RECORDATORIOS, camposRequeridos,
     ESTADOS, CAMPOS_REQUERIDOS, TIPOS_CATALOGO, NIVELES, ROLES, estadoPorId, esCierre, transicionValida, eventoTransicion,
     normalizarFolio, siguienteFolio, estadoMigrado, separarTipos, rellenar, variablesSinResolver, resolverDestinatarios,
     diasHabilesEntre, necesitaRecordatorio, nivelSuficiente, puedeVerSolicitud, validarCuenta, esSi, listaRoles, validarSolicitud, resumenCuenta, RECORDATORIO_MANUAL, recordatorioManual, PLAZOS_ANALISTA, plazoAnalista, listaCasosAnalista, sinSeguimientoEnLinea, quitarSeguimiento, NOTA_SIN_SEGUIMIENTO, VARIABLES_OPCIONALES, describirCambioTexto, ROTULOS_GESTION

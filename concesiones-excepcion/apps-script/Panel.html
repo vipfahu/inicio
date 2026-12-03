@@ -646,7 +646,7 @@ function rutaHtml(e) {
   const r = e.ruta, i = r.findIndex(x => x.situacion === 'actual'), sig = r[i + 1];
   return '<div class="tarjeta ruta" style="margin-bottom:18px"><div class="track" role="img" aria-label="Paso ' + (i + 1) + ' de ' + r.length + '">' +
     r.map((x, k) => (k ? '<b class="' + (x.situacion === 'pendiente' ? '' : 'h') + '"></b>' : '') + '<i class="' + (x.situacion === 'hecho' ? 'h' : x.situacion === 'actual' ? (cierre(e.estado) && e.estado !== 'resuelto' ? 'n' : 'a') : '') + '" title="' + (k + 1) + '. ' + h(x.etiqueta) + '"></i>').join('') + '</div>' +
-    '<div class="rt-t"><span>Paso ' + (i + 1) + ' de ' + r.length + ' · <b>' + h(r[i].etiqueta) + '</b></span>' + (sig ? '<span>Sigue: ' + h(sig.etiqueta) + '</span>' : '<span>Trámite cerrado</span>') + '</div></div>';
+    '<div class="rt-t"><span>Paso ' + (i + 1) + ' de ' + r.length + ' · <b>' + h(r[i].etiqueta) + '</b></span>' + (sig ? '<span>Sigue: ' + (e.principal ? h(sig.etiqueta) : 'según la decisión de este paso') + '</span>' : '<span>Trámite cerrado</span>') + '</div></div>';
 }
 function panelGestion(e, edita, guiada) {
   if (!edita) return '<div class="tarjeta"><span class="et">Estado actual</span><div style="font:700 14px Archivo,sans-serif">' + h(e.estadoEtiqueta) + '</div><div class="sub">Analista: ' + h(e.analistaNombre || 'Sin asignar') + ' · STD ' + h(e.n_std || '—') + '</div></div>';

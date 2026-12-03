@@ -34,8 +34,10 @@ Tipo: diseño
 - La ficha abre «Guiada»: ruta de pasos arriba, tarjeta «Paso siguiente» con la salida que continúa el trámite destacada y las
   demás en «Otras salidas», y solo los campos del paso. Convive con la «Completa» (selector en la ficha; `localStorage`, clave
   `cae_ficha_vista`). Solo para nivel Edición o superior; Consulta ve la ficha de siempre.
-- Las reglas viven en `Logica.gs` y tienen prueba: `salidaPrincipal` (el paso que sigue en la ruta; vacío en `vb` y `vb_rechazo`,
-  donde todas las opciones son la decisión) y `CAMPOS_POR_PASO`/`camposDelPaso`. Un estado nuevo abierto sin salida principal
+- Las reglas viven en `Logica.gs` y tienen prueba: `salidaPrincipal` (el paso que sigue en la ruta; vacío en los
+  `PASOS_DE_DECISION`: `vb`, `vb_rechazo` y, por pedido de la persona el 2026-12-03, `revision`. Ahí el paso es un veredicto
+  con consecuencias distintas para el estudiante: todas las salidas van a la vista con el mismo peso y la ruta dice «Sigue:
+  según la decisión de este paso» en vez de anticipar un resultado. No destacar una salida en un paso de decisión) y `CAMPOS_POR_PASO`/`camposDelPaso`. Un estado nuevo abierto sin salida principal
   hace fallar la prueba.
 - Los campos plegados siguen en la página (dentro de `<details>`): `guardarGestion` lee los seis `g_*` siempre. No quitarlos del
   DOM o «Guardar cambios» los borraría. Un campo con contenido nunca se pliega; el Vicedecano/a siempre ve su observación.
