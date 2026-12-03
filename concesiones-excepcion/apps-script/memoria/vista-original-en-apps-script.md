@@ -41,3 +41,5 @@ Tipo: diseño
   DOM o «Guardar cambios» los borraría. Un campo con contenido nunca se pliega; el Vicedecano/a siempre ve su observación.
 - `panelGestion(e, edita, guiada)` sirve a ambas fichas: los botones, el V°B° «por otro medio» y los avisos se escriben una vez.
 - `api_expediente` solo agrega campos (`ruta`, `grupo`, `unidad`, `plazo`, `principal`, `camposPaso`).
+- En teléfono la tarjeta del paso va antes de los datos, **salvo en los pasos de V°B°** (`vb`, `vb_rechazo`): ahí los datos y
+  la bitácora van primero, para que la decisión se tome después de leer (pedido de la persona, 2026-12-03).

@@ -514,7 +514,7 @@ function pintarExp() {
       (edita ? '<div class="bvs" role="group" aria-label="Forma de ver la ficha" style="margin-top:10px">' + [['guiada', 'Guiada'], ['completa', 'Completa']].map(v => '<button data-fv="' + v[0] + '" class="' + (S.fichaVista === v[0] ? 'act' : '') + '" aria-pressed="' + (S.fichaVista === v[0]) + '">' + v[1] + '</button>').join('') + '</div>' : '') + '</div></div>' +
     (guiada ? rutaHtml(e) : '') +
     (e.revisar === 'SÍ' ? '<div class="aviso a-amb" style="margin-bottom:16px">Revisar (migración): ' + h(e.nota_migracion) + '</div>' : '') +
-    '<div class="grid2' + (guiada ? ' guiada' : '') + '"><div class="pila">' +
+    '<div class="grid2' + (guiada && !enVb(e.estado) ? ' guiada' : '') + '"><div class="pila">' +
       '<div class="tarjeta"><h3>I. Persona solicitante</h3><div class="dl"><div><span class="et">RUN o pasaporte</span><div class="mono">' + h(e.run || '—') + '</div></div>' +
       '<div><span class="et">Correo</span><a href="mailto:' + h(e.correo) + '">' + h(e.correo) + '</a>' + (nivel('administracion') ? ' <button id="cambiar_correo" title="Cambiar el correo del estudiante (solo administración); el estudiante recibe en la dirección nueva el aviso de su registro" style="padding:3px 8px;margin-left:4px">Cambiar</button>' : '') + '</div><div><span class="et">Teléfono</span><div class="mono">' + h(e.telefono || '—') + '</div></div></div></div>' +
       '<div class="tarjeta"><h3>II. Requerimiento</h3>' + (e.tipo_catalogo ? '<span class="tag t-tra">' + h(e.tipo_catalogo) + '</span> ' : '') + (e.tipo_texto_libre ? '<span class="tag t-adm">Otro: ' + h(e.tipo_texto_libre) + '</span>' : '') +
