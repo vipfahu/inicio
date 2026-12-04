@@ -247,7 +247,8 @@ function cronologia(lista) {
     const c = creadaEn(i), ult = docs.length ? docs[docs.length - 1].fecha : "";
     const sin = ult ? aniosDec(hoy) - aniosDec(ult) : 0;
     const nInt = est.ints.filter(x => x.instancia === i.id).length;
-    const hace = !ult ? "" : sin < 1 ? "hace menos de un año" : sin < 1.5 ? "hace un año" : "hace " + Math.round(sin) + " años";
+    // «hace N años» solo en vista previa: al público le basta la fecha; la antigüedad es un dato de gestión.
+    const hace = !ult || !ed ? "" : sin < 1 ? "hace menos de un año" : sin < 1.5 ? "hace un año" : "hace " + Math.round(sin) + " años";
     return enlaceFila(i, "cf") + '<span class="q"><b>' + esc(i.sigla || "Sin sigla") + "</b><small>" + esc(i.nombre) + "</small></span>" +
       '<span class="pi">' + grilla + (c ? '<span class="ln" style="left:' + pos(c) + "%;right:" + (100 - pos(hoy)).toFixed(2) + '%"></span>' : "") +
       docs.map(d => '<span class="mk ' + esc(d.tipo) + '" style="left:' + pos(d.fecha) + '%" title="' + esc((TIPO_DOC[d.tipo] || "Resolución") + " · " + fechaCorta(d.fecha)) + '"></span>').join("") + "</span>" +

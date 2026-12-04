@@ -8,3 +8,5 @@ Toda cifra pública derivada de datos de personas (p. ej., la vista `tr_publico`
 - **Dato a recordar:** la página de Trayectorias ya no muestra esas estadísticas (`publico()`/`cargarPublico()` no se llaman);
   la vista solo es accesible por la API. Si se reactiva el bloque público, adaptar el código a las filas `lustro`/`realizadas`/`antig`.
 - **Por qué importa:** con unidades pequeñas, un conteo de 1 identifica a la persona aunque no se publique su nombre.
+
+- 2026-12-04: `tr_publico` ya no es legible sin sesión (`revoke select … from anon`), a pedido de la persona: ninguna página la usa. Las cuentas con sesión conservan la lectura; el aviso ERROR «Security Definer View» del asesor de Supabase sigue mientras la vista exista con esa propiedad.
