@@ -527,9 +527,10 @@ class Component extends DCLogic {
 
   // Un mismo curso inscribible por dos o más códigos de asignatura (p. ej., Electivo de profundización I y II) llega como filas
   // idénticas salvo asignatura y código: se muestra una sola vez, con las asignaturas y códigos juntos. El panel de administración
-  // sigue viendo y editando cada registro por separado. Solo se agrupan filas que coinciden en todo lo demás (cupos incluidos).
+  // sigue viendo y editando cada registro por separado. Solo se agrupan filas que coinciden en todo lo demás. Los cupos son
+  // separados por código (confirmado por el Vicedecanato, 2026-12-04): se muestra la suma.
   agruparCodigos(cursos) {
-    const fuera = new Set(["id", "nombre_asignatura", "codigo_asignatura", "creado", "actualizado"]);
+    const fuera = new Set(["id", "nombre_asignatura", "codigo_asignatura", "cupos", "creado", "actualizado"]);
     const grupos = new Map();
     for (const c of cursos) {
       const k = JSON.stringify(Object.keys(c).filter(x => !fuera.has(x)).sort().map(x => [x, c[x]]));
@@ -539,7 +540,9 @@ class Component extends DCLogic {
       if (g.length === 1 || !g[0].nombre_curso) return g;
       g.sort((a, b) => String(a.codigo_asignatura ?? "").localeCompare(String(b.codigo_asignatura ?? ""), "es", { numeric: true }) || a.id - b.id);
       const unir = campo => [...new Set(g.map(c => c[campo]).filter(v => v != null && v !== ""))].join(" / ") || null;
-      return [{ ...g[0], nombre_asignatura: unir("nombre_asignatura"), codigo_asignatura: unir("codigo_asignatura"), ids: g.map(c => c.id) }];
+      const conCupos = g.filter(c => c.cupos != null);
+      return [{ ...g[0], nombre_asignatura: unir("nombre_asignatura"), codigo_asignatura: unir("codigo_asignatura"),
+        cupos: conCupos.length ? conCupos.reduce((t, c) => t + Number(c.cupos), 0) : null, ids: g.map(c => c.id) }];
     }).flat();
   }
 
