@@ -1305,7 +1305,7 @@ class Component extends DCLogic {
     const serie = []; for (let y = a0; y <= a1; y++) serie.push({ y, n: (anioRows.find(r => r.y === y) || {}).n || 0 });
     const maxAnio = Math.max(1, ...serie.map(s => s.n));
     const pubAnios = serie.map(s => ({ h: s.n ? Math.max(4, Math.round(s.n / maxAnio * 100)) + "%" : "2px",
-      color: s.n ? (s.y >= 2020 ? "#2F6B4F" : s.y >= 2010 ? "#5E8C6A" : "#1D3F5C") : "#E5E1D4",
+      color: s.n ? (s.y >= Math.floor(HOY / 10) * 10 ? "#2F6B4F" : s.y >= Math.floor(HOY / 10) * 10 - 10 ? "#5E8C6A" : "#1D3F5C") : "#E5E1D4",
       rot: s.y % 5 === 0 ? String(s.y) : "",
       over: e => this.tip(e, `<strong>${s.y}</strong><br>${s.n} ${s.n === 1 ? "ingreso" : "ingresos"}`) }));
     const dec = {}; anioRows.forEach(r => { const d = Math.floor(r.y / 10) * 10; dec[d] = (dec[d] || 0) + r.n; });
@@ -2038,7 +2038,7 @@ class Component extends DCLogic {
     for (let y = a0; y <= a1; y++) serie.push({ y, n: anios.filter(x => x === y).length });
     const maxAnio = Math.max(1, ...serie.map(s => s.n));
     const porAnio = serie.map(s => ({ h: s.n ? Math.max(4, Math.round(s.n / maxAnio * 100)) + "%" : "2px",
-      color: s.n ? (s.y >= 2020 ? "#2F6B4F" : s.y >= 2010 ? "#5E8C6A" : "#1D3F5C") : "#E5E1D4",
+      color: s.n ? (s.y >= Math.floor(HOY / 10) * 10 ? "#2F6B4F" : s.y >= Math.floor(HOY / 10) * 10 - 10 ? "#5E8C6A" : "#1D3F5C") : "#E5E1D4",
       rot: s.y % 5 === 0 ? String(s.y) : "", tip: `${s.y}: ${s.n} ${s.n === 1 ? "ingreso" : "ingresos"}`,
       over: e => this.tip(e, `<strong>${s.y}</strong><br>${s.n} ${s.n === 1 ? "ingreso" : "ingresos"}${s.n ? `<br><span style="opacity:.7">${personas.filter(p => p.anio_ingreso === s.y).map(p => p.ap1 + " " + (p.nombres || "").split(" ")[0]).slice(0, 6).join(" · ")}${s.n > 6 ? " …" : ""}</span>` : ""}`) }));
     const decadas = {};
