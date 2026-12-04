@@ -1,4 +1,4 @@
-Toda cifra pública derivada de datos de personas (p. ej., la vista `tr_publico` de Trayectorias) debe omitir o agrupar grupos de menos de 3 personas.
+Toda cifra pública derivada de datos de personas (p. ej., la ex vista `tr_publico` de Trayectorias) debe omitir o agrupar grupos de menos de 3 personas.
 
 - **Qué pasó (2026-12-02):** la revisión del sitio mostró que `tr_publico` (lectura anónima) tenía 13 conteos de una sola persona
   (unidad × jerarquía, modo de ingreso, año de ingreso). La persona aprobó ocultar los menores a 3.
@@ -10,3 +10,7 @@ Toda cifra pública derivada de datos de personas (p. ej., la vista `tr_publico`
 - **Por qué importa:** con unidades pequeñas, un conteo de 1 identifica a la persona aunque no se publique su nombre.
 
 - 2026-12-04: `tr_publico` ya no es legible sin sesión (`revoke select … from anon`), a pedido de la persona: ninguna página la usa. Las cuentas con sesión conservan la lectura; el aviso ERROR «Security Definer View» del asesor de Supabase sigue mientras la vista exista con esa propiedad.
+- 2026-12-04 (después): `tr_publico` **eliminada** a pedido de la persona (`2026-12-04-trayectorias-eliminar-tr-publico.sql`, aplicada), y también
+  `publico()`/`cargarPublico()` de `trayectorias-academicas/index.html` (código muerto; `index-original.html` se conserva intacto). El asesor
+  de Supabase quedó sin avisos ERROR. Si se quiere volver a publicar estadísticas, recrear la vista desde la migración del 2026-12-02 y
+  reconectar el bloque; mantener el mínimo de 3.
