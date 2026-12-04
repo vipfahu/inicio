@@ -11,6 +11,6 @@ Al crear una función en Supabase, quitarle EXECUTE a `public` (y a anon/authent
     corren como el dueño y no requieren EXECUTE del rol.
   - Revocar solo de `anon` no basta si queda el permiso de `public`.
 - **Lo que queda en el asesor, a propósito:** 12 avisos «authenticated puede ejecutar» y 1 «anon puede ejecutar `es_editor(text)`»;
-  quitarlos rompe las políticas. La protección de contraseñas filtradas es un ajuste del panel (Authentication), no SQL.
+  quitarlos rompe las políticas. La protección de contraseñas filtradas es un ajuste del panel (Authentication), no SQL; la persona decidió no activarla por ahora (2026-12-04): no volver a proponerla salvo que lo pida o cambie el contexto (p. ej., cuentas fuera del equipo).
 - **Cómo verificar sin tocar datos:** un bloque `do $$ … raise exception … $$` con `set local role anon/authenticated` y
   `request.jwt.claims`; la excepción final revierte todo y devuelve el informe.
