@@ -234,7 +234,8 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
               <sc-if value="{{ esAdmin }}" hint-placeholder-val="{{ false }}">
                 <p style="font:italic 400 11.5px/1.5 Spectral,serif;color:#8A8272;margin:-2px 0 0">Los programas se crean, renombran y eliminan en la pestaña <strong>Programas</strong>.</p>
               </sc-if>
-              <input value="{{ fUnidad }}" onChange="{{ setF.unidad }}" placeholder="Unidad académica (Departamento, Escuela, IDEA)" style="box-sizing:border-box;width:100%;padding:10px 13px;border:1.5px solid #E0DCD0;border-radius:9px;font:400 13px Archivo,sans-serif;background:#FAF9F5">
+              <input value="{{ fUnidad }}" onChange="{{ setF.unidad }}" list="cf-unidades" title="Se completa con la unidad del programa; puede cambiarla si el curso lo dicta otra unidad" placeholder="Unidad académica (se completa con la del programa)" style="box-sizing:border-box;width:100%;padding:10px 13px;border:1.5px solid #E0DCD0;border-radius:9px;font:400 13px Archivo,sans-serif;background:#FAF9F5">
+              <datalist id="cf-unidades"><sc-for list="{{ unidadesOpc }}" as="u" hint-placeholder-count="5"><option value="{{ u }}"></option></sc-for></datalist>
               <input value="{{ fAsig }}" onChange="{{ setF.nombre_asignatura }}" placeholder="Asignatura del plan (p. ej. Electivo I)" style="box-sizing:border-box;width:100%;padding:10px 13px;border:1.5px solid #E0DCD0;border-radius:9px;font:400 13px Archivo,sans-serif;background:#FAF9F5">
               <input value="{{ fProfesor }}" onChange="{{ setF.profesor }}" placeholder="Profesor/a a cargo" style="box-sizing:border-box;width:100%;padding:10px 13px;border:1.5px solid #E0DCD0;border-radius:9px;font:400 13px Archivo,sans-serif;background:#FAF9F5">
               <textarea value="{{ fDescriptor }}" onChange="{{ setF.descriptor }}" placeholder="Descriptor / resultado general de aprendizaje" rows="4" style="box-sizing:border-box;width:100%;padding:10px 13px;border:1.5px solid #E0DCD0;border-radius:9px;font:400 13px/1.5 Spectral,serif;background:#FAF9F5;resize:vertical"></textarea>
@@ -887,6 +888,8 @@ class Component extends DCLogic {
     this.cargar();
   }
 
+  unidadDe(programa) { const p = (this.state.programas || []).find(x => x.nombre === programa); return (p && p.unidad) || ""; }
+
   limpiarFila(f) {
     const num = v => v === "" || v == null ? null : (isFinite(+v) ? Math.round(+v) : null);
     const txt = v => (v || "").trim() || null;
@@ -898,6 +901,7 @@ class Component extends DCLogic {
 
   async guardar() {
     const st = this.state, fila = this.limpiarFila(st.form);
+    if (!fila.unidad && fila.programa) fila.unidad = this.unidadDe(fila.programa) || null;
     if (!fila.nombre_curso || !fila.programa) { this.avisar("El nombre del curso y el programa son obligatorios.", "err"); return; }
     if (!this.misProgramas().incluye(fila.programa)) { this.avisar("Solo puedes registrar cursos en los programas que tienes asignados.", "err"); return; }
     if (!st.periodo) { this.avisar("Selecciona un semestre.", "err"); return; }
@@ -1211,6 +1215,10 @@ class Component extends DCLogic {
     const programas = [...new Set(st.cursos.map(c => c.programa).filter(Boolean))].sort((a, b) => a.localeCompare(b));
     const sum = (arr, k) => arr.reduce((a, c) => a + (c[k] || 0), 0);
     const setF = {}; Object.keys(this.VACIO).forEach(k => { setF[k] = e => { const v = k === "vigente" ? e.target.checked : e.target.value; this.setState(s => ({ form: { ...s.form, [k]: v } })); }; });
+    // La unidad se completa con la del programa (catálogo «Programas»). Se reemplaza solo si estaba vacía o era la del programa
+    // anterior: si alguien la cambió a mano (curso dictado por otra unidad), se respeta.
+    setF.programa = e => { const v = e.target.value; this.setState(s => { const u = s.form.unidad || "", previa = this.unidadDe(s.form.programa);
+      return { form: { ...s.form, programa: v, unidad: !u.trim() || u === previa ? (this.unidadDe(v) || u) : u } }; }); };
     const agg = (arr, k) => { const m = {}; arr.forEach(c => { const v = c[k] || "Sin dato"; const o = m[v] || (m[v] = { n: 0, cupos: 0 }); o.n++; o.cupos += c.cupos || 0; }); return Object.entries(m).sort((a, b) => b[1].n - a[1].n); };
     const pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "0%";
     const aP = agg(st.cursos, "programa"), aU = agg(st.cursos, "unidad");
@@ -1364,6 +1372,8 @@ class Component extends DCLogic {
         ...(cat.length ? (alcance.todo ? catActivos.map(p => p.nombre) : alcance.nombres) : (alcance.todo ? programas : alcance.nombres)),
         ...(f.programa ? [f.programa] : [])
       ])].sort((a, b) => a.localeCompare(b)), setF,
+      // Unidades conocidas (catálogo de programas y cursos ya registrados), para elegir el nombre completo en vez de escribir una sigla.
+      unidadesOpc: [...new Set([...(st.programas || []).map(p => p.unidad), ...st.cursos.map(c => c.unidad)].filter(Boolean))].sort((a, b) => a.localeCompare(b)),
       fNombre: f.nombre_curso, fPrograma: f.programa, fUnidad: f.unidad, fAsig: f.nombre_asignatura, fProfesor: f.profesor, fDescriptor: f.descriptor,
       fTipo: f.tipo, fJornada: f.jornada, fModalidad: f.modalidad, fDia: f.dia, fHi: f.hora_inicio, fHf: f.hora_fin, fSala: f.sala, fCupos: f.cupos, fSct: f.sct, fSemProg: f.semestre_programa,
       fCodPlan: f.codigo_plan, fCodAsig: f.codigo_asignatura, fResol: f.resolucion, fContacto: f.contacto, fComentarios: f.comentarios, fVigente: !!f.vigente,
