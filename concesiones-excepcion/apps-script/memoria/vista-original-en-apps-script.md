@@ -39,6 +39,8 @@ Tipo: diseño
   con consecuencias distintas para el estudiante: todas las salidas van a la vista con el mismo peso y la ruta dice «Sigue:
   según la decisión de este paso» en vez de anticipar un resultado. No destacar una salida en un paso de decisión) y `CAMPOS_POR_PASO`/`camposDelPaso`. Un estado nuevo abierto sin salida principal
   hace fallar la prueba.
+- La tabla `CAMPOS_POR_PASO` fue validada por la persona el 2026-12-04, tras publicarla y verla en la plataforma real (antes era
+  una inferencia a partir del flujo). No cambiarla sin consultar.
 - Los campos plegados siguen en la página (dentro de `<details>`): `guardarGestion` lee los seis `g_*` siempre. No quitarlos del
   DOM o «Guardar cambios» los borraría. Un campo con contenido nunca se pliega; el Vicedecano/a siempre ve su observación.
 - `panelGestion(e, edita, guiada)` sirve a ambas fichas: los botones, el V°B° «por otro medio» y los avisos se escriben una vez.
