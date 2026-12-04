@@ -15,3 +15,8 @@ En las plataformas con vista «Original» y «Actual», ambas escriben en la mis
   «original» muestra la vista Actual. Comprobar siempre la URL final (el simulador lo hace).
 - **Cambios pendientes de autorización:** se guardan en una rama local (`wip-…`), nunca en `main` (Netlify publica); la rama
   `claude/github-claude-app-setup-hztxq1` tiene historia aparte y no sirve de respaldo.
+- **Bucle de redirección (2026-12-04, corregido):** `data-par` de `trayectorias-academicas/index.html` apuntaba a `index-original` sin
+  `.html` (desde el 2026-12-02). Netlify sirve esa ruta, pero `comun/vista.js` solo reconocía la Original con `.html` y rebotaba sin
+  fin. Regla: `data-par` siempre con `.html`; `vista.js` acepta ambas formas y tiene un freno (4 redirecciones en 10 s). Un servidor
+  local corriente no reproduce el fallo: el simulador imita a Netlify (parte D). Tras publicar, comprobar el sitio real con la
+  preferencia «original», no solo el código.
