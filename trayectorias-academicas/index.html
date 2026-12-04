@@ -1309,6 +1309,7 @@ class Component extends DCLogic {
   CAMPOS = [["ap1", "Primer apellido", "text"], ["ap2", "Segundo apellido", "text"], ["nombres", "Nombres", "text"],
     ["run", "RUN (sin puntos ni dígito verificador)", "number"], ["dv", "Dígito verificador", "text"], ["rango", "Rango contractual", "text"],
     ["unidad", "Departamento o Escuela", "unidad"], ["anio_ingreso", "Año de ingreso a la Universidad", "number"],
+    ["fecha_ingreso", "Fecha de ingreso (si se conoce; fija el año)", "date"],
     ["jer_provisoria", "Jerarquía provisoria de ingreso", "jer"], ["jer_actual", "Jerarquía actual", "jer"],
     ["estado_jer", "Estado de jerarquización", "estado"], ["modo_ingreso", "Modo de ingreso", "modo"],
     ["fuente", "Fuente de información del ingreso", "area"], ["aclaracion", "Aclaración del modo de ingreso", "area"],
@@ -1319,12 +1320,30 @@ class Component extends DCLogic {
     ["std_memo", "Envío STD · N° de memorándum", "text"], ["std_anio", "Envío STD · año", "number"],
     ["enviado_encasillamiento", "Envío a encasillamiento (texto de la planilla)", "text"], ["obs_encasillamiento", "Observación del encasillamiento", "area"]];
 
+  // Antigüedad en años. Con fecha de ingreso: años cumplidos a hoy (exacta). Solo con año: año actual − año de ingreso,
+  // que puede adelantarse hasta 11 meses (p. ej., ingreso en diciembre de 2021 cuenta 5 años desde enero de 2026).
+  antigDe(p, hoy) {
+    const h = hoy || new Date();
+    if (p.fecha_ingreso && /^\d{4}-\d{2}-\d{2}/.test(p.fecha_ingreso)) {
+      const [a, m, d] = p.fecha_ingreso.slice(0, 10).split("-").map(Number);
+      return Math.max(0, h.getFullYear() - a - ((h.getMonth() + 1 < m || (h.getMonth() + 1 === m && h.getDate() < d)) ? 1 : 0));
+    }
+    return p.anio_ingreso ? h.getFullYear() - p.anio_ingreso : null;
+  }
+  fechaCorta(f) { return f ? f.slice(0, 10).split("-").reverse().join("-") : ""; }
+
   // Criterios de encasillamiento. Devuelve la lista evaluada y la estimación (Sí / No / Sin determinar).
   criterios(p, HOY) {
-    const antig = p.anio_ingreso ? HOY - p.anio_ingreso : null;
+    const antig = this.antigDe(p);
+    // Solo con año, el caso límite (5) puede ser aún 4 años cumplidos: queda sin determinar hasta registrar la fecha.
+    const limite = antig === 5 && !p.fecha_ingreso;
     const c = [
       { k: "a", label: "Contratación vigente", ok: p.contratado !== false, detalle: p.contratado === false ? "Sin contrato vigente" : "Contratado/a" },
-      { k: "b", label: "Antigüedad de al menos 5 años", ok: antig == null ? null : antig >= 5, detalle: antig == null ? "Sin año de ingreso" : `${antig} años (ingreso ${p.anio_ingreso})` },
+      { k: "b", label: "Antigüedad de al menos 5 años", ok: antig == null || limite ? null : antig >= 5,
+        detalle: antig == null ? "Sin año de ingreso"
+          : p.fecha_ingreso ? `${antig} años cumplidos (ingreso ${this.fechaCorta(p.fecha_ingreso)})`
+          : limite ? `Ingreso ${p.anio_ingreso}: 5 años si ingresó antes de esta fecha del año; registra la fecha de ingreso para determinarlo`
+          : `${antig} años (ingreso ${p.anio_ingreso}; estimado por año, sin fecha exacta)` },
       { k: "c", label: "Jerarquización realizada (no provisoria)", ok: p.estado_jer === "Realizada", detalle: p.estado_jer === "Realizada" ? (p.jer_actual || "Jerarquizado/a") : "Jerarquía provisoria" },
       { k: "d", label: "Sin sanción art. 121 c) DFL 29/2004 en 5 años",
         ok: !p.sancion_5a ? true : (p.sancion_anio ? HOY - p.sancion_anio >= 5 : null),
@@ -1364,8 +1383,12 @@ class Component extends DCLogic {
     const txt = v => (v || "").toString().trim();
     if (!txt(ed.ap1) || !txt(ed.nombres)) { this.avisar("El primer apellido y los nombres son obligatorios.", "err"); return; }
     if (!txt(ed.unidad)) { this.avisar("Indica el departamento o escuela.", "err"); return; }
+    const fechaIng = /^\d{4}-\d{2}-\d{2}$/.test(txt(ed.fecha_ingreso)) ? txt(ed.fecha_ingreso) : null;
+    if (txt(ed.fecha_ingreso) && !fechaIng) { this.avisar("La fecha de ingreso no es válida.", "err"); return; }
+    if (fechaIng && num(ed.anio_ingreso) != null && num(ed.anio_ingreso) !== +fechaIng.slice(0, 4)) {
+      this.avisar(`El año de ingreso (${num(ed.anio_ingreso)}) no coincide con la fecha (${fechaIng.slice(0, 4)}). Corrige uno de los dos o borra el año: se completa desde la fecha.`, "err"); return; }
     const fila = { ap1: txt(ed.ap1), ap2: txt(ed.ap2), nombres: txt(ed.nombres), unidad: txt(ed.unidad),
-      run: num(ed.run), dv: txt(ed.dv) || null, rango: txt(ed.rango) || null, anio_ingreso: num(ed.anio_ingreso),
+      run: num(ed.run), dv: txt(ed.dv) || null, rango: txt(ed.rango) || null, anio_ingreso: fechaIng ? +fechaIng.slice(0, 4) : num(ed.anio_ingreso), fecha_ingreso: fechaIng,
       jer_provisoria: txt(ed.jer_provisoria) || null, jer_actual: txt(ed.jer_actual) || null, estado_jer: txt(ed.estado_jer) || null,
       modo_ingreso: txt(ed.modo_ingreso) || null, fuente: txt(ed.fuente) || null, aclaracion: txt(ed.aclaracion) || null,
       observaciones: txt(ed.observaciones) || null, califica_encasillamiento: txt(ed.califica_encasillamiento) || null,
@@ -1586,8 +1609,8 @@ class Component extends DCLogic {
   // Exporta la matriz filtrada como CSV (separador ; para Excel en español). RUN según rol.
   exportarCsv(filas, admin) {
     const esc = v => { const s = v == null ? "" : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-    const cab = ["Apellidos y nombres", "RUN", "Unidad", "Rango", "Año de ingreso", "Antigüedad", "Modo de ingreso", "Jerarquía provisoria", "Jerarquía actual", "Estado jerarquización", "Última jerarquización", "Califica encasillamiento", "Estimación", "Envío STD", "Hitos", "Hitos con documento", "Pendientes", "Estado de la ficha", "Motivo de baja", "Fecha de baja"];
-    const cuerpo = filas.map(f => [f.nombre, admin ? f.run : f.runMasc, f.unidad, f.rango, f.anio, f.antig, f.modo, f.jerProv, f.jer, f.estado, f.ultima, f.califica, f.estim, f.envio, f.nHitos, f.nDocs, f.alertas, f.activa, f.bajaMotivo, f.bajaFecha].map(esc).join(";"));
+    const cab = ["Apellidos y nombres", "RUN", "Unidad", "Rango", "Año de ingreso", "Fecha de ingreso", "Antigüedad", "Modo de ingreso", "Jerarquía provisoria", "Jerarquía actual", "Estado jerarquización", "Última jerarquización", "Califica encasillamiento", "Estimación", "Envío STD", "Hitos", "Hitos con documento", "Pendientes", "Estado de la ficha", "Motivo de baja", "Fecha de baja"];
+    const cuerpo = filas.map(f => [f.nombre, admin ? f.run : f.runMasc, f.unidad, f.rango, f.anio, f.fechaIng, f.antig, f.modo, f.jerProv, f.jer, f.estado, f.ultima, f.califica, f.estim, f.envio, f.nHitos, f.nDocs, f.alertas, f.activa, f.bajaMotivo, f.bajaFecha].map(esc).join(";"));
     const csv = "\uFEFF" + [cab.join(";")].concat(cuerpo).join("\r\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -1932,7 +1955,7 @@ class Component extends DCLogic {
     const nJer = {}; jerarquias.forEach(j => { nJer[j] = personas.filter(p => p.jer_actual === j).length; });
     const realizadas = personas.filter(p => p.estado_jer === "Realizada").length;
     const conAnio = personas.filter(p => p.anio_ingreso);
-    const antigProm = conAnio.length ? Math.round(conAnio.reduce((a, p) => a + (HOY - p.anio_ingreso), 0) / conAnio.length) : 0;
+    const antigProm = conAnio.length ? Math.round(conAnio.reduce((a, p) => a + this.antigDe(p), 0) / conAnio.length) : 0;
     const conAlerta = personas.filter(p => (alertasDe[p.id] || []).length > 0).length;
 
     const porUnidad = unidades.map(u => {
@@ -1973,7 +1996,7 @@ class Component extends DCLogic {
 
     const antigUnidad = unidades.map(u => {
       const ps = personas.filter(p => p.unidad === u && p.anio_ingreso);
-      const prom = ps.length ? ps.reduce((a, p) => a + (HOY - p.anio_ingreso), 0) / ps.length : 0;
+      const prom = ps.length ? ps.reduce((a, p) => a + this.antigDe(p), 0) / ps.length : 0;
       return { name: u.replace(/^Departamento de /, "Dpto. ").replace(/^Escuela de /, "Esc. "), prom, label: prom ? prom.toFixed(1) + " a" : "—", tip: `${u}: ${prom.toFixed(1)} años de antigüedad promedio (${ps.length} personas con año registrado)`,
         over: e => this.tip(e, `<strong>${u}</strong><br>${prom.toFixed(1)} años de antigüedad promedio<br><span style="opacity:.7">${ps.length} personas con año de ingreso registrado</span>`) };
     }).sort((a, b) => b.prom - a.prom);
@@ -2040,7 +2063,7 @@ class Component extends DCLogic {
         datos: [
           { label: "RUN", valor: runVis },
           { label: "Rango contractual", valor: selP.rango || "—" },
-          { label: "Año de ingreso", valor: selP.anio_ingreso ? `${selP.anio_ingreso} · ${HOY - selP.anio_ingreso} años` : "Sin registrar" },
+          { label: "Ingreso a la Universidad", valor: selP.fecha_ingreso ? `${this.fechaCorta(selP.fecha_ingreso)} · ${this.antigDe(selP)} años cumplidos` : selP.anio_ingreso ? `${selP.anio_ingreso} · ${this.antigDe(selP)} años (sin fecha exacta)` : "Sin registrar" },
           { label: "Jerarquía provisoria", valor: selP.jer_provisoria || "—" },
           { label: "Estado de jerarquización", valor: selP.estado_jer || "—" },
           { label: "Última jerarquización", valor: ult ? (ult.anio ? String(ult.anio) : "Año sin registrar") : "Sin registro" },
@@ -2101,8 +2124,8 @@ class Component extends DCLogic {
     };
     const ed = st.ed || this.fichaVacia();
     const campoEdit = this.CAMPOS.map(([k, label, tipo]) => ({
-      k, label, esArea: tipo === "area", esTexto: tipo === "text" || tipo === "number", esLista: !!OPC[tipo],
-      numero: tipo === "number" ? "number" : "text", valor: ed[k] == null ? "" : String(ed[k]),
+      k, label, esArea: tipo === "area", esTexto: tipo === "text" || tipo === "number" || tipo === "date", esLista: !!OPC[tipo],
+      numero: tipo === "number" ? "number" : tipo === "date" ? "date" : "text", valor: ed[k] == null ? "" : String(ed[k]),
       opciones: (OPC[tipo] || []).map(o => ({ v: o })),
       set: e => { const v = e.target.value; this.setState(s => ({ ed: { ...(s.ed || this.fichaVacia()), [k]: v } })); }
     }));
@@ -2207,7 +2230,7 @@ class Component extends DCLogic {
       depositoResumen: Array.isArray(st.huerfanos) ? `${st.totalDeposito} archivos en el depósito · ${fmtBytes(st.bytesDeposito)} · ${st.archivos.length} registrados en hitos` : "",
       csvExportar: () => this.exportarCsv(filtradas.map(p => { const evs = evsDe(p.id); const j = evs.filter(e => e.tipo === "Jerarquización" && e.anio).map(e => e.anio);
         const runF = p.run ? String(p.run).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "-" + (p.dv || "") : "";
-        return { nombre: nombreDe(p), run: runF, runMasc: runF.replace(/^(\d+\.\d+)\..*(-.)$/, "$1.***$2"), unidad: p.unidad, rango: p.rango, anio: p.anio_ingreso, antig: p.anio_ingreso ? HOY - p.anio_ingreso : "",
+        return { nombre: nombreDe(p), run: runF, runMasc: runF.replace(/^(\d+\.\d+)\..*(-.)$/, "$1.***$2"), unidad: p.unidad, rango: p.rango, anio: p.anio_ingreso, fechaIng: this.fechaCorta(p.fecha_ingreso), antig: p.anio_ingreso ? this.antigDe(p) : "",
           modo: p.modo_ingreso, jerProv: p.jer_provisoria, jer: p.jer_actual, estado: p.estado_jer, ultima: j.length ? Math.max(...j) : "", califica: califica(p.califica_encasillamiento), estim: estimDe(p), envio: envioDe(p),
           nHitos: evs.length, nDocs: evs.filter(e => conDoc(e)).length, alertas: (alertasDe[p.id] || []).join(" | "),
           activa: esActiva(p) ? "Activa" : "Desactivada", bajaMotivo: p.baja_motivo || "", bajaFecha: p.baja_fecha || "" }; }), admin),
@@ -2337,7 +2360,7 @@ class Component extends DCLogic {
           fuera.tbFilas = ordenadas.map(p => { const jz = jzDe(p), ult = jz.length ? jz[jz.length - 1].anio : null, real = p.estado_jer === "Realizada";
             const c = califica0(p.califica_encasillamiento), e = this.criterios(p, HOY).estim;
             return { ...comun(p), cls: estado("tr-r", p), unidadC: (p.unidad || "Sin unidad").replace("Departamento de", "Dpto.").replace("Escuela de", "Esc."),
-              anio: p.anio_ingreso || "—", antig: p.anio_ingreso ? `${HOY - p.anio_ingreso} a` : "—",
+              anio: p.anio_ingreso || "—", antig: p.anio_ingreso ? `${this.antigDe(p)} a` : "—",
               jz: real ? (ult ? `Realizada · ${ult}` : "Realizada") : "Pendiente", jzCls: "tr-jz " + (real ? "ok" : "pe"),
               enc: c, est: e, encCls: "tr-en" + (c !== "Planta" && e !== "Sin determinar" && c !== e ? " dif" : "") }; });
         }
