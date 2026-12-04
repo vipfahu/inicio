@@ -522,7 +522,25 @@ class Component extends DCLogic {
     // con preferencia por el más reciente que ya tenga cursos.
     const disp = periodos.filter(p => p.estado !== "borrador");
     const ini = disp.find(p => d.cursos.some(c => c.periodo === p.id)) || disp[0] || periodos[0];
-    this.setState(s => ({ periodos, cursos: d.cursos, fuente, periodo: s.periodoElegido && periodos.some(p => p.id === s.periodo) ? s.periodo : (ini ? ini.id : null) }));
+    this.setState(s => ({ periodos, cursos: this.agruparCodigos(d.cursos), fuente, periodo: s.periodoElegido && periodos.some(p => p.id === s.periodo) ? s.periodo : (ini ? ini.id : null) }));
+  }
+
+  // Un mismo curso inscribible por dos o más códigos de asignatura (p. ej., Electivo de profundización I y II) llega como filas
+  // idénticas salvo asignatura y código: se muestra una sola vez, con las asignaturas y códigos juntos. El panel de administración
+  // sigue viendo y editando cada registro por separado. Solo se agrupan filas que coinciden en todo lo demás (cupos incluidos).
+  agruparCodigos(cursos) {
+    const fuera = new Set(["id", "nombre_asignatura", "codigo_asignatura", "creado", "actualizado"]);
+    const grupos = new Map();
+    for (const c of cursos) {
+      const k = JSON.stringify(Object.keys(c).filter(x => !fuera.has(x)).sort().map(x => [x, c[x]]));
+      if (grupos.has(k)) grupos.get(k).push(c); else grupos.set(k, [c]);
+    }
+    return [...grupos.values()].map(g => {
+      if (g.length === 1 || !g[0].nombre_curso) return g;
+      g.sort((a, b) => String(a.codigo_asignatura ?? "").localeCompare(String(b.codigo_asignatura ?? ""), "es", { numeric: true }) || a.id - b.id);
+      const unir = campo => [...new Set(g.map(c => c[campo]).filter(v => v != null && v !== ""))].join(" / ") || null;
+      return [{ ...g[0], nombre_asignatura: unir("nombre_asignatura"), codigo_asignatura: unir("codigo_asignatura"), ids: g.map(c => c.id) }];
+    }).flat();
   }
 
   norm(t) { return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
