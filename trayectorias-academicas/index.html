@@ -680,7 +680,7 @@ main{animation:none !important;transform:none !important}
       <sc-if value="{{ tabEncasillamiento }}" hint-placeholder-val="{{ false }}">
         <h2 style="font:800 20px Archivo,sans-serif;margin:0 0 6px;color:#3A4450">Encasillamiento</h2>
         <p style="font:400 13.5px/1.6 Archivo,sans-serif;color:#5A6470;margin:0 0 8px;max-width:820px">Estado del proceso: quién califica, qué antecedentes ya fueron enviados por STD (Sistema de Trazabilidad Documental) y qué observó la Vicerrectoría Académica.</p>
-        <p style="font:400 12.5px/1.55 Archivo,sans-serif;color:#8A8272;margin:0 0 20px;max-width:820px">La estimación aplica cuatro criterios a cada ficha: (a) contratación vigente, (b) antigüedad de al menos 5 años, (c) jerarquización realizada y (d) sin sanción del art. 121 c) del DFL 29/2004 en los últimos 5 años. Se compara con el valor registrado; las diferencias aparecen primero.</p>
+        <p style="font:400 12.5px/1.55 Archivo,sans-serif;color:#8A8272;margin:0 0 20px;max-width:820px">La estimación aplica cuatro criterios a cada ficha: (a) contratación vigente, (b) antigüedad de al menos 5 años, (c) jerarquización realizada y (d) sin sanción del art. 121 c) del DFL 29/2004 en los últimos 5 años. Se compara con el valor registrado; las diferencias aparecen primero. La antigüedad se cuenta en años cumplidos cuando la ficha tiene fecha de ingreso; si solo tiene el año y la diferencia es exactamente 5, el criterio queda sin determinar hasta registrar la fecha.</p>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:22px">
           <sc-for list="{{ encKpis }}" as="k" hint-placeholder-count="4">
             <div style="background:#fff;border:1px solid #E8E4DA;border-radius:12px;padding:16px 18px">
@@ -703,6 +703,9 @@ main{animation:none !important;transform:none !important}
               <span style="display:flex;flex-direction:column;gap:5px;align-items:flex-start">
                 <span style="font:600 10.5px Archivo,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:{{ e.cFg }};background:{{ e.cBg }};border-radius:5px;padding:4px 8px">{{ e.califica }}</span>
                 <span style="font:400 11px Archivo,sans-serif;color:#8A8272">{{ e.estim }}</span>
+                <sc-if value="{{ e.porConfirmar }}" hint-placeholder-val="{{ false }}">
+                  <span style="font:600 10.5px/1.35 Archivo,sans-serif;color:#8A5A00;background:#FCEBD9;border-radius:5px;padding:3px 7px">Falta fecha de ingreso</span>
+                </sc-if>
                 <sc-if value="{{ e.difiere }}" hint-placeholder-val="{{ false }}">
                   <span style="font:600 9.5px Archivo,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#8A3D2E;background:#F9EDE9;border-radius:5px;padding:3px 6px">Revisar</span>
                 </sc-if>
@@ -1290,14 +1293,16 @@ class Component extends DCLogic {
       t.push(this.sb.from("invitaciones").select("*").order("correo"));
       t.push(this.sb.from("actividad").select("*").ilike("accion", "TR:%").order("fecha", { ascending: false }).limit(60));
     }
+    t.push(this.sb.from("tr_personas").select("id,fecha_ingreso").limit(1)); // siempre al final: no altera IDX
     const r = await Promise.all(t);
     const [p, e, a, colEnc, uni, mot] = r;
+    const colFecha = r[r.length - 1];
     if (p.error && /could not find the table|PGRST205|schema cache|does not exist/i.test(p.error.message)) { this.setState({ fase: "sininstalar" }); return; }
     // Sin la migración de archivos, cada hito conserva su archivo único en tr_eventos.archivo
     const archivos = a.error ? (e.data || []).filter(x => x.archivo).map(x => ({ id: "ev-" + x.id, evento: x.id, ruta: x.archivo, nombre: x.archivo.replace(/^.*\//, ""), legado: true })) : (a.data || []);
     const personas = p.data || [];
     this.setState({ personas, eventos: e.data || [], archivos, sinTablaArchivos: !!a.error,
-      sinColEnc: !!colEnc.error, colEncError: colEnc.error ? (colEnc.error.message || "") + (colEnc.error.code ? " [" + colEnc.error.code + "]" : "") : "",
+      sinColFecha: !!colFecha.error, sinColEnc: !!colEnc.error, colEncError: colEnc.error ? (colEnc.error.message || "") + (colEnc.error.code ? " [" + colEnc.error.code + "]" : "") : "",
       motivos: mot.error ? [] : (mot.data || []), sinTablaMotivos: !!mot.error, motError: mot.error ? (mot.error.message || "") + (mot.error.code ? " [" + mot.error.code + "]" : "") : "",
       unidades: uni.error ? [] : (uni.data || []), sinTablaUnidades: !!uni.error, uniError: uni.error ? (uni.error.message || "") + (uni.error.code ? " [" + uni.error.code + "]" : "") : "",
       archError: a.error ? (a.error.message || "") + (a.error.code ? " [" + a.error.code + "]" : "") : "",
@@ -1330,13 +1335,15 @@ class Component extends DCLogic {
     }
     return p.anio_ingreso ? h.getFullYear() - p.anio_ingreso : null;
   }
+  // Caso límite: solo hay año y la diferencia es exactamente 5; puede que aún no se cumplan los 5 años.
+  porConfirmar(p) { return !p.fecha_ingreso && !!p.anio_ingreso && this.antigDe(p) === 5; }
   fechaCorta(f) { return f ? f.slice(0, 10).split("-").reverse().join("-") : ""; }
 
   // Criterios de encasillamiento. Devuelve la lista evaluada y la estimación (Sí / No / Sin determinar).
   criterios(p, HOY) {
     const antig = this.antigDe(p);
     // Solo con año, el caso límite (5) puede ser aún 4 años cumplidos: queda sin determinar hasta registrar la fecha.
-    const limite = antig === 5 && !p.fecha_ingreso;
+    const limite = this.porConfirmar(p);
     const c = [
       { k: "a", label: "Contratación vigente", ok: p.contratado !== false, detalle: p.contratado === false ? "Sin contrato vigente" : "Contratado/a" },
       { k: "b", label: "Antigüedad de al menos 5 años", ok: antig == null || limite ? null : antig >= 5,
@@ -1383,12 +1390,13 @@ class Component extends DCLogic {
     const txt = v => (v || "").toString().trim();
     if (!txt(ed.ap1) || !txt(ed.nombres)) { this.avisar("El primer apellido y los nombres son obligatorios.", "err"); return; }
     if (!txt(ed.unidad)) { this.avisar("Indica el departamento o escuela.", "err"); return; }
-    const fechaIng = /^\d{4}-\d{2}-\d{2}$/.test(txt(ed.fecha_ingreso)) ? txt(ed.fecha_ingreso) : null;
-    if (txt(ed.fecha_ingreso) && !fechaIng) { this.avisar("La fecha de ingreso no es válida.", "err"); return; }
+    const fechaIng = !st.sinColFecha && /^\d{4}-\d{2}-\d{2}$/.test(txt(ed.fecha_ingreso)) ? txt(ed.fecha_ingreso) : null;
+    if (!st.sinColFecha && txt(ed.fecha_ingreso) && !fechaIng) { this.avisar("La fecha de ingreso no es válida.", "err"); return; }
+    if (fechaIng && (fechaIng > new Date().toLocaleDateString("sv-SE") || fechaIng < "1950-01-01")) { this.avisar("La fecha de ingreso debe estar entre 1950 y hoy.", "err"); return; }
     if (fechaIng && num(ed.anio_ingreso) != null && num(ed.anio_ingreso) !== +fechaIng.slice(0, 4)) {
       this.avisar(`El año de ingreso (${num(ed.anio_ingreso)}) no coincide con la fecha (${fechaIng.slice(0, 4)}). Corrige uno de los dos o borra el año: se completa desde la fecha.`, "err"); return; }
     const fila = { ap1: txt(ed.ap1), ap2: txt(ed.ap2), nombres: txt(ed.nombres), unidad: txt(ed.unidad),
-      run: num(ed.run), dv: txt(ed.dv) || null, rango: txt(ed.rango) || null, anio_ingreso: fechaIng ? +fechaIng.slice(0, 4) : num(ed.anio_ingreso), fecha_ingreso: fechaIng,
+      run: num(ed.run), dv: txt(ed.dv) || null, rango: txt(ed.rango) || null, anio_ingreso: fechaIng ? +fechaIng.slice(0, 4) : num(ed.anio_ingreso),
       jer_provisoria: txt(ed.jer_provisoria) || null, jer_actual: txt(ed.jer_actual) || null, estado_jer: txt(ed.estado_jer) || null,
       modo_ingreso: txt(ed.modo_ingreso) || null, fuente: txt(ed.fuente) || null, aclaracion: txt(ed.aclaracion) || null,
       observaciones: txt(ed.observaciones) || null, califica_encasillamiento: txt(ed.califica_encasillamiento) || null,
@@ -1396,6 +1404,7 @@ class Component extends DCLogic {
       contratado: txt(ed.contratado) !== "No", sancion_5a: txt(ed.sancion_5a) === "Sí",
       sancion_anio: num(ed.sancion_anio), sancion_nota: txt(ed.sancion_nota) || null,
       std_memo: txt(ed.std_memo) || null, std_anio: num(ed.std_anio) };
+    if (!st.sinColFecha) fila.fecha_ingreso = fechaIng; // sin la columna (migración pendiente) no se envía: el guardado sigue funcionando
     let r, nuevoId = st.selId;
     if (st.nuevaAbierta) { r = await this.sb.from("tr_personas").insert(fila).select("id").maybeSingle(); if (r.data) nuevoId = r.data.id; }
     else r = await this.sb.from("tr_personas").update(fila).eq("id", st.selId);
@@ -1729,6 +1738,7 @@ class Component extends DCLogic {
   alertas(p, evs) {
     const a = [];
     if (!p.anio_ingreso) a.push("Sin año de ingreso registrado");
+    if (this.porConfirmar(p)) a.push("Falta la fecha de ingreso para confirmar los 5 años de antigüedad");
     if ((p.jer_provisoria || "").includes("Corroborar")) a.push("Jerarquía provisoria por corroborar");
     if (/sin informaci|corroborar/i.test(p.modo_ingreso || "")) a.push("Modo de ingreso sin información o por corroborar");
     if (!evs.some(e => e.tipo === "Ingreso" && (e.enlace || e.archivo))) a.push("Sin respaldo del ingreso");
@@ -2013,7 +2023,7 @@ class Component extends DCLogic {
     const brecha = conBrecha.slice(0, 8).map(x => ({ name: x.name, w: pct(x.años, maxBrecha), label: x.años + " a",
       over: e => this.tip(e, `<strong>${x.name}</strong><br>${x.años} años entre el ingreso y la última jerarquización`) }));
 
-    const campoDefs = [["Año de ingreso", p => !!p.anio_ingreso], ["Modo de ingreso definido", p => p.modo_ingreso && !/sin informaci|corroborar/i.test(p.modo_ingreso)],
+    const campoDefs = [["Año de ingreso", p => !!p.anio_ingreso], ["Antigüedad confirmada (fecha de ingreso en casos límite de 5 años)", p => !!p.anio_ingreso && !this.porConfirmar(p)], ["Modo de ingreso definido", p => p.modo_ingreso && !/sin informaci|corroborar/i.test(p.modo_ingreso)],
       ["Fuente del ingreso", p => !!p.fuente], ["Respaldo del ingreso", p => evsDe(p.id).some(e => e.tipo === "Ingreso" && (e.enlace || e.archivo))],
       ["Jerarquía provisoria", p => p.jer_provisoria && !/corroborar/i.test(p.jer_provisoria)], ["Jerarquía actual", p => !!p.jer_actual],
       ["Acta de jerarquización", p => evsDe(p.id).some(e => e.tipo === "Jerarquización" && e.acta)],
@@ -2034,18 +2044,19 @@ class Component extends DCLogic {
     const estimDe = p => this.criterios(p, HOY).estim;
     const envioDe = p => p.std_memo ? `Memorándum N° ${p.std_memo}${p.std_anio ? " · " + p.std_anio : ""}` : (p.enviado_encasillamiento || "");
     const difiere = p => { const c = califica(p.califica_encasillamiento), e = estimDe(p); return c !== "Planta" && e !== "Sin determinar" && c !== e; };
-    const encPersonas = personas.filter(p => califica(p.califica_encasillamiento) !== "No" || estimDe(p) === "Sí");
+    const encPersonas = personas.filter(p => califica(p.califica_encasillamiento) !== "No" || estimDe(p) === "Sí" || this.porConfirmar(p));
     const encKpis = [
       { n: personas.filter(p => califica(p.califica_encasillamiento) === "Sí").length, label: "registrados como «califica»", color: "#2F6B4F" },
       { n: personas.filter(p => estimDe(p) === "Sí").length, label: "cumplen los 4 criterios (estimación)", color: "#5E8C6A" },
       { n: personas.filter(p => califica(p.califica_encasillamiento) === "Planta").length, label: "ya en planta", color: "#1D3F5C" },
       { n: personas.filter(p => envioDe(p)).length, label: "con envío por STD registrado", color: "#C4762A" },
-      { n: personas.filter(p => difiere(p)).length, label: "registro distinto de la estimación", color: "#B0483A" }
+      { n: personas.filter(p => difiere(p)).length, label: "registro distinto de la estimación", color: "#B0483A" },
+      { n: personas.filter(p => this.porConfirmar(p)).length, label: "con antigüedad por confirmar (falta fecha de ingreso)", color: "#8A5A00" }
     ];
     const encLista = encPersonas.map(p => { const c = califica(p.califica_encasillamiento), e = estimDe(p), env = envioDe(p); return {
       nombre: nombreDe(p), unidad: p.unidad, califica: c,
       cFg: c === "Sí" ? "#1F5C3E" : c === "Planta" ? "#1D3F5C" : "#8A5A00", cBg: c === "Sí" ? "#E7F3EB" : c === "Planta" ? "#E7EEF5" : "#FCEBD9",
-      estim: `Estimación: ${e}`, difiere: difiere(p),
+      estim: `Estimación: ${e}`, difiere: difiere(p), porConfirmar: this.porConfirmar(p),
       envio: env || "Sin envío registrado", sinEnvio: !env,
       hayObs: !!p.obs_encasillamiento, obs: p.obs_encasillamiento,
       abrir: () => this.setState({ tab: "personas", selId: p.id, encAbierto: false }) }; })
@@ -2123,7 +2134,7 @@ class Component extends DCLogic {
       enc: ["Sí", "No", "Planta"], bool: ["Sí", "No"]
     };
     const ed = st.ed || this.fichaVacia();
-    const campoEdit = this.CAMPOS.map(([k, label, tipo]) => ({
+    const campoEdit = this.CAMPOS.filter(([k]) => k !== "fecha_ingreso" || !st.sinColFecha).map(([k, label, tipo]) => ({
       k, label, esArea: tipo === "area", esTexto: tipo === "text" || tipo === "number" || tipo === "date", esLista: !!OPC[tipo],
       numero: tipo === "number" ? "number" : tipo === "date" ? "date" : "text", valor: ed[k] == null ? "" : String(ed[k]),
       opciones: (OPC[tipo] || []).map(o => ({ v: o })),
