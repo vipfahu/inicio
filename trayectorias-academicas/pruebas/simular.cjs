@@ -14,6 +14,7 @@ const ok = (cond, texto, detalle) => { if (!cond) fallas++; console.log((cond ? 
   const srv = http.createServer((q, r) => {
     let f = path.join(RAIZ, decodeURIComponent(q.url.split("?")[0]));
     if (f.startsWith(RAIZ) && fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, "index.html");
+    if (!fs.existsSync(f) && fs.existsSync(f + ".html")) f += ".html"; // como Netlify: «x-original» sirve «x-original.html»
     if (!f.startsWith(RAIZ) || !fs.existsSync(f)) { r.writeHead(404); r.end(); return; }
     r.writeHead(200, { "Content-Type": TIPOS[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r);
   });
@@ -21,23 +22,25 @@ const ok = (cond, texto, detalle) => { if (!cond) fallas++; console.log((cond ? 
   const URL = "http://localhost:" + srv.address().port + "/trayectorias-academicas/";
   const b = await chromium.launch();
 
-  async function abrirPagina(archivo, sim) {
-    const errores = [];
+  async function abrirPagina(archivo, sim, vista) {
+    const errores = [], navegaciones = [];
     const ctx = await b.newContext({ viewport: { width: 1360, height: 950 } }); // sesión limpia: la preferencia de vista no se arrastra
     const p = await ctx.newPage();
     p.on("pageerror", e => errores.push(e.message));
     await p.clock.setFixedTime(HOY);
     // La preferencia de vista (comun/vista.js) decide qué archivo se muestra: se fija según el archivo pedido.
     await p.addInitScript(a => { window.__SIM = a.sim; try { localStorage.setItem("vip_vista", a.vista); } catch (e) {} },
-      { sim: sim || {}, vista: /-original/.test(archivo) ? "original" : "actual" });
+      { sim: sim || {}, vista: vista || (/-original/.test(archivo) ? "original" : "actual") });
+    p.on("framenavigated", f => { if (f === p.mainFrame()) navegaciones.push(f.url()); });
     await p.route(/esm\.sh\/@supabase/, r => r.fulfill({ status: 200, contentType: "application/javascript", body: FALSO }));
     await p.route(/supabase\.co/, r => r.abort());
-    await p.goto(URL + archivo, { waitUntil: "networkidle" }); await p.waitForTimeout(2000);
+    await p.goto(URL + archivo, { waitUntil: "networkidle", timeout: 20000 }).catch(e => errores.push("no terminó de cargar: " + e.message.split("\n")[0]));
+    await p.waitForTimeout(2000);
     const texto = () => p.evaluate(() => document.body.innerText);
     const pestana = async n => { await p.getByText(n, { exact: true }).locator("visible=true").first().click(); await p.waitForTimeout(800); };
     const ficha = async n => { await p.getByText(n, { exact: false }).first().click(); await p.waitForTimeout(600); };
     const criterioB = async () => { const t = await texto(); const i = t.indexOf("(b) Antigüedad"); return { marca: t.slice(i - 3, i).trim(), texto: t.slice(i, t.indexOf("(c)", i)).replace(/\s+/g, " ") }; };
-    return { p, errores, texto, pestana, ficha, criterioB };
+    return { p, errores, navegaciones, texto, pestana, ficha, criterioB };
   }
 
   console.log("\nA. Vista Actual, con la columna fecha_ingreso (hoy = 04-12-2026)");
@@ -100,6 +103,16 @@ const ok = (cond, texto, detalle) => { if (!cond) fallas++; console.log((cond ? 
   ok(/Gama Prueba/.test(await v.texto()) && /index-original\.html/.test(v.p.url()), "Sigue cargando fichas (con una columna que no conoce)", v.p.url());
   ok(v.errores.length === 0, "Sin errores de la página", v.errores.join(" | "));
   await v.p.close();
+
+  console.log("\nD. Selector de vista: sin bucles de redirección (el servidor imita a Netlify: «x-original» sirve «x-original.html»)");
+  for (const [pide, pref, llega] of [["", "original", /index-original(\.html)?$/], ["index-original", "original", /index-original$/], ["index-original.html", "actual", /trayectorias-academicas\/(index\.html)?$/],
+    ["index-original", "actual", /trayectorias-academicas\/(index\.html)?$/], ["", "actual", /trayectorias-academicas\/$/]]) {
+    v = await abrirPagina(pide, {}, pref);
+    const cargo = /Cuenta de prueba/.test(await v.texto());
+    ok(cargo && llega.test(v.p.url().split("?")[0]) && v.navegaciones.length <= 3 && v.errores.length === 0,
+      `Pide «/${pide}» con preferencia ${pref}: carga la vista correcta en ${v.navegaciones.length} navegación(es)`, v.p.url() + " · " + v.navegaciones.length + " navegaciones · " + v.errores.join(" | "));
+    await v.p.close();
+  }
 
   await b.close(); srv.close();
   console.log(fallas ? `\n${fallas} comprobación(es) fallaron.` : "\nTodas las comprobaciones pasaron.");

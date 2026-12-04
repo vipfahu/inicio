@@ -13,9 +13,20 @@
   var pref = null, hayAlmacen = true;
   try { pref = localStorage.getItem(CLAVE); } catch (e) { hayAlmacen = false; }
   pref = pref === "original" ? "original" : "actual";
-  var esOriginal = /-original\.html$/.test(location.pathname);
-  if (!hayAlmacen) { if (esOriginal && par) location.replace(par + location.search + location.hash); return; } // sin almacenamiento no hay elección que recordar
-  if (par && (pref === "original") !== esOriginal) { location.replace(par + location.search + location.hash); return; }
+  // Netlify también sirve «x-original.html» en «x-original» (sin extensión): se reconocen ambas formas. Si no, la página
+  // original no se reconoce como tal y rebota sin fin con su par (pasó en Trayectorias, dic 2026).
+  var esOriginal = /-original(\.html)?\/?$/.test(location.pathname);
+  // Freno: si este navegador ya redirigió 4 veces en 10 s, algo no calza; se deja de redirigir y la página se muestra.
+  function puedeRedirigir() {
+    try {
+      var ahora = Date.now(), reg = JSON.parse(sessionStorage.getItem("vip_vista_red") || "[]").filter(function (t) { return ahora - t < 10000; });
+      if (reg.length >= 4) return false;
+      reg.push(ahora); sessionStorage.setItem("vip_vista_red", JSON.stringify(reg));
+    } catch (e) {}
+    return true;
+  }
+  if (!hayAlmacen) { if (esOriginal && par && puedeRedirigir()) location.replace(par + location.search + location.hash); return; } // sin almacenamiento no hay elección que recordar
+  if (par && (pref === "original") !== esOriginal && puedeRedirigir()) { location.replace(par + location.search + location.hash); return; }
 
   function capa() {
     document.documentElement.setAttribute("data-vista", pref);
