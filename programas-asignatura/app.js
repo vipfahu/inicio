@@ -11,7 +11,7 @@ const PLATAFORMA = "asignaturas";
 const BUCKET = "asignaturas";
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, detectSessionInUrl: true } });
 
-const S = { programas:[], asig:[], docs:[], revs:[], autores:new Map(), user:null, editor:false, year:null, filter:"all", route:null, open:null };
+const S = { programas:[], asig:[], docs:[], revs:[], autores:new Map(), user:null, editor:false, admin:false, progs:new Set(), year:null, filter:"all", route:null, open:null };
 const ESTADOS = {
   vigente:{ cls:"ok", label:"Vigente", long:"Programa vigente" },
   por_confirmar:{ cls:"wait", label:"Por confirmar", long:"Confirmar vigencia" },
@@ -57,6 +57,9 @@ async function loadAutores(){
   if(error){ console.error(error); return; }
   S.autores = new Map(data.map(x => [x.documento, x.correo]));
 }
+// Edición por programa: la plataforma «asignaturas» habilita, pero cada cuenta edita solo los programas que se le asignan
+// (tabla pa_editores). La administración general edita todos. La base lo hace cumplir; esto solo ajusta lo que se muestra.
+const puedeEn = pid => S.editor && (S.admin || S.progs.has(pid));
 const asigDe = pid => S.asig.filter(x => x.programa === pid);
 const docActual = aid => S.docs.find(x => x.asignatura === aid && x.actual);
 const docsDe = aid => S.docs.filter(x => x.asignatura === aid);
@@ -121,7 +124,7 @@ function renderOverview(){
     <div class="kicker rv"><span class="dot"></span>Facultad de Humanidades · ${S.programas.length} programas de postgrado</div>
     <h1 class="ov-title"><span class="ln"><span style="--i:0">Los planes,</span></span><span class="ln"><span style="--i:1"><em>ramo por ramo.</em></span></span></h1>
     <p class="lede rv" style="--i:4">Cada programa de postgrado muestra su plan de estudios y el programa de asignatura asociado a cada ramo: cuáles están vigentes, cuáles hay que confirmar y cuáles faltan.</p>
-    <div class="toolbar rv" style="--i:5">${yearSeg()}<span class="note">Estado de revisión para el año seleccionado</span></div>
+    <div class="toolbar rv" style="--i:5">${yearSeg()}<span class="note">Estado de revisión para el año seleccionado</span>${S.admin?`<button class="btn small ghost" id="edsBtn" style="margin-left:auto">Editores por programa</button>`:""}</div>
     <div class="kpis rv" style="--i:6">
       <div class="kpi"><div class="v">${tot.n}</div><div class="l">asignaturas registradas en ${withData} de ${S.programas.length} programas</div></div>
       <div class="kpi"><div class="v">${tot.doc}</div><div class="l">con programa de asignatura asociado</div></div>
@@ -136,6 +139,7 @@ function renderOverview(){
       </a>`).join("")}
     </div>`;
   bindYear();
+  $("#edsBtn")?.addEventListener("click", editoresDlg);
 }
 function yearSeg(){
   return `<div class="seg" role="group" aria-label="Año">${years().map(y=>`<button data-y="${y}" aria-pressed="${y===S.year}">${y}</button>`).join("")}${S.editor?`<button data-y="add" title="Agregar año" aria-label="Agregar año">+</button>`:""}</div>`;
@@ -169,6 +173,7 @@ function renderProgram(pid){
       </div>
       ${s.n?`<div class="big rv" style="--i:3"><div class="num">${s.doc}<small>/${s.n}</small></div><div class="lbl">asignaturas con programa asociado</div></div>`:""}
     </section>
+    ${S.editor && !puedeEn(pid) ? `<p class="note rv" style="--i:3;margin:0 0 4px">Tu cuenta no tiene permiso de edición en este programa.</p>` : ""}
     ${s.n ? `
     <div class="toolbar rv" style="--i:4">
       <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${yearSeg()}
@@ -181,7 +186,7 @@ function renderProgram(pid){
           ${chip("nodoc","Sin documento",s.n-s.doc,"nodoc")}
         </div>
       </div>
-      ${S.editor?`<div class="actions"><button class="btn small ghost" id="impBtn">Importar matriz</button><button class="btn small dark" id="addBtn">Agregar asignatura</button></div>`:""}
+      ${puedeEn(pid)?`<div class="actions"><button class="btn small ghost" id="impBtn">Importar matriz</button><button class="btn small dark" id="addBtn">Agregar asignatura</button></div>`:""}
     </div>
     ${MATRIZ ? matriz(groups, y, visible) : `
     <div class="plan">${groups.map((g,gi) => {
@@ -194,8 +199,8 @@ function renderProgram(pid){
     ` : `
     <div class="empty-state rv" style="--i:3">
       <h3>Este plan aún no está cargado</h3>
-      <p>${S.editor?"Agrega las asignaturas una a una o importa la matriz del programa (Excel con columnas Semestre, Asignatura y un año por columna).":"Cuando la coordinación del programa cargue su plan de estudios, sus asignaturas aparecerán aquí."}</p>
-      ${S.editor?`<div class="actions" style="justify-content:center"><button class="btn" id="impBtn">Importar matriz</button><button class="btn dark" id="addBtn">Agregar asignatura</button></div>`:""}
+      <p>${puedeEn(pid)?"Agrega las asignaturas una a una o importa la matriz del programa (Excel con columnas Semestre, Asignatura y un año por columna).":"Cuando la coordinación del programa cargue su plan de estudios, sus asignaturas aparecerán aquí."}</p>
+      ${puedeEn(pid)?`<div class="actions" style="justify-content:center"><button class="btn" id="impBtn">Importar matriz</button><button class="btn dark" id="addBtn">Agregar asignatura</button></div>`:""}
     </div>`}`;
   bindYear();
   $("#main").querySelectorAll("[data-f]").forEach(b => b.onclick = () => { S.filter = b.dataset.f; renderProgram(pid); });
@@ -268,6 +273,7 @@ document.addEventListener("keydown", e => { if(e.key==="Escape" && S.open && !$(
 function renderDrawer(){
   const a = S.asig.find(x=>x.id===S.open); if(!a){ closeDrawer(); return; }
   const p = S.programas.find(x=>x.id===a.programa);
+  const ed = puedeEn(a.programa);
   const d = docActual(a.id), all = docsDe(a.id);
   const ys = years();
   $("#drawer").innerHTML = `
@@ -290,13 +296,13 @@ function renderDrawer(){
           ${d.nota?`<p class="note" style="margin:10px 0 0">${esc(d.nota)}</p>`:""}`
         : `<div class="nodoc-box">Esta asignatura aún no tiene un programa de asignatura asociado.</div>`}
       </section>
-      ${S.editor?uploadForm(!!d):""}
+      ${ed?uploadForm(!!d):""}
       <section class="sec">
         <h4>Vigencia por año</h4>
         <div class="years">${ys.map(y => {
           const e = estado(a.id,y), r = revDe(a.id,y);
           return `<div class="yr"><div class="y">${y}</div><div>
-            ${S.editor ? `<div class="opts">${Object.entries(ESTADOS).map(([k,v])=>`<button class="opt ${v.cls}" data-st="${k}" data-yr="${y}" aria-pressed="${e===k}">${v.label}</button>`).join("")}</div>`
+            ${ed ? `<div class="opts">${Object.entries(ESTADOS).map(([k,v])=>`<button class="opt ${v.cls}" data-st="${k}" data-yr="${y}" aria-pressed="${e===k}">${v.label}</button>`).join("")}</div>`
                        : `<span class="pill ${ESTADOS[e].cls}">${ESTADOS[e].long}</span>`}
             ${r?.nota?`<div class="n">${esc(r.nota)}</div>`:(!r?`<div class="n">Sin revisión registrada; estado estimado según el documento.</div>`:"")}
           </div></div>`;}).join("")}
@@ -304,11 +310,11 @@ function renderDrawer(){
       </section>
       ${all.length ? `<section class="sec"><h4>Historial de versiones</h4><ul class="hist">${all.map(x=>`
         <li><span class="v">${x.version_anio}</span>
-          <span class="f"><a href="${esc(publicUrl(x.ruta))}" target="_blank" rel="noopener">${esc(x.archivo)}</a><small>${fmtDate(x.subido_en)}${S.editor&&S.autores.get(x.id)?" · "+esc(S.autores.get(x.id)):""}${x.nota?" · "+esc(x.nota):""}</small></span>
-          ${x.actual?`<span class="tag">Actual</span>`:(S.editor?`<button class="btn small ghost" data-restore="${x.id}">Usar esta</button>`:"")}
-          ${S.editor?`<button class="btn small ghost danger" data-del="${x.id}" aria-label="Eliminar versión ${x.version_anio}">Eliminar</button>`:""}
+          <span class="f"><a href="${esc(publicUrl(x.ruta))}" target="_blank" rel="noopener">${esc(x.archivo)}</a><small>${fmtDate(x.subido_en)}${ed&&S.autores.get(x.id)?" · "+esc(S.autores.get(x.id)):""}${x.nota?" · "+esc(x.nota):""}</small></span>
+          ${x.actual?`<span class="tag">Actual</span>`:(ed?`<button class="btn small ghost" data-restore="${x.id}">Usar esta</button>`:"")}
+          ${ed?`<button class="btn small ghost danger" data-del="${x.id}" aria-label="Eliminar versión ${x.version_anio}">Eliminar</button>`:""}
         </li>`).join("")}</ul></section>`:""}
-      ${S.editor?`<section class="sec"><h4>Asignatura</h4><div class="actions"><button class="btn small" id="edA">Editar datos</button><button class="btn small ghost danger" id="delA">Eliminar asignatura</button></div></section>`:""}
+      ${ed?`<section class="sec"><h4>Asignatura</h4><div class="actions"><button class="btn small" id="edA">Editar datos</button><button class="btn small ghost danger" id="delA">Eliminar asignatura</button></div></section>`:""}
     </div>`;
   const dr = $("#drawer");
   $(".x", dr).onclick = closeDrawer;
@@ -317,7 +323,7 @@ function renderDrawer(){
   dr.querySelectorAll("[data-del]").forEach(b => b.onclick = () => deleteDoc(+b.dataset.del));
   $("#edA", dr)?.addEventListener("click", () => editAsig(a, a.programa));
   $("#delA", dr)?.addEventListener("click", () => deleteAsig(a));
-  if(S.editor) bindUpload(a);
+  if(ed) bindUpload(a);
 }
 function uploadForm(replace){
   return `<section class="sec"><h4>${replace?"Reemplazar programa":"Cargar programa"}</h4>
@@ -478,6 +484,31 @@ function importDlg(pid){
   };
 }
 
+/* ——— Editores por programa (solo administración general) ———
+   Cada cuenta o invitación con acceso a «Asignaturas» edita únicamente los programas marcados aquí. Se guarda al marcar. */
+async function editoresDlg(){
+  dlg(`<h3>Editores por programa</h3><p class="s">Cargando…</p>`);
+  const { data, error } = await sb.rpc("pa_editores_listado");
+  if(error){ dlg(`<h3>Editores por programa</h3><p class="err">${esc(error.message)}</p><div class="foot"><button class="btn ghost" data-close>Cerrar</button></div>`); return; }
+  const corto = n => n.replace(/^(Doctorado|Magíster) en /,"");
+  const prog = S.programas.map(p => ({ id:p.id, n:(/^doctorado/i.test(p.nombre)?"Doc. ":"")+corto(p.nombre) }));
+  dlg(`<h3>Editores por programa</h3>
+    <p class="s">Quien tenga acceso a «Asignaturas» edita solo los programas marcados. La administración general edita todos. Para sumar a alguien, dale acceso a «Asignaturas» desde el panel de Normativa o de Cursos y vuelve aquí.</p>
+    <div class="eds">${data.length ? data.map(x => `
+      <div class="ed" data-c="${esc(x.correo)}">
+        <div class="who2"><b>${esc(x.nombre||x.correo)}</b><small>${x.nombre?esc(x.correo)+" · ":""}${esc(x.estado)}${x.programas.length?"":" · sin programas"}</small></div>
+        <div class="pg">${prog.map(p => `<label class="pgc"><input type="checkbox" value="${p.id}" ${x.programas.includes(p.id)?"checked":""}> ${esc(p.n)}</label>`).join("")}</div>
+      </div>`).join("") : `<p class="note">Aún no hay cuentas ni invitaciones con acceso a «Asignaturas».</p>`}</div>
+    <div class="foot"><button class="btn dark" data-close>Listo</button></div>`);
+  $("#dlg").querySelectorAll(".ed").forEach(row => row.addEventListener("change", async () => {
+    const ids = [...row.querySelectorAll("input:checked")].map(i => +i.value);
+    const { error } = await sb.rpc("pa_editores_guardar", { p_correo: row.dataset.c, p_programas: ids });
+    if(error){ toast("No se pudo guardar: "+error.message, true); return; }
+    row.querySelector("small").textContent = row.querySelector("small").textContent.replace(/ · sin programas$/,"") + (ids.length?"":" · sin programas");
+    toast("Guardado.");
+  }));
+}
+
 /* ——— Diálogos ——— */
 function dlg(html){
   const d = $("#dlg"); $("#dlgBody").innerHTML = html;
@@ -523,15 +554,20 @@ $("#authBtn").onclick = async () => {
 };
 async function applySession(session){
   S.user = session?.user || null;
-  S.editor = false;
+  S.editor = false; S.admin = false; S.progs = new Set();
   if(S.user){
     const { data } = await sb.rpc("puede_editar", { plat: PLATAFORMA });
     S.editor = !!data;
+    if(S.editor){
+      const { data:pm } = await sb.rpc("pa_mi_permiso");
+      S.admin = !!pm?.admin; S.progs = new Set((pm?.programas||[]).map(Number));
+    }
   }
   await loadAutores();
   $("#authBtn").textContent = S.user ? "Salir" : "Ingresar para editar";
-  $("#who").innerHTML = S.user ? `<em>${esc(S.user.email)}</em>${S.editor?"Edición habilitada":"Sin permiso de edición"}` : "";
+  $("#who").innerHTML = S.user ? `<em>${esc(S.user.email)}</em>${!S.editor ? "Sin permiso de edición" : S.admin ? "Edición en todos los programas" : S.progs.size ? `Edición en ${S.progs.size} programa${S.progs.size>1?"s":""}` : "Edición sin programas asignados"}` : "";
   if(S.user && !S.editor) toast("Tu cuenta no tiene permiso de edición en esta plataforma. Pídelo al Vicedecanato.", true);
+  else if(S.editor && !S.admin && !S.progs.size) toast("Tu cuenta aún no tiene programas asignados para editar. Pídelo al Vicedecanato.", true);
   render();
 }
 

@@ -250,3 +250,11 @@ footer{padding:28px clamp(16px,4vw,64px);border-top:1px solid var(--line);font-s
 .layout{min-height:calc(100vh - 60px - var(--vip-vista-alto,0px))}
 .top .volver-n{font-size:12.5px;color:var(--ink-2);text-decoration:none;white-space:nowrap}
 .top .volver-n:hover{color:var(--ink)}
+
+/* Diálogo «Editores por programa» (administración general) */
+.eds{display:flex;flex-direction:column;max-height:52vh;overflow:auto;margin:14px 0 4px;border-top:1px solid var(--line)}
+.eds .ed{padding:14px 2px;border-bottom:1px solid var(--line)}
+.eds .who2{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
+.eds .who2 small{color:var(--ink-3);font-size:12px}
+.eds .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 14px}
+.eds .pgc{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-2);cursor:pointer}
