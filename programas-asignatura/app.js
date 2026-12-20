@@ -124,7 +124,7 @@ function renderOverview(){
     <div class="kicker rv"><span class="dot"></span>Facultad de Humanidades · ${S.programas.length} programas de postgrado</div>
     <h1 class="ov-title"><span class="ln"><span style="--i:0">Los planes,</span></span><span class="ln"><span style="--i:1"><em>ramo por ramo.</em></span></span></h1>
     <p class="lede rv" style="--i:4">Cada programa de postgrado muestra su plan de estudios y el programa de asignatura asociado a cada ramo: cuáles están vigentes, cuáles hay que confirmar y cuáles faltan.</p>
-    <div class="toolbar rv" style="--i:5">${yearSeg()}<span class="note">Estado de revisión para el año seleccionado</span>${S.admin?`<button class="btn small ghost" id="edsBtn" style="margin-left:auto">Editores por programa</button>`:""}</div>
+    <div class="toolbar rv" style="--i:5">${yearSeg()}<span class="note">Estado de revisión para el año seleccionado</span><span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">${misProgramas().length?`<button class="btn small ghost" id="dlAllBtn" title="ZIP con una carpeta por programa y por semestre">Descargar ${misProgramas().length>1?"todos mis programas":"mi programa"}</button>`:""}${S.admin?`<button class="btn small ghost" id="edsBtn">Editores por programa</button>`:""}</span></div>
     <div class="kpis rv" style="--i:6">
       <div class="kpi"><div class="v">${tot.n}</div><div class="l">asignaturas registradas en ${withData} de ${S.programas.length} programas</div></div>
       <div class="kpi"><div class="v">${tot.doc}</div><div class="l">con programa de asignatura asociado</div></div>
@@ -140,6 +140,7 @@ function renderOverview(){
     </div>`;
   bindYear();
   $("#edsBtn")?.addEventListener("click", editoresDlg);
+  $("#dlAllBtn")?.addEventListener("click", e => descargar(misProgramas(), e.currentTarget));
 }
 function yearSeg(){
   return `<div class="seg" role="group" aria-label="Año">${years().map(y=>`<button data-y="${y}" aria-pressed="${y===S.year}">${y}</button>`).join("")}${S.editor?`<button data-y="add" title="Agregar año" aria-label="Agregar año">+</button>`:""}</div>`;
@@ -200,7 +201,7 @@ function renderProgram(pid){
           ${chip("nodoc","Sin documento",s.n-s.doc,"nodoc")}
         </div>
       </div>
-      ${puedeEn(pid)?`<div class="actions">${impBtn("btn small ghost")}<button class="btn small dark" id="addBtn">Agregar asignatura</button></div>`:""}
+      ${puedeEn(pid)?`<div class="actions">${s.doc?`<button class="btn small ghost" id="dlBtn" title="ZIP con una carpeta por semestre">Descargar programas</button>`:""}${misProgramas().length>1?`<button class="btn small ghost" id="dlAllBtn" title="ZIP con una carpeta por programa y por semestre">Descargar todos mis programas</button>`:""}${impBtn("btn small ghost")}<button class="btn small dark" id="addBtn">Agregar asignatura</button></div>`:""}
     </div>
     ${MATRIZ ? matriz(groups, y, visible) : `
     <div class="plan">${groups.map((g,gi) => {
@@ -221,6 +222,8 @@ function renderProgram(pid){
   $("#main").querySelectorAll("[data-a]").forEach(b => b.onclick = () => openDrawer(+b.dataset.a));
   $("#addBtn")?.addEventListener("click", () => editAsig(null, pid));
   $("#impBtn")?.addEventListener("click", () => importDlg(pid));
+  $("#dlBtn")?.addEventListener("click", e => descargar([pid], e.currentTarget));
+  $("#dlAllBtn")?.addEventListener("click", e => descargar(misProgramas(), e.currentTarget));
 }
 function card(a, y){
   const d = docActual(a.id), e = ESTADOS[estado(a.id,y)];
@@ -521,6 +524,63 @@ async function editoresDlg(){
     row.querySelector("small").textContent = row.querySelector("small").textContent.replace(/ · sin programas$/,"") + (ids.length?"":" · sin programas");
     toast("Guardado.");
   }));
+}
+
+/* ——— Descarga de programas de asignatura (quien edita, en sus programas) ———
+   ZIP armado en el navegador: una carpeta por programa (si son varios) y por semestre; cada archivo lleva el nombre
+   de su asignatura. Solo el documento actual de cada ramo. Los archivos del depósito son públicos: esto ordena y
+   facilita la descarga, no protege nada. */
+const misProgramas = () => S.editor ? S.programas.filter(p => puedeEn(p.id) && asigDe(p.id).some(a => docActual(a.id))).map(p => p.id) : [];
+const nombreArchivo = s => (s||"").normalize("NFC").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "-").replace(/\s+/g, " ").replace(/^[\s.]+|[\s.]+$/g, "").slice(0, 120) || "sin nombre";
+const carpetaSemestre = s => { const t = (s||"").trim(); return !t ? "Sin semestre" : /^\d+$/.test(t) ? `Semestre ${t}` : nombreArchivo(t); };
+const extDe = d => (/\.([a-z0-9]{1,6})$/i.exec(d.archivo||"") || /\.([a-z0-9]{1,6})$/i.exec(d.ruta||"") || [,"pdf"])[1].toLowerCase();
+let JSZipMod = null;
+async function descargar(pids, btn){
+  pids = pids.filter(id => puedeEn(id));
+  if(!pids.length){ toast("No hay programas de asignatura para descargar.", true); return; }
+  const varios = pids.length > 1, items = [];
+  for(const pid of pids){
+    const p = S.programas.find(x => x.id === pid), base = varios ? nombreArchivo(p.nombre) + "/" : "", usados = new Set();
+    asigDe(pid).forEach(a => {
+      const d = docActual(a.id); if(!d) return;
+      const dir = base + carpetaSemestre(a.semestre) + "/", e = extDe(d);
+      let n = nombreArchivo(a.nombre), k = 2;
+      while(usados.has((dir + n + "." + e).toLowerCase())) n = `${nombreArchivo(a.nombre)} (${k++})`;
+      usados.add((dir + n + "." + e).toLowerCase());
+      items.push({ path: dir + n + "." + e, url: publicUrl(d.ruta), ramo: `${p.nombre} · ${a.nombre}` });
+    });
+  }
+  if(!items.length){ toast("No hay programas de asignatura para descargar.", true); return; }
+  const txt = btn?.textContent; if(btn){ btn.disabled = true; }
+  const fallos = [];
+  try{
+    JSZipMod ||= (await import("https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm")).default;
+    const zip = new JSZipMod();
+    let hechos = 0, i = 0;
+    const paso = () => { if(btn) btn.textContent = `Descargando ${hechos}/${items.length}…`; };
+    paso();
+    const trabajador = async () => {
+      while(i < items.length){
+        const it = items[i++];
+        try{ const r = await fetch(it.url); if(!r.ok) throw 0; zip.file(it.path, await r.blob(), { binary:true }); }
+        catch{ fallos.push(it.ramo); }
+        hechos++; paso();
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(6, items.length) }, trabajador));
+    if(fallos.length) zip.file("No descargados.txt", "No se pudieron descargar estos programas de asignatura:\r\n\r\n" + fallos.join("\r\n") + "\r\n");
+    if(btn) btn.textContent = "Comprimiendo…";
+    const blob = await zip.generateAsync({ type:"blob", compression:"STORE" });
+    const nombre = varios ? "Programas de asignatura - mis programas" : "Programas de asignatura - " + nombreArchivo(S.programas.find(x => x.id === pids[0]).nombre);
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre + ".zip";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    const ok = items.length - fallos.length;
+    toast(fallos.length ? `Descargados ${ok} de ${items.length}. Los faltantes se listan en «No descargados.txt».` : `Descargados ${ok} programas de asignatura.`, !!fallos.length);
+  }catch(err){
+    toast("No se pudo preparar la descarga: " + (err?.message || err), true);
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = txt; }
+  }
 }
 
 /* ——— Diálogos ——— */
