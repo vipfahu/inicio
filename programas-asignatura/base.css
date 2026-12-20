@@ -258,3 +258,16 @@ footer{padding:28px clamp(16px,4vw,64px);border-top:1px solid var(--line);font-s
 .eds .who2 small{color:var(--ink-3);font-size:12px}
 .eds .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 14px}
 .eds .pgc{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-2);cursor:pointer}
+
+/* Aviso con instrucciones sobre «Importar matriz» */
+.tipwrap{position:relative;display:inline-block}
+.tip{position:absolute;z-index:30;top:100%;right:0;padding-top:8px;width:min(360px,calc(100vw - 40px));opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .25s var(--e-out),transform .3s var(--e-out),visibility 0s .25s}
+.tip-in{display:block;background:var(--ink);color:rgba(255,255,255,.88);border-radius:10px;padding:14px 16px 12px;font-size:12.5px;line-height:1.5;text-align:left;font-weight:400;white-space:normal;box-shadow:0 18px 40px -14px rgba(27,26,23,.55)}
+.tip-in b{color:#fff;font-weight:600}
+.tip-in ul{margin:8px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:6px}
+.tipwrap:hover .tip,.tipwrap:focus-within .tip{opacity:1;visibility:visible;transform:none;transition-delay:.15s,.15s,0s}
+.empty-state .tip{right:50%;transform:translate(50%,-4px)}
+.empty-state .tipwrap:hover .tip,.empty-state .tipwrap:focus-within .tip{transform:translate(50%,0)}
+@media (max-width:900px){.tip{right:auto;left:0}.empty-state .tip{left:auto;right:50%}}
+@media (prefers-reduced-motion:reduce){.tip{transition:none}}
+.toolbar{position:relative;z-index:15}

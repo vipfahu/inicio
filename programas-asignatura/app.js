@@ -152,6 +152,20 @@ function bindYear(){
   });
 }
 
+// Botón «Importar matriz» con las instrucciones de la planilla al pasar el cursor (o enfocarlo con el teclado).
+const IMP_AYUDA = `<b>Cómo ordenar la planilla</b>
+  <ul>
+    <li>Una hoja, con los encabezados en la primera fila y <b>una fila por asignatura</b>.</li>
+    <li>Columnas: <b>Semestre</b> (1, 2, 3…), <b>Asignatura</b> y una columna por año con el año como encabezado (<b>2025</b>, <b>2026</b>…).</li>
+    <li>Escribe cada asignatura <b>igual que en el plan</b>: si el nombre difiere, se crea un ramo duplicado (tildes y mayúsculas no importan).</li>
+    <li>Estado de cada año: <b>Ok</b> = vigente · <b>Confirmar…</b> = por confirmar · <b>Enviar…</b> o <b>Falta</b> = falta. Celda vacía: no cambia nada. Otro texto: por confirmar, y queda como nota.</li>
+    <li>No uses números (por ejemplo, conteos de programas): se leerían como «por confirmar».</li>
+    <li>El orden de las filas es el orden del plan. Al importar de nuevo se actualizan semestre, orden y estados de los años incluidos; no se borran ramos ni documentos.</li>
+  </ul>`;
+function impBtn(cls){
+  return `<span class="tipwrap"><button class="${cls}" id="impBtn" aria-describedby="impTip">Importar matriz</button><span class="tip" id="impTip" role="tooltip"><span class="tip-in">${IMP_AYUDA}</span></span></span>`;
+}
+
 /* ——— Vista de programa ——— */
 function renderProgram(pid){
   const p = S.programas.find(x=>x.id===pid);
@@ -186,7 +200,7 @@ function renderProgram(pid){
           ${chip("nodoc","Sin documento",s.n-s.doc,"nodoc")}
         </div>
       </div>
-      ${puedeEn(pid)?`<div class="actions"><button class="btn small ghost" id="impBtn">Importar matriz</button><button class="btn small dark" id="addBtn">Agregar asignatura</button></div>`:""}
+      ${puedeEn(pid)?`<div class="actions">${impBtn("btn small ghost")}<button class="btn small dark" id="addBtn">Agregar asignatura</button></div>`:""}
     </div>
     ${MATRIZ ? matriz(groups, y, visible) : `
     <div class="plan">${groups.map((g,gi) => {
@@ -200,7 +214,7 @@ function renderProgram(pid){
     <div class="empty-state rv" style="--i:3">
       <h3>Este plan aún no está cargado</h3>
       <p>${puedeEn(pid)?"Agrega las asignaturas una a una o importa la matriz del programa (Excel con columnas Semestre, Asignatura y un año por columna).":"Cuando la coordinación del programa cargue su plan de estudios, sus asignaturas aparecerán aquí."}</p>
-      ${puedeEn(pid)?`<div class="actions" style="justify-content:center"><button class="btn" id="impBtn">Importar matriz</button><button class="btn dark" id="addBtn">Agregar asignatura</button></div>`:""}
+      ${puedeEn(pid)?`<div class="actions" style="justify-content:center">${impBtn("btn")}<button class="btn dark" id="addBtn">Agregar asignatura</button></div>`:""}
     </div>`}`;
   bindYear();
   $("#main").querySelectorAll("[data-f]").forEach(b => b.onclick = () => { S.filter = b.dataset.f; renderProgram(pid); });
