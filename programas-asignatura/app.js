@@ -1,6 +1,6 @@
 // Programas de asignatura · portal Gestión de Información VIP (FAHU USACH).
-// Código común a las dos vistas: index.html (actual) e index-original.html (primera versión). Solo cambian los estilos y la
-// cabecera; toda corrección funcional se hace aquí una sola vez.
+// Código común a las dos vistas: index.html (actual) e index-original.html. La actual (<body data-plan="matriz">) dibuja cada
+// programa como una matriz de semestres; la original, como lista por semestre. Toda corrección funcional se hace aquí una vez.
 // Datos: proyecto Supabase compartido del portal. Tablas pa_*, bucket «asignaturas», plataforma «asignaturas» en la matriz de
 // accesos. La sesión es la misma del resto del portal (mismo sitio): quien ya ingresó a un panel no necesita volver a hacerlo.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -21,6 +21,7 @@ const $ = (s, el=document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim().toLowerCase();
 const thisYear = new Date().getFullYear();
+const MATRIZ = document.body.dataset.plan === "matriz";
 const icDoc = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>`;
 const icNo = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.5"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/></svg>`;
 const icX = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
@@ -182,13 +183,14 @@ function renderProgram(pid){
       </div>
       ${S.editor?`<div class="actions"><button class="btn small ghost" id="impBtn">Importar matriz</button><button class="btn small dark" id="addBtn">Agregar asignatura</button></div>`:""}
     </div>
+    ${MATRIZ ? matriz(groups, y, visible) : `
     <div class="plan">${groups.map((g,gi) => {
       const items = g.items.filter(visible);
       return `<div class="sem ${items.length?"":"empty"} rv" style="--i:${5+gi*.6}">
         <div class="sem-h"><div class="t">Semestre</div><div class="s${g.k.length>2?" long":""}">${esc(g.k)}</div></div>
         <div class="cards">${items.map(a => card(a,y)).join("")}</div></div>`;
     }).join("")}</div>
-    ${groups.every(g=>!g.items.some(visible))?`<p class="note" style="padding:24px 0">Ninguna asignatura coincide con este filtro.</p>`:""}
+    ${groups.every(g=>!g.items.some(visible))?`<p class="note" style="padding:24px 0">Ninguna asignatura coincide con este filtro.</p>`:""}`}
     ` : `
     <div class="empty-state rv" style="--i:3">
       <h3>Este plan aún no está cargado</h3>
@@ -208,6 +210,45 @@ function card(a, y){
     <span class="meta">
       ${d?`<span class="doc">${icDoc}Programa ${d.version_anio} · ${ext(d.archivo)}</span>`:`<span class="doc none">${icNo}Sin documento</span>`}
       <span class="pill ${e.cls}">${e.label} ${y}</span>
+    </span></button>`;
+}
+
+/* ——— Matriz del plan (vista actual): una columna por semestre, una celda por ramo ———
+   Lo que más se distingue es si el ramo tiene programa cargado (celda llena) o no (celda rayada, borde punteado).
+   El color marca la vigencia del año elegido. Los filtros atenúan las celdas que no coinciden: la forma del plan se conserva. */
+function matriz(groups, y, visible){
+  const cols = groups.map(g => ({ g, n:g.items.length, c:g.items.filter(a => docActual(a.id)).length }));
+  return `
+    <div class="mx-leg rv" style="--i:5" aria-label="Cómo leer la matriz">
+      <span class="k"><span class="smp has"></span>Con programa cargado</span>
+      <span class="k"><span class="smp no"></span>Sin programa</span>
+      <span class="sep"></span>
+      <span class="k"><span class="sw ok"></span>Vigente</span>
+      <span class="k"><span class="sw wait"></span>Por confirmar</span>
+      <span class="k"><span class="sw miss"></span>Falta</span>
+      <span class="yr">vigencia ${y}</span>
+    </div>
+    <div class="mx-wrap rv" style="--i:6">
+      <div class="mx${cols.length>5?" many":""}" style="--cols:${cols.length}">${cols.map(({g,n,c}) => `
+        <section class="mx-col" aria-label="Semestre ${esc(g.k)}: ${c} de ${n} con programa">
+          <header class="mx-h">
+            <span class="t">Semestre</span><span class="s${g.k.length>2?" long":""}">${esc(g.k)}</span>
+            <span class="c"><b>${c}</b> de ${n} con programa</span>
+            <span class="mx-bar"><i style="--p:${n?c/n:0}"></i></span>
+          </header>
+          <div class="mx-cells">${g.items.map(a => celda(a, y, visible(a))).join("")}</div>
+        </section>`).join("")}
+      </div>
+    </div>`;
+}
+function celda(a, y, on){
+  const d = docActual(a.id), e = ESTADOS[estado(a.id,y)];
+  const lbl = `${a.nombre}. ${d?`Con programa ${d.version_anio}`:"Sin programa"}. ${e.label} en ${y}.`;
+  return `<button class="mx-c ${d?"has":"no"}${on?"":" dim"}" data-a="${a.id}" style="--st:var(--${e.cls})" aria-label="${esc(lbl)}" title="${esc(lbl)}">
+    <span class="nm">${esc(a.nombre)}</span>
+    <span class="ft">
+      ${d?`<span class="dc">${icDoc}Programa ${d.version_anio}</span>`:`<span class="dc">${icNo}Sin programa</span>`}
+      <span class="st"><i></i>${e.label}</span>
     </span></button>`;
 }
 

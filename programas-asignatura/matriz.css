@@ -1,0 +1,54 @@
+/* Vista actual (dic 2026): el plan de cada programa como matriz de semestres. Va sobre base.css y actual.css.
+   Celda llena = ramo con programa cargado; celda rayada con borde punteado = sin programa. El color es la vigencia del año. */
+
+.mx-leg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:2px 0 16px;font-size:12px;color:var(--ink-2)}
+.mx-leg .k{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.mx-leg .sep{width:1px;height:14px;background:var(--line-2)}
+.mx-leg .yr{font:600 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap}
+.smp{width:24px;height:15px;border-radius:3px;flex:none}
+.smp.has{background:#fff;border:1px solid var(--line-2);box-shadow:inset 3px 0 0 var(--teal)}
+.smp.no{border:1px dashed #BDB6A6;background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(58,68,80,.12) 4px 5px)}
+
+.mx-wrap{overflow-x:auto;padding-bottom:14px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.mx{display:grid;grid-template-columns:repeat(var(--cols),minmax(212px,1fr));border-top:1px solid var(--ink);min-width:min-content}
+.mx.many{grid-template-columns:repeat(var(--cols),minmax(170px,1fr))}
+.mx.many .mx-col{padding:0 8px 4px}
+.mx.many .mx-col:first-child{padding-left:0}
+.mx-col{padding:0 12px 4px;border-left:1px solid var(--line-2);scroll-snap-align:start;min-width:0}
+.mx-col:first-child{padding-left:0;border-left:0}
+.mx-col:last-child{padding-right:0}
+
+.mx-h{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:6px 8px;padding:14px 0 14px}
+.mx-h .t{font:600 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap}
+.mx-h .s{font:800 24px/1 var(--sans);letter-spacing:-.02em;color:var(--ink)}
+.mx-h .s.long{font-size:17px;letter-spacing:0}
+.mx-h .c{grid-column:1/-1;font-size:12px;color:var(--ink-3)}
+.mx-h .c b{color:var(--ink);font-weight:700}
+.mx-bar{grid-column:1/-1;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.mx-bar i{display:block;height:100%;width:calc(var(--p) * 100%);background:var(--teal);border-radius:2px}
+
+.mx-cells{display:flex;flex-direction:column;gap:8px}
+.mx-c{position:relative;display:flex;flex-direction:column;gap:14px;min-height:98px;padding:12px 12px 10px 15px;border-radius:8px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;transition:transform .45s var(--e-out),border-color .3s var(--e-out),box-shadow .45s var(--e-out),opacity .3s var(--e-out)}
+.mx-c.has{background:#fff;border:1px solid var(--line-2);box-shadow:0 1px 0 rgba(58,68,80,.05)}
+.mx-c.has::before{content:"";position:absolute;left:-1px;top:-1px;bottom:-1px;width:4px;border-radius:8px 0 0 8px;background:var(--st)}
+.mx-c.no{background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(58,68,80,.07) 6px 7px);border:1px dashed #BDB6A6;color:var(--ink-2)}
+.mx-c:hover{transform:translateY(-2px);border-color:var(--teal2);box-shadow:0 12px 24px -18px rgba(58,68,80,.5)}
+.mx-c .nm{font:600 13.5px/1.32 var(--sans);text-wrap:balance}
+.mx-c.no .nm{font-weight:500}
+.mx-c .ft{margin-top:auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;font-size:11.5px}
+.mx-c .dc{display:inline-flex;align-items:center;gap:5px;font:600 11px/1 var(--mono);color:var(--teal);white-space:nowrap}
+.mx-c.no .dc{color:var(--ink-3);font-weight:400}
+.mx-c .dc svg{width:13px;height:13px;flex:none}
+.mx-c .st{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--st);white-space:nowrap}
+.mx-c .st i{width:7px;height:7px;border-radius:50%;background:var(--st)}
+.mx-c.dim{opacity:.22}
+.mx-c.dim:hover{opacity:.55}
+
+@media (max-width:760px){
+  .mx-wrap{overflow:visible;padding-bottom:0}
+  .mx{grid-template-columns:1fr;border-top:0;min-width:0}
+  .mx-col,.mx-col:first-child,.mx-col:last-child{padding:0 0 18px;border-left:0;border-top:1px solid var(--ink)}
+  .mx-cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .mx-c{min-height:88px}
+}
+@media (prefers-reduced-motion:reduce){.mx-c{transition:none}.mx-c:hover{transform:none}}
