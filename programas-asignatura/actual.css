@@ -1,0 +1,119 @@
+/* Programas de asignatura · vista actual (dic 2026): la estética del portal VIP sobre base.css.
+   Paleta y tipografía de comun/vip.css (tinta #3A4450, teal #007E80/#00A0A0, naranja #EF7A00, fondo #F6F4EF, Archivo e IBM Plex
+   Mono) y cabecera de una línea en franja oscura, como Grupos y Comisiones. No se enlaza vip.css porque sus clases genéricas
+   (.btn, .chip, .toast, main…) chocan con las de esta página. */
+:root{
+  --paper:#F6F4EF; --paper-2:#EFEBE1; --card:#fff; --ink:#3A4450; --ink-2:#5A6470; --ink-3:#8A8272;
+  --line:#E8E4DA; --line-2:#E0DCD0;
+  --ok:#2F6B4F; --ok-bg:#E7F3EB; --wait:#8A5A12; --wait-bg:#FBF0DF; --miss:#B0483A; --miss-bg:#F9EBE8;
+  --accent:#EF7A00; --teal:#007E80; --teal2:#00A0A0; --teal-f:#E3F2F2;
+  --serif:Archivo,"Helvetica Neue",Arial,sans-serif; --sans:Archivo,"Helvetica Neue",Arial,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --r:12px;
+}
+body{font:400 15px/1.55 var(--sans)}
+::selection{background:var(--accent);color:#fff}
+:focus-visible{outline-color:var(--accent)}
+
+/* Cabecera de una línea (como .cabeza.una de comun/vip.css) */
+.cabeza{position:sticky;z-index:20;min-height:60px;background:var(--ink);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px 20px;flex-wrap:wrap;padding:10px clamp(16px,3vw,36px)}
+.cabeza .izq{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;min-width:0}
+.cabeza .volver{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:8px 12px;border-radius:8px;background:var(--accent);color:#fff;font:700 12.5px Archivo,sans-serif;text-decoration:none}
+.cabeza .volver:hover{background:#fff;color:var(--ink)}
+.cabeza .logo{display:inline-block;line-height:0}
+.cabeza .logo img{display:block;height:30px;width:auto;filter:brightness(0) invert(1)}
+.cabeza .titulo{font:800 15.5px Archivo,sans-serif;letter-spacing:-.01em;color:#fff}
+.cabeza .miga{font:600 12px Archivo,sans-serif;color:rgba(255,255,255,.72);text-decoration:none;padding-left:14px;border-left:1px solid rgba(255,255,255,.22)}
+.cabeza .miga::before{content:"↑ ";opacity:.7}
+.cabeza .miga:hover{color:#fff}
+.cabeza .acciones{display:flex;align-items:center;gap:14px}
+.cabeza .who{color:rgba(255,255,255,.72)}
+.cabeza .who em{color:#fff}
+.cabeza .btn{background:transparent;border-color:rgba(255,255,255,.35);color:#fff}
+.cabeza .btn:hover{background:#fff;border-color:#fff;color:var(--ink)}
+
+/* Botones y campos del portal */
+.btn{border-radius:8px;border:1.5px solid var(--line-2);background:#fff;font:600 12.5px Archivo,sans-serif;min-height:36px;padding:7px 14px;transition:background-color .12s ease-out,border-color .12s ease-out,color .12s ease-out}
+.btn:hover{border-color:var(--teal2);color:var(--teal);transform:none}
+.btn.dark{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.dark:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{background:#fff}
+.btn.small{min-height:32px;padding:5px 11px;font-size:12px}
+.btn.danger{color:var(--miss);border-color:#E8C8C2}
+.btn.danger:hover{background:var(--miss-bg);color:var(--miss)}
+.in{border:1.5px solid var(--line-2);background:#FAF9F5;border-radius:9px;font:400 13.5px Archivo,sans-serif}
+.in:focus{border-color:var(--teal2)}
+.check input{accent-color:var(--teal)}
+.progress i{background:var(--teal)}
+.hist .f a,.note a,.dlg a{color:var(--teal)}
+.hist .f a:hover,.note a:hover,.dlg a:hover{color:var(--accent)}
+
+/* Lista de programas */
+.rail{background:#FBFAF6}
+.rail h2{font:600 10.5px/1 var(--mono);letter-spacing:.14em;color:var(--ink-3)}
+.prog:hover{background:var(--paper-2)}
+.prog .n{font-size:13.5px}
+.prog .pc{font:600 11px/1 var(--mono)}
+.prog .bar i{background:var(--teal)}
+.prog[aria-current="page"]{background:var(--teal);color:#fff}
+.prog[aria-current="page"] .pc{color:rgba(255,255,255,.75)}
+.prog[aria-current="page"] .bar{background:rgba(255,255,255,.25)}
+.prog[aria-current="page"] .bar i{background:#fff}
+
+/* Encabezados: Archivo ancho y compacto, como los catálogos del portal */
+.kicker{font:600 11px/1 var(--mono);letter-spacing:.14em;color:var(--accent)}
+.kicker .dot{background:var(--accent)}
+.ptitle,.ov-title{font:800 clamp(32px,4.6vw,62px)/1.02 var(--sans);font-stretch:108%;letter-spacing:-.035em;max-width:19ch;color:var(--ink)}
+.ptitle em,.ov-title em{font-style:normal;color:var(--teal)}
+.big .num{font:800 clamp(52px,7vw,104px)/.85 var(--sans);font-stretch:108%;letter-spacing:-.05em;color:var(--teal)}
+.big .num small{color:var(--ink-3)}
+.lede{color:var(--ink-2);font-size:16.5px}
+.kpis{border-top:2px solid var(--ink)}
+.kpi .v{font:800 clamp(36px,4.4vw,58px)/1 var(--sans);font-stretch:108%;letter-spacing:-.04em}
+.kpi .l{font:400 12.5px/1.5 var(--sans);color:var(--ink-2)}
+.ovrow .t{font:700 clamp(16px,1.4vw,19px)/1.25 var(--sans);letter-spacing:-.012em}
+.ovrow .r{font:600 18px/1 var(--mono)}
+.ovrow .r small{font:500 10.5px/1 var(--mono)}
+
+/* Filtros */
+.seg{background:var(--paper-2)}
+.seg button{font:600 12.5px Archivo,sans-serif}
+.chip{border:1.5px solid var(--line-2);background:#fff;font:600 12px Archivo,sans-serif}
+.chip:hover{border-color:var(--teal2)}
+.chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:rgba(255,255,255,.82)}
+.chip[aria-pressed="true"] b{color:#fff}
+
+/* Plan de estudios */
+.sem-h .s{font:800 40px/1 var(--sans);font-stretch:108%;letter-spacing:-.04em;color:var(--teal)}
+.sem-h .s.long{font-size:26px}
+.sem-h .t{font:600 10.5px/1 var(--mono);letter-spacing:.14em;color:var(--ink-3)}
+.card{border-radius:var(--r)}
+.card .nm{font:700 16.5px/1.3 var(--sans);letter-spacing:-.01em}
+.card:hover{transform:none;border-color:var(--teal2);box-shadow:0 10px 24px -18px rgba(58,68,80,.45)}
+.card.nodoc{background:#FBFAF6}
+.pill{font:600 11px Archivo,sans-serif;letter-spacing:.02em}
+
+/* Panel lateral y diálogos */
+.dh h3,.dlg h3,.empty-state h3{font:800 24px/1.15 var(--sans);letter-spacing:-.02em}
+.sec h4{font:600 10.5px/1 var(--mono);letter-spacing:.14em}
+.yr .y,.hist .v{font:600 16px/1 var(--mono)}
+.drop b{font:700 15.5px/1.2 var(--sans)}
+.drop:hover,.drop.over{border-color:var(--teal2);background:#fff}
+.opt{font:600 12px Archivo,sans-serif}
+.current{background:#fff}
+.current .ic{font-family:var(--mono)}
+.toast{border-radius:10px;font:600 13px Archivo,sans-serif}
+.toast:not(.bad){background:var(--ok)}
+footer{font:400 12px/1.6 var(--mono)}
+
+@media (max-width:900px){
+  /* En teléfono la cabecera no queda fija (la lista lateral no existe aquí) y cabe en dos líneas. */
+  .cabeza{position:relative;top:auto;gap:8px 12px}
+  .cabeza .miga{border-left:0;padding-left:0}
+  .cabeza .acciones{margin-left:auto}
+}
+@media (max-width:520px){
+  .cabeza .logo{display:none}
+  .cabeza .titulo{flex-basis:100%;order:3}
+  .cabeza .miga{order:2;margin-left:auto}
+}

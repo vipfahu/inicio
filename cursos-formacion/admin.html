@@ -1107,7 +1107,7 @@ class Component extends DCLogic {
 
   // ---- Accesos por plataforma (migracion-accesos.sql) ----
   PLATAFORMA = "cursos";
-  PLATS = [["normativa","Normativa"],["cursos","Cursos"],["trayectorias","Trayectorias"],["grupos","Grupos"],["comisiones","Comisiones"]];
+  PLATS = [["normativa","Normativa"],["cursos","Cursos"],["trayectorias","Trayectorias"],["grupos","Grupos"],["comisiones","Comisiones"],["asignaturas","Asignaturas"]];
   NIVELES = [["ninguno","Sin acceso"],["consulta","Consulta"],["edicion","Edición"],["administracion","Administración"]];
   // Devuelve el perfil con el rol EFECTIVO en esta plataforma; null si no tiene acceso.
   async resolverAcceso(perfil) {

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programas de asignatura · Postgrado FAHU</title>
+<script src="../comun/vista.js?v=20261202d" data-par="/programas-asignatura/index-original.html"></script>
+<meta name="description" content="Planes de estudio de los programas de postgrado de la Facultad de Humanidades USACH, con el programa de cada asignatura y su vigencia por año.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css?v=20261220">
+<link rel="stylesheet" href="actual.css?v=20261220c">
+<link rel="stylesheet" href="../comun/oficio.css?v=20261202">
+</head>
+<body>
+<header class="cabeza">
+  <div class="izq">
+    <a class="volver" href="/" title="Volver al portal Gestión de Información VIP"><span aria-hidden="true">←</span>Portal</a>
+    <a class="logo" href="/" title="Ir al portal Gestión de Información VIP"><img src="assets/logo-fahu.png" alt="Facultad de Humanidades · Universidad de Santiago de Chile"></a>
+    <span class="titulo">Programas de asignatura</span>
+    <a class="miga" href="../normativa-postgrados/index.html" title="Volver a Normativa Postgrados">Normativa Postgrados</a>
+  </div>
+  <div class="acciones">
+    <div class="who" id="who"></div>
+    <button class="btn small" id="authBtn">Ingresar para editar</button>
+  </div>
+</header>
+
+<div class="mobile-pick"><label class="sr" for="mpick">Programa</label><select id="mpick" class="in"></select></div>
+
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Programas de postgrado">
+    <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+  </nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<footer>
+  <span>Vicedecanato de Investigación y Postgrado · Facultad de Humanidades · Universidad de Santiago de Chile</span>
+  <span id="foot-upd"></span>
+</footer>
+
+<!-- Panel de asignatura -->
+<div id="drawerWrap">
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle"></aside>
+</div>
+
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="app.js?v=20261220b"></script>
+</body>
+</html>

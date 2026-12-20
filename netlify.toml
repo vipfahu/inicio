@@ -129,6 +129,17 @@
   to = "/comisiones-evaluacion/index.html"
   status = 301
 
+# Programas de asignatura de los postgrados (acceso desde Normativa)
+[[redirects]]
+  from = "/asignaturas"
+  to = "/programas-asignatura/index.html"
+  status = 301
+
+[[redirects]]
+  from = "/programas-asignatura"
+  to = "/programas-asignatura/index.html"
+  status = 301
+
 # Migraciones SQL: viven en el repo como registro, no se publican
 [[redirects]]
   from = "/supabase/*"

@@ -1,0 +1,529 @@
+// Programas de asignatura · portal Gestión de Información VIP (FAHU USACH).
+// Código común a las dos vistas: index.html (actual) e index-original.html (primera versión). Solo cambian los estilos y la
+// cabecera; toda corrección funcional se hace aquí una sola vez.
+// Datos: proyecto Supabase compartido del portal. Tablas pa_*, bucket «asignaturas», plataforma «asignaturas» en la matriz de
+// accesos. La sesión es la misma del resto del portal (mismo sitio): quien ya ingresó a un panel no necesita volver a hacerlo.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "../normativa-postgrados/data/supabase/config.js";
+import { conReintento } from "../comun/vip.js?v=20261120";
+
+const PLATAFORMA = "asignaturas";
+const BUCKET = "asignaturas";
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, detectSessionInUrl: true } });
+
+const S = { programas:[], asig:[], docs:[], revs:[], autores:new Map(), user:null, editor:false, year:null, filter:"all", route:null, open:null };
+const ESTADOS = {
+  vigente:{ cls:"ok", label:"Vigente", long:"Programa vigente" },
+  por_confirmar:{ cls:"wait", label:"Por confirmar", long:"Confirmar vigencia" },
+  falta:{ cls:"miss", label:"Falta", long:"Falta programa" }
+};
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim().toLowerCase();
+const thisYear = new Date().getFullYear();
+const icDoc = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>`;
+const icNo = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.5"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/></svg>`;
+const icX = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+const icUp = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>`;
+
+function toast(msg, bad=false){
+  const t = $("#toast"); t.textContent = msg; t.classList.toggle("bad", bad); t.classList.add("on");
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("on"), 3600);
+}
+function fmtSize(n){ if(!n) return ""; return n > 1048576 ? (n/1048576).toFixed(1)+" MB" : Math.max(1,Math.round(n/1024))+" KB"; }
+function fmtDate(d){ return new Date(d).toLocaleDateString("es-CL",{day:"numeric",month:"short",year:"numeric"}); }
+function ext(name){ const m = /\.([a-z0-9]+)$/i.exec(name||""); return m ? m[1].toUpperCase() : "DOC"; }
+function publicUrl(path){ return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl; }
+function slug(s){ return norm(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60) || "archivo"; }
+
+/* ——— Datos ——— */
+async function load(){
+  const [p,a,d,r] = await conReintento(() => Promise.all([
+    sb.from("cf_programas").select("id,nombre,unidad,activo").eq("activo",true).order("nombre"),
+    sb.from("pa_asignaturas").select("id,programa,semestre,orden,nombre,codigo,caracter").order("orden").order("id"),
+    sb.from("pa_documentos").select("id,asignatura,version_anio,ruta,archivo,tamano,actual,nota,subido_en").order("subido_en",{ascending:false}),
+    sb.from("pa_revisiones").select("asignatura,anio,estado,nota")
+  ]));
+  const e = p.error||a.error||d.error||r.error; if(e) throw e;
+  S.programas = p.data; S.asig = a.data; S.docs = d.data; S.revs = r.data;
+  await loadAutores();
+}
+// Los correos no son legibles en las tablas: solo quien edita los obtiene, por función.
+async function loadAutores(){
+  S.autores = new Map();
+  if(!S.editor) return;
+  const { data, error } = await sb.rpc("pa_autores");
+  if(error){ console.error(error); return; }
+  S.autores = new Map(data.map(x => [x.documento, x.correo]));
+}
+const asigDe = pid => S.asig.filter(x => x.programa === pid);
+const docActual = aid => S.docs.find(x => x.asignatura === aid && x.actual);
+const docsDe = aid => S.docs.filter(x => x.asignatura === aid);
+const revDe = (aid, y) => S.revs.find(x => x.asignatura === aid && x.anio === y);
+function estado(aid, y){
+  const r = revDe(aid, y); if(r) return r.estado;
+  const d = docActual(aid);
+  if(!d) return "falta";
+  return d.version_anio >= y ? "vigente" : "por_confirmar";
+}
+function years(){
+  const set = new Set([thisYear, ...S.revs.map(r=>r.anio)]);
+  if(S.extraYear) set.add(S.extraYear);
+  return [...set].sort((a,b)=>a-b);
+}
+function stats(pid, y){
+  const list = asigDe(pid);
+  const s = { n:list.length, doc:0, vigente:0, por_confirmar:0, falta:0 };
+  list.forEach(a => { if(docActual(a.id)) s.doc++; s[estado(a.id,y)]++; });
+  return s;
+}
+function tipo(nombre){ return /^doctorado/i.test(nombre) ? "Doctorados" : "Magíster"; }
+function prettyTitle(nombre){
+  // "Doctorado en Historia" -> "Doctorado en <em>Historia</em>"
+  const m = /^(Doctorado|Magíster)\s+(en\s+)(.*)$/i.exec(nombre);
+  return m ? `${esc(m[1])} ${esc(m[2])}<em>${esc(m[3])}</em>` : esc(nombre);
+}
+function lines(html){ return html; }
+
+/* ——— Rail ——— */
+function renderRail(){
+  const y = S.year;
+  const groups = { "Doctorados":[], "Magíster":[] };
+  S.programas.forEach(p => groups[tipo(p.nombre)].push(p));
+  let h = `<button class="prog home" data-go="" ${!S.route?'aria-current="page"':''}><span class="n">Vista general</span><span class="pc">${S.programas.length}</span></button>`;
+  for(const [g, list] of Object.entries(groups)){
+    if(!list.length) continue;
+    h += `<h2>${g}</h2>`;
+    list.forEach(p => {
+      const s = stats(p.id, y);
+      const pc = s.n ? Math.round(100*s.doc/s.n) : null;
+      h += `<button class="prog" data-go="${p.id}" ${S.route===p.id?'aria-current="page"':''} title="${esc(p.nombre)}">
+        <span class="n">${esc(p.nombre.replace(/^(Doctorado|Magíster) en /,""))}</span>
+        <span class="pc">${pc===null?"—":pc+"%"}</span>
+        <span class="bar"><i style="--p:${(pc??0)/100}"></i></span></button>`;
+    });
+  }
+  $("#rail").innerHTML = h;
+  $("#mpick").innerHTML = `<option value="">Vista general</option>` + S.programas.map(p=>`<option value="${p.id}" ${S.route===p.id?"selected":""}>${esc(p.nombre)}</option>`).join("");
+}
+$("#rail").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if(b) go(b.dataset.go); });
+$("#mpick").addEventListener("change", e => go(e.target.value));
+function go(id){ location.hash = id ? "p/"+id : ""; }
+
+/* ——— Vista general ——— */
+function renderOverview(){
+  const y = S.year;
+  const all = S.programas.map(p => ({ p, s:stats(p.id, y) }));
+  const tot = all.reduce((t,{s}) => (t.n+=s.n, t.doc+=s.doc, t.vigente+=s.vigente, t.falta+=s.falta, t.por_confirmar+=s.por_confirmar, t), {n:0,doc:0,vigente:0,falta:0,por_confirmar:0});
+  const withData = all.filter(x=>x.s.n).length;
+  $("#main").innerHTML = `
+    <div class="kicker rv"><span class="dot"></span>Facultad de Humanidades · ${S.programas.length} programas de postgrado</div>
+    <h1 class="ov-title"><span class="ln"><span style="--i:0">Los planes,</span></span><span class="ln"><span style="--i:1"><em>ramo por ramo.</em></span></span></h1>
+    <p class="lede rv" style="--i:4">Cada programa de postgrado muestra su plan de estudios y el programa de asignatura asociado a cada ramo: cuáles están vigentes, cuáles hay que confirmar y cuáles faltan.</p>
+    <div class="toolbar rv" style="--i:5">${yearSeg()}<span class="note">Estado de revisión para el año seleccionado</span></div>
+    <div class="kpis rv" style="--i:6">
+      <div class="kpi"><div class="v">${tot.n}</div><div class="l">asignaturas registradas en ${withData} de ${S.programas.length} programas</div></div>
+      <div class="kpi"><div class="v">${tot.doc}</div><div class="l">con programa de asignatura asociado</div></div>
+      <div class="kpi"><div class="v">${tot.vigente}</div><div class="l">vigentes para ${y}</div></div>
+      <div class="kpi"><div class="v">${tot.falta + tot.por_confirmar}</div><div class="l">pendientes en ${y} (${tot.por_confirmar} por confirmar, ${tot.falta} faltan)</div></div>
+    </div>
+    <div class="ovlist">${all.map(({p,s},i) => `
+      <a class="ovrow rv ${s.n?"":"nodata"}" style="--i:${7+i*.5}" href="#p/${p.id}">
+        <div><div class="t">${esc(p.nombre)}</div><div class="u">${esc(p.unidad||"")}</div></div>
+        <div class="stack" title="${s.vigente} vigentes · ${s.por_confirmar} por confirmar · ${s.falta} faltan">${s.n?`<i class="ok" style="width:${100*s.vigente/s.n}%"></i><i class="wait" style="width:${100*s.por_confirmar/s.n}%"></i><i class="miss" style="width:${100*s.falta/s.n}%"></i>`:""}</div>
+        <div class="r">${s.n?`${s.doc}/${s.n}`:"—"}<small>${s.n?"con documento":"sin plan cargado"}</small></div>
+      </a>`).join("")}
+    </div>`;
+  bindYear();
+}
+function yearSeg(){
+  return `<div class="seg" role="group" aria-label="Año">${years().map(y=>`<button data-y="${y}" aria-pressed="${y===S.year}">${y}</button>`).join("")}${S.editor?`<button data-y="add" title="Agregar año" aria-label="Agregar año">+</button>`:""}</div>`;
+}
+function bindYear(){
+  $("#main").querySelectorAll("[data-y]").forEach(b => b.onclick = () => {
+    if(b.dataset.y === "add"){ S.extraYear = Math.max(...years())+1; S.year = S.extraYear; }
+    else S.year = +b.dataset.y;
+    render();
+  });
+}
+
+/* ——— Vista de programa ——— */
+function renderProgram(pid){
+  const p = S.programas.find(x=>x.id===pid);
+  if(!p){ go(""); return; }
+  const y = S.year, s = stats(pid, y), list = asigDe(pid);
+  const filt = S.filter;
+  const groups = [];
+  list.forEach(a => { const k = (a.semestre||"").trim() || "—"; let g = groups.find(x=>x.k===k); if(!g) groups.push(g={k,items:[]}); g.items.push(a); });
+  const visible = a => {
+    const e = estado(a.id,y), d = !!docActual(a.id);
+    return filt==="all" || (filt==="doc"&&d) || (filt==="nodoc"&&!d) || filt===e;
+  };
+  const chip = (k, label, n, sw) => `<button class="chip" data-f="${k}" aria-pressed="${filt===k}"><span class="sw ${sw}"></span>${label} <b>${n}</b></button>`;
+  $("#main").innerHTML = `
+    <section class="hero">
+      <div>
+        <div class="kicker rv"><span class="dot"></span>${esc(p.unidad||"Facultad de Humanidades")}</div>
+        <h1 class="ptitle"><span class="ln"><span style="--i:0">${prettyTitle(p.nombre)}</span></span></h1>
+      </div>
+      ${s.n?`<div class="big rv" style="--i:3"><div class="num">${s.doc}<small>/${s.n}</small></div><div class="lbl">asignaturas con programa asociado</div></div>`:""}
+    </section>
+    ${s.n ? `
+    <div class="toolbar rv" style="--i:4">
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${yearSeg()}
+        <div class="legend" role="group" aria-label="Filtrar asignaturas">
+          ${chip("all","Todas",s.n,"")}
+          ${chip("vigente","Vigentes",s.vigente,"ok")}
+          ${chip("por_confirmar","Por confirmar",s.por_confirmar,"wait")}
+          ${chip("falta","Faltan",s.falta,"miss")}
+          ${chip("doc","Con documento",s.doc,"doc")}
+          ${chip("nodoc","Sin documento",s.n-s.doc,"nodoc")}
+        </div>
+      </div>
+      ${S.editor?`<div class="actions"><button class="btn small ghost" id="impBtn">Importar matriz</button><button class="btn small dark" id="addBtn">Agregar asignatura</button></div>`:""}
+    </div>
+    <div class="plan">${groups.map((g,gi) => {
+      const items = g.items.filter(visible);
+      return `<div class="sem ${items.length?"":"empty"} rv" style="--i:${5+gi*.6}">
+        <div class="sem-h"><div class="t">Semestre</div><div class="s${g.k.length>2?" long":""}">${esc(g.k)}</div></div>
+        <div class="cards">${items.map(a => card(a,y)).join("")}</div></div>`;
+    }).join("")}</div>
+    ${groups.every(g=>!g.items.some(visible))?`<p class="note" style="padding:24px 0">Ninguna asignatura coincide con este filtro.</p>`:""}
+    ` : `
+    <div class="empty-state rv" style="--i:3">
+      <h3>Este plan aún no está cargado</h3>
+      <p>${S.editor?"Agrega las asignaturas una a una o importa la matriz del programa (Excel con columnas Semestre, Asignatura y un año por columna).":"Cuando la coordinación del programa cargue su plan de estudios, sus asignaturas aparecerán aquí."}</p>
+      ${S.editor?`<div class="actions" style="justify-content:center"><button class="btn" id="impBtn">Importar matriz</button><button class="btn dark" id="addBtn">Agregar asignatura</button></div>`:""}
+    </div>`}`;
+  bindYear();
+  $("#main").querySelectorAll("[data-f]").forEach(b => b.onclick = () => { S.filter = b.dataset.f; renderProgram(pid); });
+  $("#main").querySelectorAll("[data-a]").forEach(b => b.onclick = () => openDrawer(+b.dataset.a));
+  $("#addBtn")?.addEventListener("click", () => editAsig(null, pid));
+  $("#impBtn")?.addEventListener("click", () => importDlg(pid));
+}
+function card(a, y){
+  const d = docActual(a.id), e = ESTADOS[estado(a.id,y)];
+  return `<button class="card ${d?"":"nodoc"}" data-a="${a.id}" style="--st:var(--${e.cls})">
+    <span class="nm">${esc(a.nombre)}</span>
+    <span class="meta">
+      ${d?`<span class="doc">${icDoc}Programa ${d.version_anio} · ${ext(d.archivo)}</span>`:`<span class="doc none">${icNo}Sin documento</span>`}
+      <span class="pill ${e.cls}">${e.label} ${y}</span>
+    </span></button>`;
+}
+
+/* ——— Panel de asignatura ——— */
+function openDrawer(aid){
+  S.open = aid; renderDrawer();
+  document.body.classList.add("open"); $("#drawerWrap").classList.add("open");
+  setTimeout(()=>$("#drawer .x")?.focus(), 50);
+}
+function closeDrawer(){
+  S.open = null; document.body.classList.remove("open"); $("#drawerWrap").classList.remove("open");
+  const b = document.querySelector(`[data-a]:focus`) ; b?.blur();
+}
+$("#scrim").onclick = closeDrawer;
+document.addEventListener("keydown", e => { if(e.key==="Escape" && S.open && !$("#dlg").open) closeDrawer(); });
+
+function renderDrawer(){
+  const a = S.asig.find(x=>x.id===S.open); if(!a){ closeDrawer(); return; }
+  const p = S.programas.find(x=>x.id===a.programa);
+  const d = docActual(a.id), all = docsDe(a.id);
+  const ys = years();
+  $("#drawer").innerHTML = `
+    <div class="dh">
+      <div>
+        <div class="kicker">${esc(p?.nombre||"")} · Semestre ${esc(a.semestre||"—")}</div>
+        <h3 id="dTitle">${esc(a.nombre)}</h3>
+        ${a.codigo?`<div class="note" style="margin-top:6px">Código ${esc(a.codigo)}</div>`:""}
+      </div>
+      <button class="x" aria-label="Cerrar">${icX}</button>
+    </div>
+    <div class="db">
+      <section class="sec">
+        <h4>Programa de asignatura</h4>
+        ${d ? `<div class="current">
+            <div class="ic">${ext(d.archivo)}</div>
+            <div style="min-width:0"><div class="fn">${esc(d.archivo)}</div><div class="fm">Versión ${d.version_anio} · ${fmtSize(d.tamano)} · cargado el ${fmtDate(d.subido_en)}</div></div>
+            <div class="go"><a class="btn small" href="${esc(publicUrl(d.ruta))}" target="_blank" rel="noopener">Ver</a></div>
+          </div>
+          ${d.nota?`<p class="note" style="margin:10px 0 0">${esc(d.nota)}</p>`:""}`
+        : `<div class="nodoc-box">Esta asignatura aún no tiene un programa de asignatura asociado.</div>`}
+      </section>
+      ${S.editor?uploadForm(!!d):""}
+      <section class="sec">
+        <h4>Vigencia por año</h4>
+        <div class="years">${ys.map(y => {
+          const e = estado(a.id,y), r = revDe(a.id,y);
+          return `<div class="yr"><div class="y">${y}</div><div>
+            ${S.editor ? `<div class="opts">${Object.entries(ESTADOS).map(([k,v])=>`<button class="opt ${v.cls}" data-st="${k}" data-yr="${y}" aria-pressed="${e===k}">${v.label}</button>`).join("")}</div>`
+                       : `<span class="pill ${ESTADOS[e].cls}">${ESTADOS[e].long}</span>`}
+            ${r?.nota?`<div class="n">${esc(r.nota)}</div>`:(!r?`<div class="n">Sin revisión registrada; estado estimado según el documento.</div>`:"")}
+          </div></div>`;}).join("")}
+        </div>
+      </section>
+      ${all.length ? `<section class="sec"><h4>Historial de versiones</h4><ul class="hist">${all.map(x=>`
+        <li><span class="v">${x.version_anio}</span>
+          <span class="f"><a href="${esc(publicUrl(x.ruta))}" target="_blank" rel="noopener">${esc(x.archivo)}</a><small>${fmtDate(x.subido_en)}${S.editor&&S.autores.get(x.id)?" · "+esc(S.autores.get(x.id)):""}${x.nota?" · "+esc(x.nota):""}</small></span>
+          ${x.actual?`<span class="tag">Actual</span>`:(S.editor?`<button class="btn small ghost" data-restore="${x.id}">Usar esta</button>`:"")}
+          ${S.editor?`<button class="btn small ghost danger" data-del="${x.id}" aria-label="Eliminar versión ${x.version_anio}">Eliminar</button>`:""}
+        </li>`).join("")}</ul></section>`:""}
+      ${S.editor?`<section class="sec"><h4>Asignatura</h4><div class="actions"><button class="btn small" id="edA">Editar datos</button><button class="btn small ghost danger" id="delA">Eliminar asignatura</button></div></section>`:""}
+    </div>`;
+  const dr = $("#drawer");
+  $(".x", dr).onclick = closeDrawer;
+  dr.querySelectorAll("[data-st]").forEach(b => b.onclick = () => setEstado(a.id, +b.dataset.yr, b.dataset.st));
+  dr.querySelectorAll("[data-restore]").forEach(b => b.onclick = () => restoreDoc(+b.dataset.restore));
+  dr.querySelectorAll("[data-del]").forEach(b => b.onclick = () => deleteDoc(+b.dataset.del));
+  $("#edA", dr)?.addEventListener("click", () => editAsig(a, a.programa));
+  $("#delA", dr)?.addEventListener("click", () => deleteAsig(a));
+  if(S.editor) bindUpload(a);
+}
+function uploadForm(replace){
+  return `<section class="sec"><h4>${replace?"Reemplazar programa":"Cargar programa"}</h4>
+    <form class="form" id="upForm">
+      <label class="drop" id="drop" for="upFile"><b>${replace?"Sube la nueva versión":"Sube el programa de asignatura"}</b><span>PDF o Word, hasta 20 MB. Arrastra el archivo o haz clic.</span><div class="picked" id="picked"></div></label>
+      <input type="file" id="upFile" accept=".pdf,.doc,.docx,application/pdf" class="sr">
+      <div class="row2">
+        <label class="f">Año de la versión<input class="in" type="number" id="upYear" min="1990" max="2100" value="${S.year}"></label>
+        <label class="f">Nota (opcional)<input class="in" type="text" id="upNote" placeholder="p. ej. aprobado por comité"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="upMark" checked> Marcar como vigente para ${S.year}</label>
+      ${replace?`<p class="note" style="margin:0">La versión actual queda en el historial; no se borra.</p>`:""}
+      <div id="upProg"></div>
+      <div><button class="btn dark" id="upGo" disabled>${icUp}${replace?"Reemplazar":"Cargar"}</button></div>
+    </form></section>`;
+}
+function bindUpload(a){
+  const f = $("#upFile"), drop = $("#drop"), go = $("#upGo");
+  let file = null;
+  const pick = x => { file = x; $("#picked").textContent = x ? `${x.name} · ${fmtSize(x.size)}` : ""; go.disabled = !x; };
+  f.onchange = () => pick(f.files[0]);
+  ["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", e => { const x = e.dataTransfer.files[0]; if(x) pick(x); });
+  $("#upForm").onsubmit = async e => {
+    e.preventDefault(); if(!file) return;
+    if(file.size > 20*1024*1024){ toast("El archivo supera 20 MB.", true); return; }
+    const vy = +$("#upYear").value || S.year;
+    go.disabled = true; $("#upProg").innerHTML = `<div class="progress"><i></i></div>`;
+    const path = `${a.programa}/${a.id}/${vy}-${Date.now()}-${slug(file.name.replace(/\.[^.]+$/,""))}.${ext(file.name).toLowerCase()}`;
+    try{
+      const up = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined, upsert:false });
+      if(up.error) throw up.error;
+      const ins = await sb.from("pa_documentos").insert({ asignatura:a.id, version_anio:vy, ruta:path, archivo:file.name, tamano:file.size, actual:true, nota:$("#upNote").value.trim()||null });
+      if(ins.error){ await sb.storage.from(BUCKET).remove([path]); throw ins.error; }
+      if($("#upMark").checked){
+        const r = await sb.from("pa_revisiones").upsert({ asignatura:a.id, anio:S.year, estado:"vigente", nota:`Programa ${vy} cargado.` });
+        if(r.error) throw r.error;
+      }
+      await refresh(); toast("Programa cargado.");
+    }catch(err){ console.error(err); toast("No se pudo cargar: "+(err.message||err), true); go.disabled = false; $("#upProg").innerHTML = ""; }
+  };
+}
+async function setEstado(aid, y, st){
+  const prev = revDe(aid,y);
+  const r = await sb.from("pa_revisiones").upsert({ asignatura:aid, anio:y, estado:st, nota: prev?.estado===st ? prev.nota : null });
+  if(r.error){ toast("No se pudo guardar: "+r.error.message, true); return; }
+  await refresh(); toast(`${y}: ${ESTADOS[st].long.toLowerCase()}.`);
+}
+async function restoreDoc(id){
+  const r = await sb.from("pa_documentos").update({ actual:true }).eq("id", id);
+  if(r.error){ toast(r.error.message, true); return; }
+  await refresh(); toast("Versión marcada como actual.");
+}
+async function deleteDoc(id){
+  const d = S.docs.find(x=>x.id===id); if(!d) return;
+  if(!(await confirmDlg("Eliminar versión", `Se eliminará el archivo «${d.archivo}» (versión ${d.version_anio}). Esta acción no se puede deshacer.`, "Eliminar"))) return;
+  const r = await sb.from("pa_documentos").delete().eq("id", id);
+  if(r.error){ toast(r.error.message, true); return; }
+  await sb.storage.from(BUCKET).remove([d.ruta]);
+  if(d.actual){ const next = docsDe(d.asignatura).find(x=>x.id!==id); if(next) await sb.from("pa_documentos").update({actual:true}).eq("id", next.id); }
+  await refresh(); toast("Versión eliminada.");
+}
+
+/* ——— Asignaturas: crear, editar, eliminar ——— */
+function editAsig(a, pid){
+  const list = asigDe(pid);
+  dlg(`<h3>${a?"Editar asignatura":"Nueva asignatura"}</h3>
+    <p class="s">${esc(S.programas.find(x=>x.id===pid)?.nombre||"")}</p>
+    <form class="form" id="aForm">
+      <label class="f">Nombre<input class="in" name="nombre" required value="${esc(a?.nombre||"")}"></label>
+      <div class="row2">
+        <label class="f">Semestre<input class="in" name="semestre" placeholder="1, 2, 3 ó 4…" value="${esc(a?.semestre||"")}"></label>
+        <label class="f">Orden<input class="in" name="orden" type="number" value="${a?.orden ?? (Math.max(0,...list.map(x=>x.orden))+1)}"></label>
+      </div>
+      <div class="row2">
+        <label class="f">Código (opcional)<input class="in" name="codigo" value="${esc(a?.codigo||"")}"></label>
+        <label class="f">Carácter<select class="in" name="caracter">${["obligatoria","electiva","optativa"].map(c=>`<option ${a?.caracter===c?"selected":""}>${c}</option>`).join("")}</select></label>
+      </div>
+      <p class="err" id="aErr"></p>
+      <div class="foot"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn dark">Guardar</button></div>
+    </form>`);
+  $("#aForm").onsubmit = async e => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(e.target));
+    const row = { nombre:fd.nombre.trim(), semestre:fd.semestre.trim(), orden:+fd.orden||0, codigo:fd.codigo.trim()||null, caracter:fd.caracter };
+    const r = a ? await sb.from("pa_asignaturas").update(row).eq("id",a.id) : await sb.from("pa_asignaturas").insert({ ...row, programa:pid });
+    if(r.error){ $("#aErr").textContent = r.error.message; return; }
+    $("#dlg").close(); await refresh(); toast(a?"Asignatura actualizada.":"Asignatura agregada.");
+  };
+}
+async function deleteAsig(a){
+  const n = docsDe(a.id).length;
+  if(!(await confirmDlg("Eliminar asignatura", `Se eliminará «${a.nombre}» del plan${n?` junto con ${n} documento${n>1?"s":""} asociado${n>1?"s":""}`:""}. Esta acción no se puede deshacer.`, "Eliminar"))) return;
+  const paths = docsDe(a.id).map(d=>d.ruta);
+  const r = await sb.from("pa_asignaturas").delete().eq("id", a.id);
+  if(r.error){ toast(r.error.message, true); return; }
+  if(paths.length) await sb.storage.from(BUCKET).remove(paths);
+  closeDrawer(); await refresh(); toast("Asignatura eliminada.");
+}
+
+/* ——— Importar matriz Excel ——— */
+function mapEstado(txt){
+  const t = norm(txt); if(!t) return null;
+  if(/^ok\b|^vigente|^si\b|^aprobad/.test(t)) return "vigente";
+  if(/confirmar/.test(t)) return "por_confirmar";
+  if(/enviar|falta|pendiente|no hay/.test(t)) return "falta";
+  return "por_confirmar";
+}
+function importDlg(pid){
+  dlg(`<h3>Importar matriz</h3>
+    <p class="s">Excel o CSV con una fila por asignatura: columnas <b>Semestre</b>, <b>Asignatura</b> y una columna por año (2025, 2026…) con el estado. «Ok» se lee como vigente, «Confirmar…» como por confirmar y «Enviar…» como falta. Las asignaturas que ya existen se actualizan por nombre.</p>
+    <label class="drop" for="impFile"><b>Elegir archivo</b><span>.xlsx, .xls o .csv</span><div class="picked" id="impPicked"></div></label>
+    <input type="file" id="impFile" class="sr" accept=".xlsx,.xls,.csv">
+    <div id="impPrev" style="margin-top:14px"></div><p class="err" id="impErr"></p>
+    <div class="foot"><button class="btn ghost" data-close>Cancelar</button><button class="btn dark" id="impGo" disabled>Importar</button></div>`);
+  let rows = null;
+  $("#impFile").onchange = async e => {
+    const file = e.target.files[0]; if(!file) return;
+    $("#impPicked").textContent = file.name; $("#impErr").textContent = "";
+    try{
+      const XLSX = await import("https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs");
+      const wb = XLSX.read(await file.arrayBuffer());
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const raw = XLSX.utils.sheet_to_json(ws, { header:1, defval:"", raw:false });
+      const hi = raw.findIndex(r => r.some(c => /asignatura|ramo|curso/i.test(c)));
+      if(hi < 0) throw new Error("No encontré una columna «Asignatura».");
+      const head = raw[hi].map(c => String(c).trim());
+      const cN = head.findIndex(c => /asignatura|ramo|curso/i.test(c));
+      const cS = head.findIndex(c => /semestre/i.test(c));
+      const cY = head.map((c,i) => [i, /^(19|20)\d{2}$/.test(c) ? +c : null]).filter(x => x[1]);
+      rows = raw.slice(hi+1).filter(r => String(r[cN]||"").trim()).map((r,i) => ({
+        orden:i+1, nombre:String(r[cN]).replace(/\s+/g," ").trim(), semestre: cS>=0 ? String(r[cS]).replace(/\u00a0/g," ").trim() : "",
+        anios: cY.map(([ci,y]) => ({ anio:y, estado:mapEstado(r[ci]), texto:String(r[ci]).replace(/\u00a0/g," ").trim() })).filter(x=>x.estado)
+      }));
+      if(!rows.length) throw new Error("La planilla no tiene filas con asignaturas.");
+      const ex = new Set(asigDe(pid).map(a=>norm(a.nombre)));
+      $("#impPrev").innerHTML = `<div class="prev"><table><tr><th>Sem.</th><th>Asignatura</th>${cY.map(([,y])=>`<th>${y}</th>`).join("")}</tr>${rows.map(r=>`<tr><td>${esc(r.semestre)}</td><td>${esc(r.nombre)}${ex.has(norm(r.nombre))?` <span class="note">(actualiza)</span>`:""}</td>${cY.map(([,y])=>{const a=r.anios.find(x=>x.anio===y);return `<td>${a?`<span class="pill ${ESTADOS[a.estado].cls}">${ESTADOS[a.estado].label}</span>`:"—"}</td>`;}).join("")}</tr>`).join("")}</table></div>
+        <p class="note">${rows.length} asignaturas · ${rows.filter(r=>ex.has(norm(r.nombre))).length} ya existen.</p>`;
+      $("#impGo").disabled = false;
+    }catch(err){ $("#impErr").textContent = err.message || String(err); rows = null; $("#impGo").disabled = true; }
+  };
+  $("#impGo").onclick = async () => {
+    if(!rows) return; $("#impGo").disabled = true; $("#impGo").textContent = "Importando…";
+    try{
+      const exist = new Map(asigDe(pid).map(a=>[norm(a.nombre), a]));
+      for(const r of rows){
+        let id = exist.get(norm(r.nombre))?.id;
+        if(id){ const u = await sb.from("pa_asignaturas").update({ semestre:r.semestre, orden:r.orden }).eq("id",id); if(u.error) throw u.error; }
+        else { const ins = await sb.from("pa_asignaturas").insert({ programa:pid, nombre:r.nombre, semestre:r.semestre, orden:r.orden }).select("id").single(); if(ins.error) throw ins.error; id = ins.data.id; }
+        if(r.anios.length){
+          const up = await sb.from("pa_revisiones").upsert(r.anios.map(a => ({ asignatura:id, anio:a.anio, estado:a.estado, nota:a.estado==="vigente"?null:a.texto })));
+          if(up.error) throw up.error;
+        }
+      }
+      $("#dlg").close(); await refresh(); toast(`Matriz importada: ${rows.length} asignaturas.`);
+    }catch(err){ $("#impErr").textContent = err.message; $("#impGo").disabled = false; $("#impGo").textContent = "Importar"; await refresh(); }
+  };
+}
+
+/* ——— Diálogos ——— */
+function dlg(html){
+  const d = $("#dlg"); $("#dlgBody").innerHTML = html;
+  d.querySelectorAll("[data-close]").forEach(b => b.onclick = () => d.close());
+  if(!d.open) d.showModal();
+}
+function confirmDlg(title, text, ok){
+  return new Promise(res => {
+    dlg(`<h3>${esc(title)}</h3><p class="s">${esc(text)}</p><div class="foot"><button class="btn ghost" data-close>Cancelar</button><button class="btn dark" id="cOk">${esc(ok)}</button></div>`);
+    const d = $("#dlg"); let done = false;
+    $("#cOk").onclick = () => { done = true; d.close(); res(true); };
+    d.addEventListener("close", () => { if(!done) res(false); }, { once:true });
+  });
+}
+
+/* ——— Acceso ——— */
+function loginDlg(){
+  dlg(`<h3>Ingresar para editar</h3>
+    <p class="s">Usa tu cuenta del portal Gestión de Información VIP, la misma de los paneles de actualización. Solo editan las cuentas con acceso a «Asignaturas».</p>
+    <form class="form" id="lForm">
+      <label class="f">Correo<input class="in" type="email" name="email" autocomplete="username" required placeholder="nombre@usach.cl"></label>
+      <label class="f">Contraseña<input class="in" type="password" name="clave" autocomplete="current-password" required></label>
+      <p class="err" id="lErr"></p>
+      <p class="note" style="margin:0">¿Primera vez u olvidaste tu contraseña? Hazlo desde el <a href="../normativa-postgrados/admin.html">Panel de actualización</a> de Normativa.</p>
+      <div class="foot"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn dark" id="lGo">Entrar</button></div>
+    </form>`);
+  $("#lForm").onsubmit = async e => {
+    e.preventDefault();
+    $("#lGo").disabled = true; $("#lErr").textContent = "";
+    const { error } = await sb.auth.signInWithPassword({ email: e.target.email.value.trim().toLowerCase(), password: e.target.clave.value });
+    if(error){
+      $("#lGo").disabled = false;
+      $("#lErr").textContent = /invalid login credentials/i.test(error.message) ? "Correo o contraseña incorrectos."
+        : /rate limit|too many/i.test(error.message) ? "Demasiados intentos. Espera unos minutos." : error.message;
+      return;
+    }
+    $("#dlg").close();
+  };
+}
+$("#authBtn").onclick = async () => {
+  if(S.user){ await sb.auth.signOut(); toast("Sesión cerrada."); }
+  else loginDlg();
+};
+async function applySession(session){
+  S.user = session?.user || null;
+  S.editor = false;
+  if(S.user){
+    const { data } = await sb.rpc("puede_editar", { plat: PLATAFORMA });
+    S.editor = !!data;
+  }
+  await loadAutores();
+  $("#authBtn").textContent = S.user ? "Salir" : "Ingresar para editar";
+  $("#who").innerHTML = S.user ? `<em>${esc(S.user.email)}</em>${S.editor?"Edición habilitada":"Sin permiso de edición"}` : "";
+  if(S.user && !S.editor) toast("Tu cuenta no tiene permiso de edición en esta plataforma. Pídelo al Vicedecanato.", true);
+  render();
+}
+
+/* ——— Ciclo ——— */
+function route(){
+  const m = /^#p\/(\d+)/.exec(location.hash);
+  const r = m ? +m[1] : null;
+  if(r !== S.route){ S.filter = "all"; window.scrollTo({ top:0 }); }
+  S.route = r; render();
+}
+function render(){
+  if(!S.programas.length) return;
+  renderRail();
+  S.route ? renderProgram(S.route) : renderOverview();
+  if(S.open) renderDrawer();
+  const p = S.programas.find(x=>x.id===S.route);
+  document.title = (p ? p.nombre + " · " : "") + "Programas de asignatura · Postgrado FAHU";
+}
+async function refresh(){ await load(); render(); }
+window.addEventListener("hashchange", route);
+
+(async function init(){
+  try{
+    await load();
+    const ys = S.revs.map(r=>r.anio);
+    S.year = ys.length ? Math.max(...ys) : thisYear;
+    const m = /^#p\/(\d+)/.exec(location.hash); S.route = m ? +m[1] : null;
+    const { data } = await sb.auth.getSession();
+    await applySession(data.session);
+    sb.auth.onAuthStateChange((ev, session) => { if(ev==="SIGNED_IN"||ev==="SIGNED_OUT") applySession(session); });
+    $("#foot-upd").textContent = "Datos al " + new Date().toLocaleDateString("es-CL",{day:"numeric",month:"long",year:"numeric"});
+  }catch(err){
+    console.error(err);
+    $("#main").innerHTML = `<div class="empty-state"><h3>No se pudieron cargar los datos</h3><p>${esc(err.message||err)}</p><button class="btn" onclick="location.reload()">Reintentar</button></div>`;
+  }
+})();
