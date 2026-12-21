@@ -11,7 +11,7 @@ const PLATAFORMA = "asignaturas";
 const BUCKET = "asignaturas";
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, detectSessionInUrl: true } });
 
-const S = { programas:[], asig:[], docs:[], revs:[], autores:new Map(), user:null, editor:false, admin:false, progs:new Set(), year:null, filter:"all", route:null, open:null };
+const S = { programas:[], asig:[], docs:[], revs:[], autores:new Map(), user:null, editor:false, admin:false, progs:new Set(), year:null, filter:"all", route:null, open:null, orden:"nombre" };
 const ESTADOS = {
   vigente:{ cls:"ok", label:"Vigente", long:"Programa vigente" },
   por_confirmar:{ cls:"wait", label:"Por confirmar", long:"Confirmar vigencia" },
@@ -89,13 +89,59 @@ function prettyTitle(nombre){
 }
 function lines(html){ return html; }
 
+/* ——— Orden de los programas ———
+   Se aplica dentro de cada grupo (Doctorados / Magíster), nunca mezclándolos, en la lista lateral y en la vista general.
+   Los programas sin plan cargado van al final de los criterios que dependen del plan. La elección se recuerda en el navegador. */
+const ORDENES = [
+  ["nombre","Alfabético (A–Z)"],
+  ["nombre-desc","Alfabético (Z–A)"],
+  ["comp-desc","Más completos primero"],
+  ["comp-asc","Menos completos primero"],
+  ["sindoc","Más ramos sin documento"],
+  ["pend","Más pendientes del año"],
+  ["asig","Más asignaturas"]
+];
+function ordenGuardado(){ try{ const v = localStorage.getItem("pa_orden"); return ORDENES.some(o => o[0]===v) ? v : "nombre"; }catch{ return "nombre"; } }
+S.orden = ordenGuardado();
+function gruposOrdenados(){
+  const y = S.year, st = new Map(S.programas.map(p => [p.id, stats(p.id, y)]));
+  const nom = p => p.nombre.replace(/^(Doctorado|Magíster)\s+(en\s+)?/i, "");
+  const az = (a,b) => nom(a).localeCompare(nom(b), "es", { sensitivity:"base" });
+  const comp = p => { const s = st.get(p.id); return s.n ? s.doc/s.n : null; };
+  const o = S.orden;
+  const cmp = (a,b) => {
+    const sa = st.get(a.id), sb = st.get(b.id); let r = 0;
+    if(o==="nombre-desc") r = -az(a,b);
+    else if(o==="comp-desc" || o==="comp-asc"){
+      const ca = comp(a), cb = comp(b);
+      if(ca===null || cb===null) return ca===cb ? az(a,b) : ca===null ? 1 : -1;
+      r = o==="comp-desc" ? cb-ca : ca-cb;
+    }
+    else if(o==="sindoc") r = (sb.n-sb.doc) - (sa.n-sa.doc);
+    else if(o==="pend") r = (sb.falta+sb.por_confirmar) - (sa.falta+sa.por_confirmar);
+    else if(o==="asig") r = sb.n - sa.n;
+    return r || az(a,b);
+  };
+  const g = { "Doctorados":[], "Magíster":[] };
+  S.programas.forEach(p => g[tipo(p.nombre)].push(p));
+  return Object.entries(g).map(([k,l]) => [k, l.sort(cmp), st]);
+}
+function ordenSel(){
+  return `<label class="ordbar"><span>Ordenar programas</span><select id="ordSel" class="ordsel">${ORDENES.map(([k,t]) => `<option value="${k}" ${S.orden===k?"selected":""}>${t}</option>`).join("")}</select></label>`;
+}
+function bindOrden(){
+  $("#ordSel")?.addEventListener("change", e => {
+    S.orden = e.target.value; try{ localStorage.setItem("pa_orden", S.orden); }catch{}
+    render(); $("#ordSel")?.focus();
+  });
+}
+
 /* ——— Rail ——— */
 function renderRail(){
   const y = S.year;
-  const groups = { "Doctorados":[], "Magíster":[] };
-  S.programas.forEach(p => groups[tipo(p.nombre)].push(p));
+  const grupos = gruposOrdenados();
   let h = `<button class="prog home" data-go="" ${!S.route?'aria-current="page"':''}><span class="n">Vista general</span><span class="pc">${S.programas.length}</span></button>`;
-  for(const [g, list] of Object.entries(groups)){
+  for(const [g, list] of grupos){
     if(!list.length) continue;
     h += `<h2>${g}</h2>`;
     list.forEach(p => {
@@ -108,7 +154,7 @@ function renderRail(){
     });
   }
   $("#rail").innerHTML = h;
-  $("#mpick").innerHTML = `<option value="">Vista general</option>` + S.programas.map(p=>`<option value="${p.id}" ${S.route===p.id?"selected":""}>${esc(p.nombre)}</option>`).join("");
+  $("#mpick").innerHTML = `<option value="">Vista general</option>` + grupos.filter(([,l]) => l.length).map(([g,l]) => `<optgroup label="${g}">${l.map(p=>`<option value="${p.id}" ${S.route===p.id?"selected":""}>${esc(p.nombre)}</option>`).join("")}</optgroup>`).join("");
 }
 $("#rail").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if(b) go(b.dataset.go); });
 $("#mpick").addEventListener("change", e => go(e.target.value));
@@ -117,6 +163,7 @@ function go(id){ location.hash = id ? "p/"+id : ""; }
 /* ——— Vista general ——— */
 function renderOverview(){
   const y = S.year;
+  const grupos = gruposOrdenados();
   const all = S.programas.map(p => ({ p, s:stats(p.id, y) }));
   const tot = all.reduce((t,{s}) => (t.n+=s.n, t.doc+=s.doc, t.vigente+=s.vigente, t.falta+=s.falta, t.por_confirmar+=s.por_confirmar, t), {n:0,doc:0,vigente:0,falta:0,por_confirmar:0});
   const withData = all.filter(x=>x.s.n).length;
@@ -131,14 +178,15 @@ function renderOverview(){
       <div class="kpi"><div class="v">${tot.vigente}</div><div class="l">vigentes para ${y}</div></div>
       <div class="kpi"><div class="v">${tot.falta + tot.por_confirmar}</div><div class="l">pendientes en ${y} (${tot.por_confirmar} por confirmar, ${tot.falta} faltan)</div></div>
     </div>
-    <div class="ovlist">${all.map(({p,s},i) => `
-      <a class="ovrow rv ${s.n?"":"nodata"}" style="--i:${7+i*.5}" href="#p/${p.id}">
+    ${ordenSel()}
+    <div class="ovlist">${(() => { let n = 0; return grupos.filter(([,l]) => l.length).map(([g,l]) => `<h2 class="ovgrp rv" style="--i:${7+n*.5}">${g} <small>${l.length}</small></h2>` + l.map(p => { const s = grupos[0][2].get(p.id); return `
+      <a class="ovrow rv ${s.n?"":"nodata"}" style="--i:${7+(++n)*.5}" href="#p/${p.id}">
         <div><div class="t">${esc(p.nombre)}</div><div class="u">${esc(p.unidad||"")}</div></div>
         <div class="stack" title="${s.vigente} vigentes · ${s.por_confirmar} por confirmar · ${s.falta} faltan">${s.n?`<i class="ok" style="width:${100*s.vigente/s.n}%"></i><i class="wait" style="width:${100*s.por_confirmar/s.n}%"></i><i class="miss" style="width:${100*s.falta/s.n}%"></i>`:""}</div>
         <div class="r">${s.n?`${s.doc}/${s.n}`:"—"}<small>${s.n?"con documento":"sin plan cargado"}</small></div>
-      </a>`).join("")}
+      </a>`; }).join("")).join(""); })()}
     </div>`;
-  bindYear();
+  bindYear(); bindOrden();
   $("#edsBtn")?.addEventListener("click", editoresDlg);
   $("#dlAllBtn")?.addEventListener("click", e => descargar(misProgramas(), e.currentTarget));
 }
