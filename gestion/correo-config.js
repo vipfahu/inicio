@@ -1,0 +1,3 @@
+// URL de la aplicación web «Invitaciones VIP» (Apps Script de viceinvestigacionfahu@usach.cl). Ver gestion/correo-apps-script/LEEME.md.
+// Vacía: el envío por correo está desactivado y la página ofrece «Copiar instrucciones».
+export const URL_CORREO = "";

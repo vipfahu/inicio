@@ -921,7 +921,8 @@ class Component extends DCLogic {
 
   // ---- Accesos por plataforma (migracion-accesos.sql) ----
   PLATAFORMA = "normativa";
-  PLATS = [["normativa","Normativa"],["cursos","Cursos"],["trayectorias","Trayectorias"],["grupos","Grupos"],["comisiones","Comisiones"],["asignaturas","Asignaturas"]];
+  PLATS = [ // respaldo; la lista vigente se lee de la tabla `plataformas` en cargarAccesos()
+    ["normativa","Normativa"],["cursos","Cursos"],["trayectorias","Trayectorias"],["grupos","Grupos"],["comisiones","Comisiones"],["asignaturas","Asignaturas"]];
   NIVELES = [["ninguno","Sin acceso"],["consulta","Consulta"],["edicion","Edición"],["administracion","Administración"]];
   // Devuelve el perfil con el rol EFECTIVO en esta plataforma; null si no tiene acceso.
   async resolverAcceso(perfil) {
@@ -940,7 +941,9 @@ class Component extends DCLogic {
   }
   async cargarAccesos() {
     if (this.sinAccesos) { this.setState({ accesos: [], invitAccesos: [] }); return; }
-    const [a, b] = await Promise.all([this.sb.from("accesos").select("*"), this.sb.from("invit_accesos").select("*")]);
+    const [a, b, pl] = await Promise.all([this.sb.from("accesos").select("*"), this.sb.from("invit_accesos").select("*"), this.sb.from("plataformas").select("clave,nombre").order("orden")]);
+    // Lista de plataformas: viene de la tabla `plataformas` (la de arriba queda solo como respaldo si la consulta falla).
+    if (pl.data && pl.data.length) this.PLATS = pl.data.map(p => [p.clave, p.nombre]);
     this.setState({ accesos: a.data || [], invitAccesos: b.data || [] });
   }
   async fijarAcceso(u, plataforma, nivel) {

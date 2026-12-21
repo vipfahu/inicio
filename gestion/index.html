@@ -44,19 +44,14 @@
 
 <script type="module">
 import { conectar, conReintento, esc, traducir } from "../comun/vip.js?v=20261221";
+import { plataformas } from "../comun/plataformas.js?v=20261221";
 
-// Plataformas del sistema: clave en la tabla «accesos», nombre, panel y descripción.
-const PLATS = [
-  ["normativa",    "Normativa de Postgrado",            "../normativa-postgrados/admin.html", "Documentos normativos, clasificación y programas."],
-  ["cursos",       "Cursos de Formación Multidisciplinar","../cursos-formacion/admin.html",   "Oferta por semestre, programas y estadísticas."],
-  ["asignaturas",  "Programas de asignatura",            "../programas-asignatura/index.html", "Planes de estudio y programas de cada ramo."],
-  ["trayectorias", "Trayectorias Académicas",            "../trayectorias-academicas/index.html", "Fichas del cuerpo académico (datos personales)."],
-  ["grupos",       "Grupos y Programas",                 "../grupos-investigacion/admin.html", "Instancias, resoluciones e integrantes."],
-  ["comisiones",   "Comisiones de Evaluación",           "../comisiones-evaluacion/index.html", "Composición de comisiones y designaciones."]
-];
+// Plataformas: tabla `plataformas` de la base (comun/plataformas.js). [clave, nombre, panel, descripción]
+let PLATS = [];
 const NIVEL = { administracion: ["Administración", "nar"], edicion: ["Edición", "teal"], consulta: ["Consulta", "ok"], ninguno: ["Sin acceso", "gris"] };
 const app = document.getElementById("app"), cab = document.getElementById("cab");
 const { sb } = await conectar(new URL("../normativa-postgrados/data/supabase/config.js", location.href).href);
+PLATS = (await plataformas(sb)).map(p => [p.clave, p.nombre_largo, ".." + p.panel, p.descripcion]);
 
 function vistaIngreso(error) {
   cab.innerHTML = `<a class="btn sec chico" href="/">← Portal</a>`;

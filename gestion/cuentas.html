@@ -66,15 +66,16 @@
 
 <script type="module">
 import { conectar, conReintento, esc, traducir, anotar, copiarTexto, avisar } from "../comun/vip.js?v=20261221";
+import { plataformas } from "../comun/plataformas.js?v=20261221";
+import { URL_CORREO } from "./correo-config.js?v=20261221";
 
-const PLATS = [
-  ["normativa", "Normativa"], ["cursos", "Cursos"], ["asignaturas", "Asignaturas"],
-  ["trayectorias", "Trayectorias"], ["grupos", "Grupos"], ["comisiones", "Comisiones"]
-];
+
 const NIVELES = [["ninguno", "Sin acceso"], ["consulta", "Consulta"], ["edicion", "Edición"], ["administracion", "Administración"]];
 const SITIO = "https://vipfahu.netlify.app";
 const app = document.getElementById("app"), cab = document.getElementById("cab"), dlg = document.getElementById("dlg");
 const { sb } = await conectar(new URL("../normativa-postgrados/data/supabase/config.js", location.href).href);
+// Plataformas: tabla `plataformas` de la base (comun/plataformas.js). [clave, nombre corto]
+const PLATS = (await plataformas(sb)).map(p => [p.clave, p.nombre]);
 
 let yo = null, general = false, adminDe = new Set(), D = null, filtro = "todos", busca = "";
 const norm = s => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -137,7 +138,7 @@ function personas() {
   const paDe = c => new Set(D.pa.filter(e => e.correo === c.toLowerCase()).map(e => e.programa));
   const cuentas = D.perfiles.map(u => ({ tipo: "cuenta", id: u.id, correo: u.correo, nombre: u.nombre, rol: u.rol, activo: u.activo, creada: u.creado_en,
     niveles: nivelesDe(D.acc, "perfil", u.id), cursos: new Set(D.cfAsig.filter(x => x.perfil === u.id).map(x => x.programa_id)), asig: paDe(u.correo) }));
-  const invs = D.inv.map(i => ({ tipo: "invitacion", id: i.correo, correo: i.correo, nombre: i.nombre, rol: i.rol, activo: true, creada: i.creada_en,
+  const invs = D.inv.map(i => ({ tipo: "invitacion", id: i.correo, correo: i.correo, nombre: i.nombre, rol: i.rol, activo: true, creada: i.creada_en, envios: i.envios || 0, ultimoEnvio: i.ultimo_envio, enviadaPor: i.enviada_por,
     niveles: nivelesDe(D.invAcc, "correo", i.correo), cursos: new Set(D.cfInv.filter(x => x.correo.toLowerCase() === i.correo.toLowerCase()).map(x => x.programa_id)), asig: paDe(i.correo) }));
   return [...cuentas, ...invs];
 }
@@ -186,7 +187,7 @@ function tarjeta(p) {
   const esYo = p.tipo === "cuenta" && p.id === yo.id, esAdminG = p.rol === "administrador";
   const nProg = (set) => set.size ? `${set.size} programa${set.size === 1 ? "" : "s"}` : "ninguno";
   const puedeCursos = adminDe.has("cursos"), puedeAsig = general;
-  const etq = [p.tipo === "invitacion" ? `<span class="etq nar">Invitación pendiente · ${dias(p.creada)}</span>` : p.activo ? `<span class="etq ok">Activa</span>` : `<span class="etq gris">Suspendida</span>`,
+  const etq = [p.tipo === "invitacion" ? `<span class="etq nar">Invitación pendiente · ${dias(p.creada)}</span>` + (URL_CORREO ? (p.envios ? `<span class="etq gris" title="${esc(p.enviadaPor ? "Último envío: " + p.enviadaPor : "")}">Correo enviado${p.envios > 1 ? " " + p.envios + " veces" : ""} · ${dias(p.ultimoEnvio)}</span>` : `<span class="etq gris">Correo sin enviar</span>`) : "") : p.activo ? `<span class="etq ok">Activa</span>` : `<span class="etq gris">Suspendida</span>`,
     esAdminG ? `<span class="etq teal">Admin. general</span>` : "", esYo ? `<span class="etq gris">Tú</span>` : ""].join("");
   const celda = ([k, n]) => {
     if (esAdminG) return `<div><label>${n}</label><div class="fijo">Administración</div></div>`;
@@ -198,6 +199,7 @@ function tarjeta(p) {
     <div class="p-cab"><div><h2>${esc(p.nombre || "(sin nombre)")}</h2><div class="correo">${esc(p.correo)}</div><div class="etqs">${etq}</div></div>
       <div class="p-acc">
         ${general && p.tipo === "cuenta" && !esYo ? `<select data-rol aria-label="Rol general"><option value="editor" ${p.rol === "editor" ? "selected" : ""}>Usuario/a</option><option value="administrador" ${esAdminG ? "selected" : ""}>Admin. general</option></select>` : ""}
+        ${p.tipo === "invitacion" && URL_CORREO ? `<button class="btn chico" data-enviar type="button">${p.envios ? "Reenviar correo" : "Enviar invitación"}</button>` : ""}
         ${p.tipo === "invitacion" ? `<button class="btn sec chico" data-copiar type="button">Copiar instrucciones</button>` : ""}
         ${general && p.tipo === "cuenta" && !esYo ? `<button class="btn sec chico" data-susp type="button">${p.activo ? "Suspender" : "Reactivar"}</button>` : ""}
         ${(general && p.tipo === "cuenta" && !esYo) ? `<button class="btn peligro chico" data-quitar type="button">Quitar</button>` : ""}
@@ -221,6 +223,7 @@ function enlazar(visibles) {
     el.querySelector("[data-quitar]")?.addEventListener("click", () => quitar(p));
     el.querySelector("[data-anular]")?.addEventListener("click", () => anular(p));
     el.querySelector("[data-copiar]")?.addEventListener("click", () => copiarInstrucciones(p));
+    el.querySelector("[data-enviar]")?.addEventListener("click", e => enviarInvitacion(p, e.currentTarget));
     el.querySelectorAll("[data-progs]").forEach(b => b.onclick = () => dialogoProgramas(p, b.dataset.progs));
   });
 }
@@ -270,6 +273,27 @@ async function anular(p) {
   await log("Invitación anulada", p.correo);
   await cargar(); aviso("Invitación anulada.");
 }
+/** Envía (o reenvía) el correo de invitación desde la cuenta institucional, vía el Apps Script de gestion/correo-apps-script/.
+ *  El servicio comprueba con la sesión de quien envía que pueda hacerlo; el texto y el destinatario los fija el servidor. */
+async function enviarInvitacion(p, btn) {
+  const plats = PLATS.filter(([k]) => p.niveles[k] !== "ninguno").map(([, n]) => n);
+  if (!plats.length) { aviso("Esta invitación no tiene ningún nivel de acceso: asígnale al menos uno antes de enviarla.", "err"); return; }
+  if (!confirm(`${p.envios ? "¿Reenviar" : "¿Enviar"} el correo de invitación a ${p.correo}?\n\nSale desde viceinvestigacionfahu@usach.cl con las instrucciones para crear la contraseña y la lista de plataformas (${plats.join(", ")}).`)) return;
+  const token = (await sb.auth.getSession()).data.session?.access_token;
+  if (!token) { vistaIngreso("Tu sesión venció. Vuelve a ingresar."); return; }
+  const txt = btn.textContent; btn.disabled = true; btn.textContent = "Enviando…";
+  let res;
+  try {
+    // text/plain evita la consulta previa CORS, que Apps Script no responde.
+    const r = await fetch(URL_CORREO, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ token, correo: p.correo }) });
+    res = await r.json();
+  } catch (e) { res = { ok: false, error: "No se pudo contactar el servicio de correo (" + (e.message || e) + ")." }; }
+  btn.disabled = false; btn.textContent = txt;
+  if (!res || !res.ok) { aviso("No se envió: " + ((res && res.error) || "respuesta inesperada del servicio de correo."), "err"); return; }
+  await log(p.envios ? "Invitación reenviada" : "Invitación enviada", p.correo);
+  await cargar(); aviso(`Correo de invitación enviado a ${p.correo}.`);
+}
+
 async function copiarInstrucciones(p) {
   const t = `Hola${p.nombre ? " " + p.nombre.split(" ")[0] : ""}: te invitamos a las plataformas de gestión del Vicedecanato de Investigación y Postgrado (FAHU USACH).\n\nPara crear tu cuenta:\n1. Abre ${SITIO}/normativa-postgrados/admin.html\n2. Pulsa «Primera vez: crear mi contraseña».\n3. Escribe ${p.correo} (este mismo correo) y define una contraseña de al menos 8 caracteres.\n\nDesde entonces, entra siempre por ${SITIO}/gestion/ y verás tus plataformas.`;
   await copiarTexto(t); aviso("Instrucciones copiadas. Pégalas en un correo o mensaje.");
@@ -290,7 +314,7 @@ async function invitar(e) {
   }
   await log("Invitación", `${correo} · ${niveles.map(([k, v]) => nombrePlat(k) + ": " + nombreNivel(v)).join(", ")}`);
   filtro = "todos"; busca = ""; await cargar();
-  aviso("Invitación creada. Copia las instrucciones desde su tarjeta y envíaselas.");
+  aviso(URL_CORREO ? "Invitación creada. Envíale el correo con «Enviar invitación» en su tarjeta." : "Invitación creada. Copia las instrucciones desde su tarjeta y envíaselas.");
 }
 
 function dialogoProgramas(p, plat) {

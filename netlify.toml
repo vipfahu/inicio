@@ -131,6 +131,12 @@
 
 # Gestión: entrada única de las cuentas del equipo (dic 2026)
 [[redirects]]
+  from = "/gestion/correo-apps-script/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
   from = "/gestion"
   to = "/gestion/index.html"
   status = 301
