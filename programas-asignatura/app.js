@@ -444,22 +444,33 @@ function renderDrawer(){
   if(ed) bindUpload(a);
 }
 function uploadForm(replace, aid){
-  const ofs = ofertasDe(aid);
-  return `<section class="sec"><h4>${replace?"Reemplazar programa":"Cargar programa"}</h4>
-    <form class="form" id="upForm">
-      <label class="drop" id="drop" for="upFile"><b>${replace?"Sube la nueva versión":"Sube el programa de asignatura"}</b><span>PDF o Word, hasta 20 MB. Arrastra el archivo o haz clic.</span><div class="picked" id="picked"></div></label>
+  const ofs = ofertasDe(aid), act = actualesDe(aid);
+  const sinNombre = replace ? act.find(x => !x.oferta) : null;
+  const modo = act.length > 1 || act.some(x => x.oferta) ? "agregar" : "reemplazar";
+  const radio = (v, t, s) => `<label class="check"><input type="radio" name="upModo" value="${v}" ${modo===v?"checked":""}><span><b>${t}</b><br>${s}</span></label>`;
+  const of = ofs.length ? `<datalist id="upOfertas">${ofs.map(o=>`<option value="${esc(o)}">`).join("")}</datalist>` : "";
+  return `<section class="sec"><h4>${replace?"Agregar o reemplazar programa":"Cargar programa"}</h4>
+    <form class="form" id="upForm" data-prev="${sinNombre?sinNombre.id:""}">
+      ${replace?`<div class="modos" role="radiogroup" aria-label="Qué hacer con el archivo">
+        ${radio("agregar","Agregar otro programa","Seminarios, electivos u otros ramos que se dictan en paralelo. Los programas actuales siguen vigentes.")}
+        ${radio("reemplazar","Reemplazar un programa","Nueva versión de un programa que ya está; la anterior queda en el historial.")}
+      </div>`:""}
+      <label class="drop" id="drop" for="upFile"><b>${replace?"Sube el archivo":"Sube el programa de asignatura"}</b><span>PDF o Word, hasta 20 MB. Arrastra el archivo o haz clic. Un archivo por vez.</span><div class="picked" id="picked"></div></label>
       <input type="file" id="upFile" accept=".pdf,.doc,.docx,application/pdf" class="sr">
       <div class="row2">
         <label class="f">Año de la versión<input class="in" type="number" id="upYear" min="1990" max="2100" value="${S.year}"></label>
         <label class="f">Nota (opcional)<input class="in" type="text" id="upNote" placeholder="p. ej. aprobado por comité"></label>
       </div>
-      <label class="f">Oferta (opcional)<input class="in" type="text" id="upOferta" maxlength="120" list="upOfertas" placeholder="Solo si el ramo se dicta en paralelo: profesor o título del seminario">
-        <datalist id="upOfertas">${ofs.map(o=>`<option value="${esc(o)}">`).join("")}</datalist></label>
-      <p class="note" style="margin:0">Con oferta, el archivo reemplaza solo el programa de esa oferta y los demás siguen vigentes. Sin oferta, reemplaza el programa único del ramo.</p>
-      <label class="check"><input type="checkbox" id="upMark" checked> Marcar como vigente para ${S.year}</label>
-      ${replace?`<p class="note" style="margin:0">La versión actual queda en el historial; no se borra.</p>`:""}
+      <div id="upAgregar" class="form">
+        <label class="f">${replace?"Nombre del nuevo programa":"Oferta (opcional)"}<input class="in" type="text" id="upOferta" maxlength="120" list="upOfertas" placeholder="Profesor o título del seminario, p. ej. Seminario de historia oral">${of}</label>
+        ${replace?"":`<p class="note" style="margin:0">Solo si el ramo se dicta en paralelo con programas distintos.</p>`}
+        ${sinNombre?`<label class="f">Nombre del programa que ya está (opcional)<input class="in" type="text" id="upOfertaPrev" maxlength="120" placeholder="Para distinguirlo del nuevo"></label>
+        <p class="note" style="margin:0">Hoy figura como «${esc(sinNombre.archivo)}».</p>`:""}
+      </div>
+      ${replace && act.length > 1 ? `<div id="upReemplazar"><label class="f">Programa que se reemplaza<select class="in" id="upCual">${act.map(x=>`<option value="${esc(x.oferta||"")}">${esc(x.oferta||"Sin oferta indicada")}</option>`).join("")}</select></label></div>` : `<div id="upReemplazar"></div>`}
+      <label class="check"><input type="checkbox" id="upMark" checked> Marcar el ramo como vigente para ${S.year}</label>
       <div id="upProg"></div>
-      <div><button class="btn dark" id="upGo" disabled>${icUp}${replace?"Reemplazar":"Cargar"}</button></div>
+      <div><button class="btn dark" id="upGo" disabled>${icUp}<span id="upLbl">${replace?(modo==="agregar"?"Agregar":"Reemplazar"):"Cargar"}</span></button></div>
     </form></section>`;
 }
 function bindUpload(a){
@@ -467,11 +478,26 @@ function bindUpload(a){
   let file = null;
   const pick = x => { file = x; $("#picked").textContent = x ? `${x.name} · ${fmtSize(x.size)}` : ""; go.disabled = !x; };
   f.onchange = () => pick(f.files[0]);
+  const act = actualesDe(a.id), norm = v => (v||"").replace(/\s+/g," ").trim();
+  const modoDe = () => document.querySelector('input[name="upModo"]:checked')?.value || "nuevo";
+  const verModo = () => { const m = modoDe();
+    $("#upAgregar").style.display = m === "reemplazar" ? "none" : "";
+    $("#upReemplazar").style.display = m === "reemplazar" ? "" : "none";
+    $("#upLbl").textContent = m === "agregar" ? "Agregar" : m === "reemplazar" ? "Reemplazar" : "Cargar"; };
+  document.querySelectorAll('input[name="upModo"]').forEach(r => r.onchange = verModo); verModo();
   ["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
   drop.addEventListener("drop", e => { const x = e.dataTransfer.files[0]; if(x) pick(x); });
   $("#upForm").onsubmit = async e => {
     e.preventDefault(); if(!file) return;
+    const m = modoDe(); let oferta = norm($("#upOferta").value) || null, prevNom = norm($("#upOfertaPrev")?.value) || null;
+    const vigentes = new Set(act.map(x => (x.oferta||"").toLowerCase()));
+    if(m === "agregar"){
+      if(!oferta){ toast("Escribe el nombre del nuevo programa (profesor o título).", true); $("#upOferta").focus(); return; }
+      if(vigentes.has(oferta.toLowerCase())){ toast("Ya hay un programa vigente con ese nombre. Usa otro o elige «Reemplazar un programa».", true); return; }
+      if(prevNom && prevNom.toLowerCase() === oferta.toLowerCase()){ toast("Los dos programas necesitan nombres distintos.", true); return; }
+    }
+    if(m === "reemplazar"){ oferta = act.length > 1 ? ($("#upCual").value || null) : (act[0]?.oferta || null); prevNom = null; }
     if(!(await asegurarNombre())) return;
     if(file.size > 20*1024*1024){ toast("El archivo supera 20 MB.", true); return; }
     const vy = +$("#upYear").value || S.year;
@@ -480,13 +506,15 @@ function bindUpload(a){
     try{
       const up = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined, upsert:false });
       if(up.error) throw up.error;
-      const ins = await sb.from("pa_documentos").insert({ asignatura:a.id, version_anio:vy, ruta:path, archivo:file.name, tamano:file.size, actual:true, nota:$("#upNote").value.trim()||null, oferta:$("#upOferta").value.replace(/\s+/g," ").trim()||null, ...firma("subido_correo") });
+      const ins = await sb.from("pa_documentos").insert({ asignatura:a.id, version_anio:vy, ruta:path, archivo:file.name, tamano:file.size, actual:true, nota:$("#upNote").value.trim()||null, oferta, ...firma("subido_correo") });
       if(ins.error){ await sb.storage.from(BUCKET).remove([path]); throw ins.error; }
+      const prevId = +$("#upForm").dataset.prev;
+      if(m === "agregar" && prevNom && prevId){ const r = await sb.from("pa_documentos").update({ oferta: prevNom }).eq("id", prevId); if(r.error) throw r.error; }
       if($("#upMark").checked){
         const r = await guardarRev({ asignatura:a.id, anio:S.year, estado:"vigente", nota:`Programa ${vy} cargado.`, ...firma("actualizado_correo") });
         if(r.error) throw r.error;
       }
-      await refresh(); toast("Programa cargado.");
+      await refresh(); toast(m === "agregar" ? `Programa agregado: ${oferta}.` : m === "reemplazar" ? "Programa reemplazado." : "Programa cargado.");
     }catch(err){ console.error(err); toast("No se pudo cargar: "+(err.message||err), true); go.disabled = false; $("#upProg").innerHTML = ""; }
   };
 }

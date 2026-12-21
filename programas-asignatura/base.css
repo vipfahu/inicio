@@ -289,3 +289,7 @@ footer{padding:28px clamp(16px,4vw,64px);border-top:1px solid var(--line);font-s
 .current .of{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--ink-2);margin-bottom:3px}
 .hist-g{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--ink-2);margin:14px 0 2px;padding-top:10px;border-top:1px solid var(--line-2)}
 h4+.hist-g{margin-top:0;padding-top:0;border-top:0}
+.modos{display:flex;flex-direction:column;gap:8px}
+.modos .check{border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;background:var(--card);cursor:pointer;line-height:1.45}
+.modos .check b{color:var(--ink);font-weight:600}
+.modos .check:has(input:checked){border-color:var(--ink)}
