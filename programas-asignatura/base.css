@@ -284,3 +284,8 @@ footer{padding:28px clamp(16px,4vw,64px);border-top:1px solid var(--line);font-s
 .abierta b{font-weight:600}
 .lnk{background:none;border:0;padding:0;font:inherit;color:var(--wait);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .lnk:hover{color:var(--ink)}
+/* Ofertas paralelas de un ramo (21-12-2026) */
+.currents{display:flex;flex-direction:column;gap:10px}
+.current .of{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--ink-2);margin-bottom:3px}
+.hist-g{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--ink-2);margin:14px 0 2px;padding-top:10px;border-top:1px solid var(--line-2)}
+h4+.hist-g{margin-top:0;padding-top:0;border-top:0}

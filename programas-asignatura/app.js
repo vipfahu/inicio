@@ -42,7 +42,7 @@ async function load(){
   const [p,a,d,r] = await conReintento(() => Promise.all([
     sb.from("cf_programas").select("id,nombre,unidad,activo").eq("activo",true).order("nombre"),
     sb.from("pa_asignaturas").select("id,programa,semestre,orden,nombre,codigo,caracter").order("orden").order("id"),
-    sb.from("pa_documentos").select("id,asignatura,version_anio,ruta,archivo,tamano,actual,nota,subido_en").order("subido_en",{ascending:false}),
+    sb.from("pa_documentos").select("id,asignatura,version_anio,ruta,archivo,tamano,actual,nota,subido_en,oferta").order("subido_en",{ascending:false}),
     sb.from("pa_revisiones").select("asignatura,anio,estado,nota")
   ]));
   const e = p.error||a.error||d.error||r.error; if(e) throw e;
@@ -101,7 +101,14 @@ function avisoAbierta(){
     ${S.nombre ? `Editas como <b>${esc(S.nombre)}</b>. <button class="lnk" id="nomBtn">Cambiar nombre</button>` : `<button class="lnk" id="nomBtn">Indica tu nombre</button>`}</div>`;
 }
 const asigDe = pid => S.asig.filter(x => x.programa === pid);
-const docActual = aid => S.docs.find(x => x.asignatura === aid && x.actual);
+// Ofertas (21-12-2026): un ramo puede tener varios programas en paralelo (seminarios, electivos). Cada documento lleva el
+// nombre de su oferta y hay un «actual» por oferta (oferta vacía = programa único del ramo). docActual da el más reciente,
+// que decide si el ramo tiene programa y su estado estimado; actualesDe da todos los vigentes del ramo.
+const porOferta = (a, b) => (a.oferta||"").localeCompare(b.oferta||"", "es", { sensitivity:"base" });
+const actualesDe = aid => S.docs.filter(x => x.asignatura === aid && x.actual).sort(porOferta);
+const docActual = aid => actualesDe(aid).sort((a,b) => b.version_anio - a.version_anio)[0];
+const ofertasDe = aid => [...new Set(S.docs.filter(x => x.asignatura === aid && x.oferta).map(x => x.oferta))].sort((a,b) => a.localeCompare(b, "es"));
+const etiquetaDoc = (n, d) => n > 1 ? `${n} programas` : `Programa ${d.version_anio}`;
 const docsDe = aid => S.docs.filter(x => x.asignatura === aid);
 const revDe = (aid, y) => S.revs.find(x => x.asignatura === aid && x.anio === y);
 function estado(aid, y){
@@ -314,11 +321,11 @@ function renderProgram(pid){
   $("#dlAllBtn")?.addEventListener("click", e => descargar(misProgramas(), e.currentTarget));
 }
 function card(a, y){
-  const d = docActual(a.id), e = ESTADOS[estado(a.id,y)];
+  const d = docActual(a.id), n = actualesDe(a.id).length, e = ESTADOS[estado(a.id,y)];
   return `<button class="card ${d?"":"nodoc"}" data-a="${a.id}" style="--st:var(--${e.cls})">
     <span class="nm">${esc(a.nombre)}</span>
     <span class="meta">
-      ${d?`<span class="doc">${icDoc}Programa ${d.version_anio} · ${ext(d.archivo)}</span>`:`<span class="doc none">${icNo}Sin documento</span>`}
+      ${d?`<span class="doc">${icDoc}${n>1?`${n} programas`:`Programa ${d.version_anio} · ${ext(d.archivo)}`}</span>`:`<span class="doc none">${icNo}Sin documento</span>`}
       <span class="pill ${e.cls}">${e.label} ${y}</span>
     </span></button>`;
 }
@@ -352,12 +359,12 @@ function matriz(groups, y, visible){
     </div>`;
 }
 function celda(a, y, on){
-  const d = docActual(a.id), e = ESTADOS[estado(a.id,y)];
-  const lbl = `${a.nombre}. ${d?`Con programa ${d.version_anio}`:"Sin programa"}. ${e.label} en ${y}.`;
+  const d = docActual(a.id), n = actualesDe(a.id).length, e = ESTADOS[estado(a.id,y)];
+  const lbl = `${a.nombre}. ${d?(n>1?`Con ${n} programas en paralelo`:`Con programa ${d.version_anio}`):"Sin programa"}. ${e.label} en ${y}.`;
   return `<button class="mx-c ${d?"has":"no"}${on?"":" dim"}" data-a="${a.id}" style="--st:var(--${e.cls})" aria-label="${esc(lbl)}" title="${esc(lbl)}">
     <span class="nm">${esc(a.nombre)}</span>
     <span class="ft">
-      ${d?`<span class="dc">${icDoc}Programa ${d.version_anio}</span>`:`<span class="dc">${icNo}Sin programa</span>`}
+      ${d?`<span class="dc">${icDoc}${etiquetaDoc(n, d)}</span>`:`<span class="dc">${icNo}Sin programa</span>`}
       <span class="st"><i></i>${e.label}</span>
     </span></button>`;
 }
@@ -379,8 +386,17 @@ function renderDrawer(){
   const a = S.asig.find(x=>x.id===S.open); if(!a){ closeDrawer(); return; }
   const p = S.programas.find(x=>x.id===a.programa);
   const ed = puedeEn(a.programa);
-  const d = docActual(a.id), all = docsDe(a.id);
+  const d = docActual(a.id), all = docsDe(a.id), act = actualesDe(a.id);
+  const conOfertas = act.length > 1 || all.some(x => x.oferta);
   const ys = years();
+  const actualHTML = x => `<div class="current">
+            <div class="ic">${ext(x.archivo)}</div>
+            <div style="min-width:0">${conOfertas?`<div class="of">${esc(x.oferta||"Sin oferta indicada")}</div>`:""}<div class="fn">${esc(x.archivo)}</div><div class="fm">Versión ${x.version_anio} · ${fmtSize(x.tamano)} · cargado el ${fmtDate(x.subido_en)}</div></div>
+            <div class="go"><a class="btn small" href="${esc(publicUrl(x.ruta))}" target="_blank" rel="noopener">Ver</a></div>
+          </div>
+          ${x.nota?`<p class="note" style="margin:6px 0 0">${esc(x.nota)}</p>`:""}`;
+  // Historial agrupado por oferta cuando el ramo las tiene.
+  const grupos = conOfertas ? [...new Set(all.map(x => x.oferta||""))].sort((p,q) => !p ? 1 : !q ? -1 : p.localeCompare(q, "es")).map(o => [o, all.filter(x => (x.oferta||"") === o)]) : [["", all]];
   $("#drawer").innerHTML = `
     <div class="dh">
       <div>
@@ -392,16 +408,11 @@ function renderDrawer(){
     </div>
     <div class="db">
       <section class="sec">
-        <h4>Programa de asignatura</h4>
-        ${d ? `<div class="current">
-            <div class="ic">${ext(d.archivo)}</div>
-            <div style="min-width:0"><div class="fn">${esc(d.archivo)}</div><div class="fm">Versión ${d.version_anio} · ${fmtSize(d.tamano)} · cargado el ${fmtDate(d.subido_en)}</div></div>
-            <div class="go"><a class="btn small" href="${esc(publicUrl(d.ruta))}" target="_blank" rel="noopener">Ver</a></div>
-          </div>
-          ${d.nota?`<p class="note" style="margin:10px 0 0">${esc(d.nota)}</p>`:""}`
+        <h4>${act.length>1?`Programas de asignatura · ${act.length} en paralelo`:"Programa de asignatura"}</h4>
+        ${act.length ? `<div class="currents">${act.map(actualHTML).join("")}</div>`
         : `<div class="nodoc-box">Esta asignatura aún no tiene un programa de asignatura asociado.</div>`}
       </section>
-      ${ed?uploadForm(!!d):""}
+      ${ed?uploadForm(!!d, a.id):""}
       <section class="sec">
         <h4>Vigencia por año</h4>
         <div class="years">${ys.map(y => {
@@ -413,12 +424,13 @@ function renderDrawer(){
           </div></div>`;}).join("")}
         </div>
       </section>
-      ${all.length ? `<section class="sec"><h4>Historial de versiones</h4><ul class="hist">${all.map(x=>`
+      ${all.length ? `<section class="sec"><h4>Historial de versiones</h4>${grupos.map(([o, lista]) => `${conOfertas?`<div class="hist-g">${esc(o||"Sin oferta indicada")}</div>`:""}<ul class="hist">${lista.map(x=>`
         <li><span class="v">${x.version_anio}</span>
           <span class="f"><a href="${esc(publicUrl(x.ruta))}" target="_blank" rel="noopener">${esc(x.archivo)}</a><small>${fmtDate(x.subido_en)}${ed&&S.autores.get(x.id)?" · "+esc(S.autores.get(x.id)):""}${x.nota?" · "+esc(x.nota):""}</small></span>
           ${x.actual?`<span class="tag">Actual</span>`:(ed?`<button class="btn small ghost" data-restore="${x.id}">Usar esta</button>`:"")}
+          ${ed?`<button class="btn small ghost" data-of="${x.id}" title="Indicar a qué oferta pertenece este programa">Oferta</button>`:""}
           ${puedeBorrar(a.programa)?`<button class="btn small ghost danger" data-del="${x.id}" aria-label="Eliminar versión ${x.version_anio}">Eliminar</button>`:""}
-        </li>`).join("")}</ul></section>`:""}
+        </li>`).join("")}</ul>`).join("")}</section>`:""}
       ${ed?`<section class="sec"><h4>Asignatura</h4><div class="actions"><button class="btn small" id="edA">Editar datos</button>${puedeBorrar(a.programa)?`<button class="btn small ghost danger" id="delA">Eliminar asignatura</button>`:""}</div></section>`:""}
     </div>`;
   const dr = $("#drawer");
@@ -426,11 +438,13 @@ function renderDrawer(){
   dr.querySelectorAll("[data-st]").forEach(b => b.onclick = () => setEstado(a.id, +b.dataset.yr, b.dataset.st));
   dr.querySelectorAll("[data-restore]").forEach(b => b.onclick = () => restoreDoc(+b.dataset.restore));
   dr.querySelectorAll("[data-del]").forEach(b => b.onclick = () => deleteDoc(+b.dataset.del));
+  dr.querySelectorAll("[data-of]").forEach(b => b.onclick = () => ofertaDlg(+b.dataset.of));
   $("#edA", dr)?.addEventListener("click", () => editAsig(a, a.programa));
   $("#delA", dr)?.addEventListener("click", () => deleteAsig(a));
   if(ed) bindUpload(a);
 }
-function uploadForm(replace){
+function uploadForm(replace, aid){
+  const ofs = ofertasDe(aid);
   return `<section class="sec"><h4>${replace?"Reemplazar programa":"Cargar programa"}</h4>
     <form class="form" id="upForm">
       <label class="drop" id="drop" for="upFile"><b>${replace?"Sube la nueva versión":"Sube el programa de asignatura"}</b><span>PDF o Word, hasta 20 MB. Arrastra el archivo o haz clic.</span><div class="picked" id="picked"></div></label>
@@ -439,6 +453,9 @@ function uploadForm(replace){
         <label class="f">Año de la versión<input class="in" type="number" id="upYear" min="1990" max="2100" value="${S.year}"></label>
         <label class="f">Nota (opcional)<input class="in" type="text" id="upNote" placeholder="p. ej. aprobado por comité"></label>
       </div>
+      <label class="f">Oferta (opcional)<input class="in" type="text" id="upOferta" maxlength="120" list="upOfertas" placeholder="Solo si el ramo se dicta en paralelo: profesor o título del seminario">
+        <datalist id="upOfertas">${ofs.map(o=>`<option value="${esc(o)}">`).join("")}</datalist></label>
+      <p class="note" style="margin:0">Con oferta, el archivo reemplaza solo el programa de esa oferta y los demás siguen vigentes. Sin oferta, reemplaza el programa único del ramo.</p>
       <label class="check"><input type="checkbox" id="upMark" checked> Marcar como vigente para ${S.year}</label>
       ${replace?`<p class="note" style="margin:0">La versión actual queda en el historial; no se borra.</p>`:""}
       <div id="upProg"></div>
@@ -463,7 +480,7 @@ function bindUpload(a){
     try{
       const up = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined, upsert:false });
       if(up.error) throw up.error;
-      const ins = await sb.from("pa_documentos").insert({ asignatura:a.id, version_anio:vy, ruta:path, archivo:file.name, tamano:file.size, actual:true, nota:$("#upNote").value.trim()||null, ...firma("subido_correo") });
+      const ins = await sb.from("pa_documentos").insert({ asignatura:a.id, version_anio:vy, ruta:path, archivo:file.name, tamano:file.size, actual:true, nota:$("#upNote").value.trim()||null, oferta:$("#upOferta").value.replace(/\s+/g," ").trim()||null, ...firma("subido_correo") });
       if(ins.error){ await sb.storage.from(BUCKET).remove([path]); throw ins.error; }
       if($("#upMark").checked){
         const r = await guardarRev({ asignatura:a.id, anio:S.year, estado:"vigente", nota:`Programa ${vy} cargado.`, ...firma("actualizado_correo") });
@@ -485,13 +502,33 @@ async function restoreDoc(id){
   if(r.error){ toast(r.error.message, true); return; }
   await refresh(); toast("Versión marcada como actual.");
 }
+function ofertaDlg(id){
+  const d = S.docs.find(x=>x.id===id); if(!d) return;
+  const ofs = ofertasDe(d.asignatura);
+  dlg(`<h3>Oferta del programa</h3>
+    <p class="s">«${esc(d.archivo)}» (versión ${d.version_anio}). Si el ramo se dicta en paralelo con programas distintos, indica a cuál corresponde este: profesor o título del seminario. Déjalo vacío si es el programa único del ramo.</p>
+    <form class="form" id="oForm">
+      <label class="f">Oferta<input class="in" name="oferta" maxlength="120" list="oOfertas" value="${esc(d.oferta||"")}">
+        <datalist id="oOfertas">${ofs.map(o=>`<option value="${esc(o)}">`).join("")}</datalist></label>
+      ${d.actual?`<p class="note" style="margin:0">Es un programa actual: si la oferta elegida ya tiene uno, este pasa a reemplazarlo y el otro queda en el historial.</p>`:""}
+      <p class="err" id="oErr"></p>
+      <div class="foot"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn dark">Guardar</button></div>
+    </form>`);
+  $("#oForm").onsubmit = async e => {
+    e.preventDefault();
+    const v = e.target.oferta.value.replace(/\s+/g," ").trim() || null;
+    const r = await sb.from("pa_documentos").update({ oferta:v }).eq("id", id);
+    if(r.error){ $("#oErr").textContent = r.error.message; return; }
+    $("#dlg").close(); await refresh(); toast(v ? `Oferta: ${v}.` : "Sin oferta: programa único del ramo.");
+  };
+}
 async function deleteDoc(id){
   const d = S.docs.find(x=>x.id===id); if(!d) return;
   if(!(await confirmDlg("Eliminar versión", `Se eliminará el archivo «${d.archivo}» (versión ${d.version_anio}). Esta acción no se puede deshacer.`, "Eliminar"))) return;
   const r = await sb.from("pa_documentos").delete().eq("id", id);
   if(r.error){ toast(r.error.message, true); return; }
   await sb.storage.from(BUCKET).remove([d.ruta]);
-  if(d.actual){ const next = docsDe(d.asignatura).find(x=>x.id!==id); if(next) await sb.from("pa_documentos").update({actual:true}).eq("id", next.id); }
+  if(d.actual){ const next = docsDe(d.asignatura).find(x=>x.id!==id && (x.oferta||"")===(d.oferta||"")); if(next) await sb.from("pa_documentos").update({actual:true}).eq("id", next.id); }
   await refresh(); toast("Versión eliminada.");
 }
 
@@ -636,12 +673,14 @@ async function descargar(pids, btn){
   for(const pid of pids){
     const p = S.programas.find(x => x.id === pid), base = varios ? nombreArchivo(p.nombre) + "/" : "", usados = new Set();
     asigDe(pid).forEach(a => {
-      const d = docActual(a.id); if(!d) return;
-      const dir = base + carpetaSemestre(a.semestre) + "/", e = extDe(d);
-      let n = nombreArchivo(a.nombre), k = 2;
-      while(usados.has((dir + n + "." + e).toLowerCase())) n = `${nombreArchivo(a.nombre)} (${k++})`;
-      usados.add((dir + n + "." + e).toLowerCase());
-      items.push({ path: dir + n + "." + e, url: publicUrl(d.ruta), ramo: `${p.nombre} · ${a.nombre}` });
+      actualesDe(a.id).forEach(d => {
+        const dir = base + carpetaSemestre(a.semestre) + "/", e = extDe(d);
+        const raiz = nombreArchivo(d.oferta ? `${a.nombre} - ${d.oferta}` : a.nombre);
+        let n = raiz, k = 2;
+        while(usados.has((dir + n + "." + e).toLowerCase())) n = `${raiz} (${k++})`;
+        usados.add((dir + n + "." + e).toLowerCase());
+        items.push({ path: dir + n + "." + e, url: publicUrl(d.ruta), ramo: `${p.nombre} · ${a.nombre}${d.oferta?` (${d.oferta})`:""}` });
+      });
     });
   }
   if(!items.length){ toast("No hay programas de asignatura para descargar.", true); return; }
