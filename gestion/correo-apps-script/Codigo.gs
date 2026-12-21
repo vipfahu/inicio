@@ -56,7 +56,7 @@ function mensaje_(d) {
   var plats = (d.plataformas || []).map(function (x) { return { n: x.nombre, v: NIVELES[x.nivel] || x.nivel }; });
   var reenvio = d.envios > 0;
   var asunto = (reenvio ? "Recordatorio: " : "") + "invitación a las plataformas de gestión VIP · FAHU USACH";
-  var ingreso = SITIO + "/normativa-postgrados/admin.html";
+  var ingreso = SITIO + "/gestion/?crear";
   var lista = plats.map(function (x) { return "- " + x.n + " (" + x.v + ")"; }).join("\n");
   var texto = "Hola" + (nombre ? " " + nombre : "") + ":\n\n" +
     (d.invita ? d.invita + " te invitó" : "Te invitamos") + " a las plataformas de gestión del Vicedecanato de Investigación y Postgrado de la Facultad de Humanidades (USACH)." +
@@ -69,7 +69,7 @@ function mensaje_(d) {
     "<p>Hola" + (nombre ? " " + esc_(nombre) : "") + ":</p>" +
     "<p>" + (d.invita ? esc_(d.invita) + " te invitó" : "Te invitamos") + " a las plataformas de gestión del Vicedecanato de Investigación y Postgrado de la Facultad de Humanidades (USACH).</p>" +
     (li ? "<p style=\"margin-bottom:4px\">Tendrás acceso a:</p><ul style=\"margin-top:0\">" + li + "</ul>" : "") +
-    "<p><b>Para crear tu cuenta</b></p><ol><li>Abre el <a href=\"" + ingreso + "\" style=\"color:#007E80\">panel de ingreso</a>.</li><li>Pulsa «Primera vez: crear mi contraseña».</li><li>Escribe <b>" + esc_(d.correo) + "</b> (este mismo correo) y define una contraseña de al menos 8 caracteres.</li></ol>" +
+    "<p><b>Para crear tu cuenta</b></p><ol><li>Abre el <a href=\"" + ingreso + "\" style=\"color:#007E80\">portal de gestión</a>.</li><li>Pulsa «Primera vez: crear mi contraseña».</li><li>Escribe <b>" + esc_(d.correo) + "</b> (este mismo correo) y define una contraseña de al menos 8 caracteres.</li></ol>" +
     '<p><a href="' + ingreso + '" style="display:inline-block;background:#007E80;color:#fff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:8px">Crear mi contraseña</a></p>' +
     "<p>Desde entonces, entra por <a href=\"" + SITIO + "/gestion/\" style=\"color:#007E80\">" + SITIO.replace("https://", "") + "/gestion</a> para ver tus plataformas.</p>" +
     '<p style="color:#8A8272;font-size:13px">Si no esperabas este mensaje, puedes ignorarlo.<br>Vicedecanato de Investigación y Postgrado · FAHU USACH</p></div>';

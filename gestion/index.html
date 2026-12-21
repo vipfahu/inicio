@@ -53,22 +53,40 @@ const app = document.getElementById("app"), cab = document.getElementById("cab")
 const { sb } = await conectar(new URL("../normativa-postgrados/data/supabase/config.js", location.href).href);
 PLATS = (await plataformas(sb)).map(p => [p.clave, p.nombre_largo, ".." + p.panel, p.descripcion]);
 
-function vistaIngreso(error) {
+let registro = new URLSearchParams(location.search).has("crear");
+function vistaIngreso(error, aviso, correo = "") {
   cab.innerHTML = `<a class="btn sec chico" href="/">← Portal</a>`;
   app.innerHTML = `<p class="kick">Equipo VIP</p><h1>Gestión del sistema</h1>
-    <p class="lead">Ingresa con tu cuenta del portal para ver las plataformas que gestionas y entrar directo a cada panel.</p>
+    <p class="lead">${registro ? "Crea tu contraseña con el mismo correo con que te invitaron." : "Ingresa con tu cuenta del portal para ver las plataformas que gestionas y entrar directo a cada panel."}</p>
     <form class="login caja" id="ingreso" novalidate>
-      ${error ? `<p class="msg err" role="alert">${esc(error)}</p>` : ""}
-      <div class="campo"><label for="correo">Correo</label><input id="correo" name="correo" type="email" autocomplete="username" required></div>
-      <div class="campo"><label for="clave">Contraseña</label><input id="clave" name="clave" type="password" autocomplete="current-password" required></div>
-      <button class="btn" type="submit">Ingresar</button>
-      <p class="nota" style="margin:14px 0 0">¿Primera vez o no recuerdas la contraseña? Créala o recupérala en el <a href="../normativa-postgrados/admin.html">panel de Normativa</a> con el correo con que te invitaron. Las cuentas @usach.cl que entran con Google solo consultan <a href="../comisiones-evaluacion/index.html">Comisiones</a>.</p>
+      ${error ? `<p class="msg err" role="alert">${esc(error)}</p>` : ""}${aviso ? `<p class="msg ok" role="status">${esc(aviso)}</p>` : ""}
+      <div class="campo"><label for="correo">Correo</label><input id="correo" name="correo" type="email" autocomplete="username" value="${esc(correo)}" required></div>
+      <div class="campo"><label for="clave">${registro ? "Contraseña nueva (8 caracteres o más)" : "Contraseña"}</label><input id="clave" name="clave" type="password" autocomplete="${registro ? "new-password" : "current-password"}" required></div>
+      <button class="btn" type="submit">${registro ? "Crear mi contraseña" : "Ingresar"}</button>
+      <p class="nota" style="margin:14px 0 0"><button type="button" class="btn sec chico" id="modo">${registro ? "Ya tengo contraseña: ingresar" : "Primera vez: crear mi contraseña"}</button></p>
+      <p class="nota" style="margin:12px 0 0">¿No recuerdas la contraseña? Recupérala en el <a href="../normativa-postgrados/admin.html">panel de Normativa</a>. Las cuentas @usach.cl que entran con Google solo consultan <a href="../comisiones-evaluacion/index.html">Comisiones</a>.</p>
     </form>`;
+  document.getElementById("modo").onclick = () => { registro = !registro; vistaIngreso("", "", document.getElementById("correo").value); };
   document.getElementById("ingreso").onsubmit = async e => {
     e.preventDefault();
-    const b = e.target.querySelector("button"); b.disabled = true; b.textContent = "Ingresando…";
-    const { error } = await sb.auth.signInWithPassword({ email: e.target.correo.value.trim().toLowerCase(), password: e.target.clave.value });
-    if (error) { vistaIngreso(traducir(error.message)); return; }
+    const c = e.target.correo.value.trim().toLowerCase(), clave = e.target.clave.value;
+    if (!c || !clave) { vistaIngreso("Escribe tu correo y tu contraseña.", "", c); return; }
+    if (registro && clave.length < 8) { vistaIngreso("La contraseña debe tener al menos 8 caracteres.", "", c); return; }
+    const b = e.target.querySelector("button[type=submit]"); b.disabled = true; b.textContent = registro ? "Creando…" : "Ingresando…";
+    if (registro) {
+      const { data, error } = await sb.auth.signUp({ email: c, password: clave });
+      if (error) {
+        // El alta sin invitación la rechaza la base y llega como «Database error saving new user».
+        vistaIngreso(/already registered/i.test(error.message) ? "Ese correo ya tiene contraseña. Ingresa con ella."
+          : /database error|invitaci/i.test(error.message) ? "Ese correo no tiene invitación. Revisa que esté escrito igual que en el correo que recibiste."
+          : traducir(error.message), "", c);
+        return;
+      }
+      if (!data.session) { registro = false; vistaIngreso("", "Cuenta creada. Revisa tu correo para confirmarla y luego ingresa.", c); return; }
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email: c, password: clave });
+      if (error) { vistaIngreso(traducir(error.message), "", c); return; }
+    }
     iniciar();
   };
 }

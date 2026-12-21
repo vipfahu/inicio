@@ -512,6 +512,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
         <div style="font:700 14px Archivo,sans-serif;color:#3A4450;margin-bottom:8px">{{ estadoTitulo }}</div>
         <p style="font:400 13.5px/1.6 Spectral,serif;color:#5A6470;margin:0 0 18px">{{ estadoNota }}</p>
         <sc-if value="{{ estadoConSalir }}" hint-placeholder-val="{{ false }}">
+          <a href="../gestion/index.html" style="display:inline-block;text-decoration:none;background:#007E80;color:#fff;border-radius:9px;padding:12px 18px;margin:0 8px 8px 0;font:600 12.5px Archivo,sans-serif">Ver mis plataformas</a>
           <button onClick="{{ salir }}" style="cursor:pointer;border:1.5px solid #E0DCD0;background:#fff;color:#3A4450;border-radius:9px;padding:11px 18px;font:600 12.5px Archivo,sans-serif">Cerrar sesión</button>
         </sc-if>
       </div>

@@ -295,7 +295,7 @@ async function enviarInvitacion(p, btn) {
 }
 
 async function copiarInstrucciones(p) {
-  const t = `Hola${p.nombre ? " " + p.nombre.split(" ")[0] : ""}: te invitamos a las plataformas de gestión del Vicedecanato de Investigación y Postgrado (FAHU USACH).\n\nPara crear tu cuenta:\n1. Abre ${SITIO}/normativa-postgrados/admin.html\n2. Pulsa «Primera vez: crear mi contraseña».\n3. Escribe ${p.correo} (este mismo correo) y define una contraseña de al menos 8 caracteres.\n\nDesde entonces, entra siempre por ${SITIO}/gestion/ y verás tus plataformas.`;
+  const t = `Hola${p.nombre ? " " + p.nombre.split(" ")[0] : ""}: te invitamos a las plataformas de gestión del Vicedecanato de Investigación y Postgrado (FAHU USACH).\n\nPara crear tu cuenta:\n1. Abre ${SITIO}/gestion/?crear\n2. Pulsa «Primera vez: crear mi contraseña».\n3. Escribe ${p.correo} (este mismo correo) y define una contraseña de al menos 8 caracteres.\n\nDesde entonces, entra siempre por ${SITIO}/gestion/ y verás tus plataformas.`;
   await copiarTexto(t); aviso("Instrucciones copiadas. Pégalas en un correo o mensaje.");
 }
 
