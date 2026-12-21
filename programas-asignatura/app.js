@@ -11,7 +11,7 @@ const PLATAFORMA = "asignaturas";
 const BUCKET = "asignaturas";
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, detectSessionInUrl: true } });
 
-const S = { programas:[], asig:[], docs:[], revs:[], autores:new Map(), user:null, editor:false, admin:false, progs:new Set(), year:null, filter:"all", route:null, open:null, orden:"nombre" };
+const S = { programas:[], asig:[], docs:[], revs:[], autores:new Map(), user:null, editor:false, admin:false, progs:new Set(), year:null, filter:"all", route:null, open:null, orden:"nombre", abierta:false, nombre:"" };
 const ESTADOS = {
   vigente:{ cls:"ok", label:"Vigente", long:"Programa vigente" },
   por_confirmar:{ cls:"wait", label:"Por confirmar", long:"Confirmar vigencia" },
@@ -59,7 +59,47 @@ async function loadAutores(){
 }
 // Edición por programa: la plataforma «asignaturas» habilita, pero cada cuenta edita solo los programas que se le asignan
 // (tabla pa_editores). La administración general edita todos. La base lo hace cumplir; esto solo ajusta lo que se muestra.
-const puedeEn = pid => S.editor && (S.admin || S.progs.has(pid));
+const puedeBorrar = pid => S.editor && (S.admin || S.progs.has(pid));
+// Edición abierta TEMPORAL (21-12-2026): hasta el 23-12-2026 cualquiera agrega y edita sin sesión; eliminar sigue exigiendo
+// permiso. La base decide con pa_edicion_abierta() y se cierra sola; aquí solo se muestra. Ver supabase/migraciones/2026-12-21-*.
+const ABIERTA_HASTA = "23 de diciembre de 2026";
+const puedeEn = pid => S.abierta || puedeBorrar(pid);
+try{ S.nombre = localStorage.getItem("pa_nombre") || ""; }catch(e){}
+// Sin sesión, cada cambio guarda el nombre declarado (el servidor le agrega «(sin sesión)»). Con sesión, la cuenta.
+const firma = campo => S.user ? {} : { [campo]: S.nombre };
+function pedirNombre(){
+  return new Promise(res => {
+    dlg(`<h3>¿Quién edita?</h3>
+      <p class="s">La edición está abierta sin iniciar sesión hasta el ${ABIERTA_HASTA}. Indica tu nombre: se guarda con cada documento y estado que cambies, para saber quién hizo cada cambio. Solo lo ven quienes administran la plataforma.</p>
+      <form class="form" id="nForm">
+        <label class="f">Nombre y apellido<input class="in" name="nombre" required maxlength="80" autocomplete="name" value="${esc(S.nombre)}"></label>
+        <div class="foot"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn dark">Guardar</button></div>
+      </form>`);
+    const d = $("#dlg"); let ok = false;
+    $("#nForm").onsubmit = e => {
+      e.preventDefault();
+      const v = e.target.nombre.value.replace(/\s+/g," ").trim(); if(!v) return;
+      S.nombre = v; try{ localStorage.setItem("pa_nombre", v); }catch(err){}
+      ok = true; d.close(); res(true); render();
+    };
+    d.addEventListener("close", () => { if(!ok) res(false); }, { once:true });
+  });
+}
+// Guarda un estado (asignatura+año): inserta y, si ya existe, actualiza. No usa upsert porque, con RLS, el upsert exige
+// leer la columna de autoría, que está oculta a visitantes; insertar y actualizar por separado no lo exige.
+async function guardarRev(row){
+  const ins = await sb.from("pa_revisiones").insert(row);
+  if(!ins.error || ins.error.code !== "23505") return ins;
+  const { asignatura, anio, ...resto } = row;
+  return await sb.from("pa_revisiones").update(resto).eq("asignatura", asignatura).eq("anio", anio);
+}
+const asegurarNombre = async () => S.user || S.nombre ? true : await pedirNombre();
+function avisoAbierta(){
+  if(!S.abierta || S.user) return "";
+  return `<div class="abierta" role="status"><b>Edición abierta sin iniciar sesión hasta el ${ABIERTA_HASTA}.</b>
+    Puedes agregar y editar asignaturas, programas y estados; eliminar requiere ingresar.
+    ${S.nombre ? `Editas como <b>${esc(S.nombre)}</b>. <button class="lnk" id="nomBtn">Cambiar nombre</button>` : `<button class="lnk" id="nomBtn">Indica tu nombre</button>`}</div>`;
+}
 const asigDe = pid => S.asig.filter(x => x.programa === pid);
 const docActual = aid => S.docs.find(x => x.asignatura === aid && x.actual);
 const docsDe = aid => S.docs.filter(x => x.asignatura === aid);
@@ -191,7 +231,7 @@ function renderOverview(){
   $("#dlAllBtn")?.addEventListener("click", e => descargar(misProgramas(), e.currentTarget));
 }
 function yearSeg(){
-  return `<div class="seg" role="group" aria-label="Año">${years().map(y=>`<button data-y="${y}" aria-pressed="${y===S.year}">${y}</button>`).join("")}${S.editor?`<button data-y="add" title="Agregar año" aria-label="Agregar año">+</button>`:""}</div>`;
+  return `<div class="seg" role="group" aria-label="Año">${years().map(y=>`<button data-y="${y}" aria-pressed="${y===S.year}">${y}</button>`).join("")}${S.editor||S.abierta?`<button data-y="add" title="Agregar año" aria-label="Agregar año">+</button>`:""}</div>`;
 }
 function bindYear(){
   $("#main").querySelectorAll("[data-y]").forEach(b => b.onclick = () => {
@@ -377,9 +417,9 @@ function renderDrawer(){
         <li><span class="v">${x.version_anio}</span>
           <span class="f"><a href="${esc(publicUrl(x.ruta))}" target="_blank" rel="noopener">${esc(x.archivo)}</a><small>${fmtDate(x.subido_en)}${ed&&S.autores.get(x.id)?" · "+esc(S.autores.get(x.id)):""}${x.nota?" · "+esc(x.nota):""}</small></span>
           ${x.actual?`<span class="tag">Actual</span>`:(ed?`<button class="btn small ghost" data-restore="${x.id}">Usar esta</button>`:"")}
-          ${ed?`<button class="btn small ghost danger" data-del="${x.id}" aria-label="Eliminar versión ${x.version_anio}">Eliminar</button>`:""}
+          ${puedeBorrar(a.programa)?`<button class="btn small ghost danger" data-del="${x.id}" aria-label="Eliminar versión ${x.version_anio}">Eliminar</button>`:""}
         </li>`).join("")}</ul></section>`:""}
-      ${ed?`<section class="sec"><h4>Asignatura</h4><div class="actions"><button class="btn small" id="edA">Editar datos</button><button class="btn small ghost danger" id="delA">Eliminar asignatura</button></div></section>`:""}
+      ${ed?`<section class="sec"><h4>Asignatura</h4><div class="actions"><button class="btn small" id="edA">Editar datos</button>${puedeBorrar(a.programa)?`<button class="btn small ghost danger" id="delA">Eliminar asignatura</button>`:""}</div></section>`:""}
     </div>`;
   const dr = $("#drawer");
   $(".x", dr).onclick = closeDrawer;
@@ -415,6 +455,7 @@ function bindUpload(a){
   drop.addEventListener("drop", e => { const x = e.dataTransfer.files[0]; if(x) pick(x); });
   $("#upForm").onsubmit = async e => {
     e.preventDefault(); if(!file) return;
+    if(!(await asegurarNombre())) return;
     if(file.size > 20*1024*1024){ toast("El archivo supera 20 MB.", true); return; }
     const vy = +$("#upYear").value || S.year;
     go.disabled = true; $("#upProg").innerHTML = `<div class="progress"><i></i></div>`;
@@ -422,10 +463,10 @@ function bindUpload(a){
     try{
       const up = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined, upsert:false });
       if(up.error) throw up.error;
-      const ins = await sb.from("pa_documentos").insert({ asignatura:a.id, version_anio:vy, ruta:path, archivo:file.name, tamano:file.size, actual:true, nota:$("#upNote").value.trim()||null });
+      const ins = await sb.from("pa_documentos").insert({ asignatura:a.id, version_anio:vy, ruta:path, archivo:file.name, tamano:file.size, actual:true, nota:$("#upNote").value.trim()||null, ...firma("subido_correo") });
       if(ins.error){ await sb.storage.from(BUCKET).remove([path]); throw ins.error; }
       if($("#upMark").checked){
-        const r = await sb.from("pa_revisiones").upsert({ asignatura:a.id, anio:S.year, estado:"vigente", nota:`Programa ${vy} cargado.` });
+        const r = await guardarRev({ asignatura:a.id, anio:S.year, estado:"vigente", nota:`Programa ${vy} cargado.`, ...firma("actualizado_correo") });
         if(r.error) throw r.error;
       }
       await refresh(); toast("Programa cargado.");
@@ -433,8 +474,9 @@ function bindUpload(a){
   };
 }
 async function setEstado(aid, y, st){
+  if(!(await asegurarNombre())) return;
   const prev = revDe(aid,y);
-  const r = await sb.from("pa_revisiones").upsert({ asignatura:aid, anio:y, estado:st, nota: prev?.estado===st ? prev.nota : null });
+  const r = await guardarRev({ asignatura:aid, anio:y, estado:st, nota: prev?.estado===st ? prev.nota : null, ...firma("actualizado_correo") });
   if(r.error){ toast("No se pudo guardar: "+r.error.message, true); return; }
   await refresh(); toast(`${y}: ${ESTADOS[st].long.toLowerCase()}.`);
 }
@@ -532,7 +574,9 @@ function importDlg(pid){
     }catch(err){ $("#impErr").textContent = err.message || String(err); rows = null; $("#impGo").disabled = true; }
   };
   $("#impGo").onclick = async () => {
-    if(!rows) return; $("#impGo").disabled = true; $("#impGo").textContent = "Importando…";
+    if(!rows) return;
+    if(!S.user && !S.nombre){ $("#dlg").close(); toast("Indica tu nombre (aviso al inicio de la página) y vuelve a importar.", true); return; }
+    $("#impGo").disabled = true; $("#impGo").textContent = "Importando…";
     try{
       const exist = new Map(asigDe(pid).map(a=>[norm(a.nombre), a]));
       for(const r of rows){
@@ -540,8 +584,10 @@ function importDlg(pid){
         if(id){ const u = await sb.from("pa_asignaturas").update({ semestre:r.semestre, orden:r.orden }).eq("id",id); if(u.error) throw u.error; }
         else { const ins = await sb.from("pa_asignaturas").insert({ programa:pid, nombre:r.nombre, semestre:r.semestre, orden:r.orden }).select("id").single(); if(ins.error) throw ins.error; id = ins.data.id; }
         if(r.anios.length){
-          const up = await sb.from("pa_revisiones").upsert(r.anios.map(a => ({ asignatura:id, anio:a.anio, estado:a.estado, nota:a.estado==="vigente"?null:a.texto })));
-          if(up.error) throw up.error;
+          for(const a of r.anios){
+            const up = await guardarRev({ asignatura:id, anio:a.anio, estado:a.estado, nota:a.estado==="vigente"?null:a.texto, ...firma("actualizado_correo") });
+            if(up.error) throw up.error;
+          }
         }
       }
       $("#dlg").close(); await refresh(); toast(`Matriz importada: ${rows.length} asignaturas.`);
@@ -685,11 +731,12 @@ async function applySession(session){
       S.admin = !!pm?.admin; S.progs = new Set((pm?.programas||[]).map(Number));
     }
   }
+  { const { data:ab } = await sb.rpc("pa_edicion_abierta"); S.abierta = !!ab; }
   await loadAutores();
-  $("#authBtn").textContent = S.user ? "Salir" : "Ingresar para editar";
+  $("#authBtn").textContent = S.user ? "Salir" : S.abierta ? "Ingresar" : "Ingresar para editar";
   $("#who").innerHTML = S.user ? `<em>${esc(S.user.email)}</em>${!S.editor ? "Sin permiso de edición" : S.admin ? "Edición en todos los programas" : S.progs.size ? `Edición en ${S.progs.size} programa${S.progs.size>1?"s":""}` : "Edición sin programas asignados"}` : "";
-  if(S.user && !S.editor) toast("Tu cuenta no tiene permiso de edición en esta plataforma. Pídelo al Vicedecanato.", true);
-  else if(S.editor && !S.admin && !S.progs.size) toast("Tu cuenta aún no tiene programas asignados para editar. Pídelo al Vicedecanato.", true);
+  if(S.user && !S.editor && !S.abierta) toast("Tu cuenta no tiene permiso de edición en esta plataforma. Pídelo al Vicedecanato.", true);
+  else if(S.editor && !S.admin && !S.progs.size && !S.abierta) toast("Tu cuenta aún no tiene programas asignados para editar. Pídelo al Vicedecanato.", true);
   render();
 }
 
@@ -704,6 +751,8 @@ function render(){
   if(!S.programas.length) return;
   renderRail();
   S.route ? renderProgram(S.route) : renderOverview();
+  const av = avisoAbierta();
+  if(av){ $("#main").insertAdjacentHTML("afterbegin", av); $("#nomBtn").onclick = pedirNombre; }
   if(S.open) renderDrawer();
   const p = S.programas.find(x=>x.id===S.route);
   document.title = (p ? p.nombre + " · " : "") + "Programas de asignatura · Postgrado FAHU";

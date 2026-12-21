@@ -279,3 +279,8 @@ footer{padding:28px clamp(16px,4vw,64px);border-top:1px solid var(--line);font-s
 .ovgrp{font:600 10.5px/1 var(--mono,var(--sans));letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin:30px 4px 10px}
 .ovgrp small{font:inherit;margin-left:6px;opacity:.7}
 .ovgrp:first-child{margin-top:14px}
+/* Edición abierta temporal (21-12-2026): aviso para quien edita sin sesión */
+.abierta{background:var(--wait-bg);color:var(--ink);border-left:3px solid var(--wait);border-radius:8px;padding:12px 16px;margin:0 0 20px;font-size:13.5px;line-height:1.5}
+.abierta b{font-weight:600}
+.lnk{background:none;border:0;padding:0;font:inherit;color:var(--wait);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.lnk:hover{color:var(--ink)}
