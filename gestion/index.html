@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestión · Portal VIP · FAHU USACH</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&amp;family=Spectral:ital,wght@0,400;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/vip.css?v=20261202">
+<style>
+  .adm-cab{background:var(--tinta);padding:12px clamp(16px,5vw,48px);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+  .adm-cab img{height:44px;filter:brightness(0) invert(1);display:block}
+  .adm-cab .quien{font:600 12px Archivo,sans-serif;color:rgba(255,255,255,.8)}
+  .adm-cab .acciones{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .adm-cab .btn.sec{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+  .adm-cab .btn.sec:hover{border-color:#fff;color:#fff}
+  main{max-width:980px;margin:0 auto;padding:clamp(24px,5vh,48px) clamp(16px,5vw,48px) 64px}
+  .kick{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--naranja);margin:0 0 6px}
+  h1{font:800 clamp(26px,4vw,34px)/1.1 Archivo,sans-serif;color:var(--tinta);margin:0 0 8px;letter-spacing:-.01em}
+  .lead{color:var(--tinta2);margin:0 0 28px;max-width:62ch}
+  .login{max-width:420px}
+  .plats{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+  .plat{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:18px 20px}
+  .plat h2{font:700 17px/1.25 Archivo,sans-serif;margin:0;color:var(--tinta)}
+  .plat p{margin:0;font-size:14px;color:var(--tinta2)}
+  .plat .pie{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .plat.sin{background:transparent;border-style:dashed}
+  .plat.sin h2,.plat.sin p{color:var(--apagado)}
+  .bloque{margin-top:36px}
+  .bloque h3{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--apagado);margin:0 0 12px}
+  .admin{display:flex;gap:12px;flex-wrap:wrap}
+  .msg{font:600 13px Archivo,sans-serif;border-radius:10px;padding:10px 14px;margin:0 0 14px}
+  .msg.err{background:var(--errf);color:var(--err)}
+  .nota{font-size:13.5px;color:var(--apagado)}
+</style>
+</head>
+<body>
+<div class="adm-cab">
+  <a href="/" title="Ir al portal" style="line-height:0"><img src="../assets/logo-fahu.png" alt="Facultad de Humanidades · USACH"></a>
+  <div class="acciones" id="cab" style="width:auto"><a class="btn sec chico" href="/">← Portal</a></div>
+</div>
+<main id="app"><p class="nota">Verificando la sesión…</p></main>
+
+<script type="module">
+import { conectar, conReintento, esc, traducir } from "../comun/vip.js?v=20261221";
+
+// Plataformas del sistema: clave en la tabla «accesos», nombre, panel y descripción.
+const PLATS = [
+  ["normativa",    "Normativa de Postgrado",            "../normativa-postgrados/admin.html", "Documentos normativos, clasificación y programas."],
+  ["cursos",       "Cursos de Formación Multidisciplinar","../cursos-formacion/admin.html",   "Oferta por semestre, programas y estadísticas."],
+  ["asignaturas",  "Programas de asignatura",            "../programas-asignatura/index.html", "Planes de estudio y programas de cada ramo."],
+  ["trayectorias", "Trayectorias Académicas",            "../trayectorias-academicas/index.html", "Fichas del cuerpo académico (datos personales)."],
+  ["grupos",       "Grupos y Programas",                 "../grupos-investigacion/admin.html", "Instancias, resoluciones e integrantes."],
+  ["comisiones",   "Comisiones de Evaluación",           "../comisiones-evaluacion/index.html", "Composición de comisiones y designaciones."]
+];
+const NIVEL = { administracion: ["Administración", "nar"], edicion: ["Edición", "teal"], consulta: ["Consulta", "ok"], ninguno: ["Sin acceso", "gris"] };
+const app = document.getElementById("app"), cab = document.getElementById("cab");
+const { sb } = await conectar(new URL("../normativa-postgrados/data/supabase/config.js", location.href).href);
+
+function vistaIngreso(error) {
+  cab.innerHTML = `<a class="btn sec chico" href="/">← Portal</a>`;
+  app.innerHTML = `<p class="kick">Equipo VIP</p><h1>Gestión del sistema</h1>
+    <p class="lead">Ingresa con tu cuenta del portal para ver las plataformas que gestionas y entrar directo a cada panel.</p>
+    <form class="login caja" id="ingreso" novalidate>
+      ${error ? `<p class="msg err" role="alert">${esc(error)}</p>` : ""}
+      <div class="campo"><label for="correo">Correo</label><input id="correo" name="correo" type="email" autocomplete="username" required></div>
+      <div class="campo"><label for="clave">Contraseña</label><input id="clave" name="clave" type="password" autocomplete="current-password" required></div>
+      <button class="btn" type="submit">Ingresar</button>
+      <p class="nota" style="margin:14px 0 0">¿Primera vez o no recuerdas la contraseña? Créala o recupérala en el <a href="../normativa-postgrados/admin.html">panel de Normativa</a> con el correo con que te invitaron. Las cuentas @usach.cl que entran con Google solo consultan <a href="../comisiones-evaluacion/index.html">Comisiones</a>.</p>
+    </form>`;
+  document.getElementById("ingreso").onsubmit = async e => {
+    e.preventDefault();
+    const b = e.target.querySelector("button"); b.disabled = true; b.textContent = "Ingresando…";
+    const { error } = await sb.auth.signInWithPassword({ email: e.target.correo.value.trim().toLowerCase(), password: e.target.clave.value });
+    if (error) { vistaIngreso(traducir(error.message)); return; }
+    iniciar();
+  };
+}
+
+async function iniciar() {
+  const s = (await sb.auth.getSession()).data.session;
+  if (!s) { vistaIngreso(); return; }
+  const p = await conReintento(() => sb.from("perfiles").select("id,nombre,correo,rol,activo").eq("id", s.user.id).maybeSingle());
+  if (p.error) { app.innerHTML = `<p class="msg err">${esc(traducir(p.error.message))}</p>`; return; }
+  const perfil = p.data;
+  cab.innerHTML = `<span class="quien">${esc(perfil?.nombre || s.user.email)}</span><a class="btn sec chico" href="/">Portal</a><button class="btn sec chico" id="salir" type="button">Cerrar sesión</button>`;
+  document.getElementById("salir").onclick = async () => { await sb.auth.signOut(); vistaIngreso(); };
+  if (!perfil || !perfil.activo) {
+    app.innerHTML = `<p class="kick">Equipo VIP</p><h1>Gestión del sistema</h1>
+      <p class="lead">${perfil ? "Tu cuenta está suspendida." : "Tu cuenta no tiene perfil en el sistema (ingreso con Google)."} Puedes consultar <a href="../comisiones-evaluacion/index.html">Comisiones</a>; para gestionar otras plataformas, pide una invitación al Vicedecanato.</p>`;
+    return;
+  }
+  const general = perfil.rol === "administrador";
+  let niveles = {};
+  if (general) PLATS.forEach(([k]) => niveles[k] = "administracion");
+  else {
+    const a = await conReintento(() => sb.from("accesos").select("plataforma,nivel").eq("perfil", perfil.id));
+    if (a.error) { app.innerHTML = `<p class="msg err">${esc(traducir(a.error.message))}</p>`; return; }
+    (a.data || []).forEach(x => niveles[x.plataforma] = x.nivel);
+  }
+  const nivel = k => niveles[k] || "ninguno";
+  const orden = [...PLATS].sort((x, y) => (nivel(x[0]) === "ninguno") - (nivel(y[0]) === "ninguno"));
+  const conAcceso = orden.filter(x => nivel(x[0]) !== "ninguno").length;
+  // Gestión de cuentas: una sola página para quien administra alguna plataforma.
+  const cuentas = [];
+  if (PLATS.some(([k]) => nivel(k) === "administracion")) cuentas.push([`cuentas.html`, "Cuentas y accesos"]);
+  app.innerHTML = `<p class="kick">Equipo VIP${general ? " · Administración general" : ""}</p>
+    <h1>Hola${perfil.nombre ? ", " + esc(perfil.nombre.split(" ")[0]) : ""}</h1>
+    <p class="lead">${conAcceso ? `Tienes acceso a ${conAcceso} de ${PLATS.length} plataformas. Entra directo a cada panel; la sesión es la misma en todo el portal.` : "Tu cuenta aún no tiene acceso a ninguna plataforma. Pide a la administración que te habilite."}</p>
+    <div class="plats">${orden.map(([k, nombre, url, desc]) => { const n = nivel(k), [et, cl] = NIVEL[n] || NIVEL.ninguno;
+      return `<article class="plat${n === "ninguno" ? " sin" : ""}"><h2>${nombre}</h2><p>${desc}</p>
+        <div class="pie"><span class="etq ${cl}">${et}</span>${n === "ninguno" ? "" : `<a class="btn chico" href="${url}">Abrir panel →</a>`}</div></article>`; }).join("")}
+    </div>
+    ${cuentas.length ? `<section class="bloque"><h3>Administración</h3><div class="admin">${cuentas.map(([u, t]) => `<a class="btn sec" href="${u}">${t}</a>`).join("")}</div></section>` : ""}
+    <section class="bloque"><h3>Fuera del sistema de cuentas</h3>
+      <p class="nota">Concesiones Académicas de Excepción funciona en Google Workspace: se abre desde el portal con la cuenta institucional @usach.cl.</p></section>`;
+}
+
+sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT") vistaIngreso(); });
+iniciar();
+</script>
+</body>
+</html>

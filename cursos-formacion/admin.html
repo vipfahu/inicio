@@ -444,6 +444,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
               </sc-if>
             </sc-if>
           </section>
+        <p style="font:600 12.5px/1.5 Archivo,sans-serif;color:#007E80;background:#E3F2F2;border-radius:10px;padding:10px 14px;margin:0 0 14px">Ahora hay un solo lugar para gestionar cuentas, niveles y programas de todas las plataformas: <a href="../gestion/cuentas.html" style="color:#007E80;text-decoration:underline">Cuentas y accesos →</a> Esta pestaña sigue funcionando igual.</p>
         <h2 style="font:800 19px Archivo,sans-serif;margin:0 0 6px;color:#3A4450">Cuentas y permisos</h2>
         <p style="font:400 13.5px/1.6 Spectral,serif;color:#5A6470;margin:0 0 20px;max-width:840px">Las personas <strong>administradoras</strong> gestionan programas, semestres, cuentas y toda la oferta. Las <strong>editoras</strong> agregan, editan y eliminan cursos solo de los programas que se les asignen. Las cuentas son las mismas del sistema de Gestión de Información VIP.</p>
         <sc-if value="{{ sinTablaProgramas }}" hint-placeholder-val="{{ false }}">
@@ -665,7 +666,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
   VACIO = { nombre_curso: "", programa: "", unidad: "", nombre_asignatura: "", profesor: "", descriptor: "", tipo: "", jornada: "", modalidad: "", dia: "", hora_inicio: "", hora_fin: "", sala: "", cupos: "", sct: "", semestre_programa: "", codigo_plan: "", codigo_asignatura: "", resolucion: "", contacto: "", comentarios: "", vigente: true };
-  state = { fase: "cargando", modo: "login", perfil: null, login: { correo: "", clave: "", nombre: "" }, lClave2: "", msg: "", err: "", busy: false, tab: "oferta",
+  state = { fase: "cargando", modo: "login", perfil: null, login: { correo: "", clave: "", nombre: "" }, lClave2: "", msg: "", err: "", busy: false, tab: new URLSearchParams(location.search).get("tab") === "cuentas" ? "cuentas" : "oferta",
     periodos: [], cursos: [], actividad: [], actError: "", periodo: null, form: null, editId: null,
     bq: "", bPrograma: "Todos los programas", bTipo: "Todos los tipos", bVig: "Vigentes y no vigentes", pag: 1,
     aviso: "", avisoTipo: "ok", dupAbierto: false, dupOrigen: "", npAnio: String(new Date().getFullYear()), npSem: "1", npTocado: false,

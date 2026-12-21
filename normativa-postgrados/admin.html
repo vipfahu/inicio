@@ -274,6 +274,7 @@ body{margin:0;background:#F1EFE8}a{color:#007E80}a:hover{color:#EF7A00}input:foc
             </sc-if>
           </section>
           <section>
+            <p style="font:600 12.5px/1.5 Archivo,sans-serif;color:#007E80;background:#E3F2F2;border-radius:10px;padding:10px 14px;margin:0 0 14px">Ahora hay un solo lugar para gestionar cuentas, niveles y programas de todas las plataformas: <a href="../gestion/cuentas.html" style="color:#007E80;text-decoration:underline">Cuentas y accesos →</a> Esta pestaña sigue funcionando igual.</p>
             <h2 style="font:800 19px Archivo,sans-serif;margin:0 0 14px;color:#3A4450">Usuarios con acceso <span style="font:600 12px IBM Plex Mono,monospace;color:#8A8272">{{ nUsers }}</span></h2>
             <div style="background:#fff;border:1px solid #E8E4DA;border-radius:14px;overflow:hidden">
               <sc-for list="{{ users }}" as="u" hint-placeholder-count="2">
@@ -524,7 +525,7 @@ class Component extends DCLogic {
   VACIO = {titulo:"", tipo:"Reglamento", ambito:"Universidad", anio:"", materia:"Reglamentos generales", programa:"", ref:"", resumen:"", nota:"", vigencia:"Vigente", vigHasta:""};
   VIGCOL = {"Vigente":["#E7F3EB","#2F6B4F"], "Vencida":["#FBF0DF","#8A5A12"], "Derogada":["#F5E3E0","#B0483A"], "Sin definir":["#F1EFE8","#8A8272"]};
   state = {
-    fase: "cargando", modo: "login", perfil: null, tab: "docs",
+    fase: "cargando", modo: "login", perfil: null, tab: new URLSearchParams(location.search).get("tab") === "users" ? "users" : "docs",
     docs: [], perfiles: [], invitaciones: [], actividad: [],
     login: {correo:"", clave:"", nombre:""},
     form: null, editing: null, archivoNombre: "",

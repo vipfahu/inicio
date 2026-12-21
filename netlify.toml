@@ -129,6 +129,17 @@
   to = "/comisiones-evaluacion/index.html"
   status = 301
 
+# Gestión: entrada única de las cuentas del equipo (dic 2026)
+[[redirects]]
+  from = "/gestion"
+  to = "/gestion/index.html"
+  status = 301
+
+[[redirects]]
+  from = "/gestion/cuentas"
+  to = "/gestion/cuentas.html"
+  status = 301
+
 # Programas de asignatura de los postgrados (acceso desde Normativa)
 [[redirects]]
   from = "/asignaturas"

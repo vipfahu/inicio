@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuentas y accesos · Portal VIP · FAHU USACH</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&amp;family=Spectral:ital,wght@0,400;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/vip.css?v=20261202">
+<style>
+  .adm-cab{background:var(--tinta);padding:12px clamp(16px,5vw,48px);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+  .adm-cab img{height:44px;filter:brightness(0) invert(1);display:block}
+  .adm-cab .quien{font:600 12px Archivo,sans-serif;color:rgba(255,255,255,.8)}
+  .adm-cab .acciones{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .adm-cab .btn.sec{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+  .adm-cab .btn.sec:hover{border-color:#fff;color:#fff}
+  main{max-width:1120px;margin:0 auto;padding:clamp(24px,5vh,44px) clamp(16px,4vw,40px) 72px}
+  .kick{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--naranja);margin:0 0 6px}
+  h1{font:800 clamp(26px,4vw,34px)/1.1 Archivo,sans-serif;color:var(--tinta);margin:0 0 8px;letter-spacing:-.01em}
+  .lead{color:var(--tinta2);margin:0 0 22px;max-width:70ch}
+  .login{max-width:420px}
+  .resumen{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+  .resumen button{font:600 12.5px Archivo,sans-serif;background:#fff;border:1.5px solid var(--borde2);border-radius:999px;padding:7px 14px;color:var(--tinta2);cursor:pointer}
+  .resumen button b{color:var(--tinta);margin-right:5px}
+  .resumen button[aria-pressed=true]{border-color:var(--teal);color:var(--teal);background:#E3F2F2}
+  .buscar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 18px}
+  .buscar input[type=search]{max-width:340px}
+  .persona{margin:0 0 12px}
+  .p-cab{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+  .p-cab h2{font:700 16px/1.25 Archivo,sans-serif;margin:0;color:var(--tinta)}
+  .p-cab .correo{font:400 13px Archivo,sans-serif;color:var(--apagado);word-break:break-all}
+  .p-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .p-acc select{width:auto;padding:6px 10px;font-size:12.5px}
+  .etqs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+  .grid label{margin:0 0 3px;font-size:11.5px}
+  .grid select{padding:6px 8px;font-size:12.5px}
+  .grid .fijo{font:600 12.5px Archivo,sans-serif;color:var(--apagado);padding:8px 2px}
+  .progs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--borde2);align-items:center}
+  .progs .t{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--apagado);margin-right:2px}
+  .msg{font:600 13px Archivo,sans-serif;border-radius:10px;padding:10px 14px;margin:0 0 14px}
+  .msg.err{background:var(--errf);color:var(--err)}
+  .msg.ok{background:var(--okf);color:var(--ok)}
+  .nota{font-size:13.5px;color:var(--apagado)}
+  .aviso-b{background:var(--avisof);color:var(--aviso);border-radius:10px;padding:10px 14px;font:600 12.5px/1.5 Archivo,sans-serif;margin:0 0 14px}
+  details.inv>summary{cursor:pointer;font:700 14px Archivo,sans-serif;color:var(--teal);list-style:none}
+  details.inv>summary::-webkit-details-marker{display:none}
+  details.inv[open]>summary{margin-bottom:14px}
+  dialog{border:0;border-radius:16px;padding:22px 24px;max-width:520px;width:calc(100% - 32px);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  dialog::backdrop{background:rgba(58,68,80,.45)}
+  dialog h3{font:800 18px Archivo,sans-serif;margin:0 0 4px}
+  .lista-p{max-height:46vh;overflow:auto;margin:14px 0;border:1px solid var(--borde);border-radius:10px;padding:6px 12px}
+  .lista-p .check{padding:6px 0}
+  .lista-p label.check{margin:0;font-size:13px}
+  .vacio{text-align:center;padding:32px 12px;color:var(--apagado)}
+</style>
+</head>
+<body>
+<div class="adm-cab">
+  <a href="/" title="Ir al portal" style="line-height:0"><img src="../assets/logo-fahu.png" alt="Facultad de Humanidades · USACH"></a>
+  <div class="acciones" id="cab" style="width:auto"><a class="btn sec chico" href="index.html">← Mi gestión</a></div>
+</div>
+<main id="app"><p class="nota">Verificando la sesión…</p></main>
+<dialog id="dlg"></dialog>
+
+<script type="module">
+import { conectar, conReintento, esc, traducir, anotar, copiarTexto, avisar } from "../comun/vip.js?v=20261221";
+
+const PLATS = [
+  ["normativa", "Normativa"], ["cursos", "Cursos"], ["asignaturas", "Asignaturas"],
+  ["trayectorias", "Trayectorias"], ["grupos", "Grupos"], ["comisiones", "Comisiones"]
+];
+const NIVELES = [["ninguno", "Sin acceso"], ["consulta", "Consulta"], ["edicion", "Edición"], ["administracion", "Administración"]];
+const SITIO = "https://vipfahu.netlify.app";
+const app = document.getElementById("app"), cab = document.getElementById("cab"), dlg = document.getElementById("dlg");
+const { sb } = await conectar(new URL("../normativa-postgrados/data/supabase/config.js", location.href).href);
+
+let yo = null, general = false, adminDe = new Set(), D = null, filtro = "todos", busca = "";
+const norm = s => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const log = (accion, detalle) => anotar(sb, "Cuentas · ", accion, detalle);
+const aviso = (t, tipo) => { const el = document.getElementById("av"); if (!el) return; el.className = "msg " + (tipo === "err" ? "err" : "ok"); el.textContent = t; el.hidden = false; el.scrollIntoView({ block: "nearest" }); };
+const falla = (r, t) => { aviso(t + ": " + traducir(r.error.message), "err"); };
+
+function vistaIngreso(error) {
+  cab.innerHTML = `<a class="btn sec chico" href="index.html">← Mi gestión</a>`;
+  app.innerHTML = `<p class="kick">Equipo VIP</p><h1>Cuentas y accesos</h1>
+    <p class="lead">Ingresa con tu cuenta de administración.</p>
+    <form class="login caja" id="ingreso" novalidate>
+      ${error ? `<p class="msg err" role="alert">${esc(error)}</p>` : ""}
+      <div class="campo"><label for="correo">Correo</label><input id="correo" type="email" autocomplete="username" required></div>
+      <div class="campo"><label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="current-password" required></div>
+      <button class="btn" type="submit">Ingresar</button>
+    </form>`;
+  document.getElementById("ingreso").onsubmit = async e => {
+    e.preventDefault();
+    const b = e.target.querySelector("button"); b.disabled = true; b.textContent = "Ingresando…";
+    const { error } = await sb.auth.signInWithPassword({ email: e.target.correo.value.trim().toLowerCase(), password: e.target.clave.value });
+    if (error) { vistaIngreso(traducir(error.message)); return; }
+    iniciar();
+  };
+}
+
+async function iniciar() {
+  const s = (await sb.auth.getSession()).data.session;
+  if (!s) { vistaIngreso(); return; }
+  const p = await conReintento(() => sb.from("perfiles").select("id,nombre,correo,rol,activo").eq("id", s.user.id).maybeSingle());
+  if (p.error) { app.innerHTML = `<p class="msg err">${esc(traducir(p.error.message))}</p>`; return; }
+  yo = p.data;
+  cab.innerHTML = `<span class="quien">${esc(yo?.nombre || s.user.email)}</span><a class="btn sec chico" href="index.html">← Mi gestión</a><button class="btn sec chico" id="salir" type="button">Cerrar sesión</button>`;
+  document.getElementById("salir").onclick = async () => { await sb.auth.signOut(); vistaIngreso(); };
+  if (!yo || !yo.activo) { app.innerHTML = `<h1>Cuentas y accesos</h1><p class="lead">Tu cuenta no tiene permiso para esta página.</p>`; return; }
+  general = yo.rol === "administrador";
+  adminDe = new Set();
+  if (general) PLATS.forEach(([k]) => adminDe.add(k));
+  else {
+    const a = await conReintento(() => sb.from("accesos").select("plataforma,nivel").eq("perfil", yo.id));
+    (a.data || []).filter(x => x.nivel === "administracion").forEach(x => adminDe.add(x.plataforma));
+  }
+  if (!adminDe.size) { app.innerHTML = `<p class="kick">Equipo VIP</p><h1>Cuentas y accesos</h1><p class="lead">Esta página es para quienes administran alguna plataforma. Tu cuenta no tiene ese nivel; si necesitas un cambio de acceso, pídelo a la administración.</p><a class="btn sec" href="index.html">← Mi gestión</a>`; return; }
+  await cargar();
+}
+
+async function cargar() {
+  const q = t => conReintento(() => sb.from(t).select("*"));
+  const [pf, iv, ac, ia, pr, ca, ci, pe] = await Promise.all([q("perfiles"), q("invitaciones"), q("accesos"), q("invit_accesos"), q("cf_programas"), q("cf_asignaciones"), q("cf_invit_programas"), q("pa_editores")]);
+  const err = [pf, iv, ac, ia, pr].find(r => r.error);
+  if (err) { app.innerHTML = `<p class="msg err">${esc(traducir(err.error.message))}</p>`; return; }
+  D = { perfiles: pf.data || [], inv: iv.data || [], acc: ac.data || [], invAcc: ia.data || [], progs: (pr.data || []).sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
+        cfAsig: ca.data || [], cfInv: ci.data || [], pa: pe.data || [] };
+  pintar();
+}
+
+/** Lista unificada: cuentas e invitaciones pendientes. */
+function personas() {
+  const nivelesDe = (fuenteAcc, clave, id) => Object.fromEntries(PLATS.map(([k]) => [k, (fuenteAcc.find(a => a[clave] === id && a.plataforma === k) || {}).nivel || "ninguno"]));
+  const paDe = c => new Set(D.pa.filter(e => e.correo === c.toLowerCase()).map(e => e.programa));
+  const cuentas = D.perfiles.map(u => ({ tipo: "cuenta", id: u.id, correo: u.correo, nombre: u.nombre, rol: u.rol, activo: u.activo, creada: u.creado_en,
+    niveles: nivelesDe(D.acc, "perfil", u.id), cursos: new Set(D.cfAsig.filter(x => x.perfil === u.id).map(x => x.programa_id)), asig: paDe(u.correo) }));
+  const invs = D.inv.map(i => ({ tipo: "invitacion", id: i.correo, correo: i.correo, nombre: i.nombre, rol: i.rol, activo: true, creada: i.creada_en,
+    niveles: nivelesDe(D.invAcc, "correo", i.correo), cursos: new Set(D.cfInv.filter(x => x.correo.toLowerCase() === i.correo.toLowerCase()).map(x => x.programa_id)), asig: paDe(i.correo) }));
+  return [...cuentas, ...invs];
+}
+const sinAcceso = p => p.rol !== "administrador" && PLATS.every(([k]) => p.niveles[k] === "ninguno");
+
+function pintar() {
+  const todas = personas();
+  const cuentas = todas.filter(p => p.tipo === "cuenta"), invs = todas.filter(p => p.tipo === "invitacion");
+  const conteo = {
+    todos: todas.length, cuentas: cuentas.filter(p => p.activo).length, invitaciones: invs.length,
+    suspendidas: cuentas.filter(p => !p.activo).length, sinacceso: todas.filter(sinAcceso).length
+  };
+  const visibles = todas.filter(p => {
+    if (filtro === "cuentas" && !(p.tipo === "cuenta" && p.activo)) return false;
+    if (filtro === "invitaciones" && p.tipo !== "invitacion") return false;
+    if (filtro === "suspendidas" && !(p.tipo === "cuenta" && !p.activo)) return false;
+    if (filtro === "sinacceso" && !sinAcceso(p)) return false;
+    return !busca || norm(p.nombre + " " + p.correo).includes(norm(busca));
+  }).sort((a, b) => (a.tipo === b.tipo ? 0 : a.tipo === "cuenta" ? -1 : 1) || norm(a.nombre || a.correo).localeCompare(norm(b.nombre || b.correo)));
+  // Asignaciones de Asignaturas cuyo correo no corresponde a ninguna cuenta ni invitación.
+  const conocidos = new Set(todas.map(p => p.correo.toLowerCase()));
+  const sueltas = [...new Set(D.pa.map(e => e.correo))].filter(c => !conocidos.has(c));
+  const chip = (id, txt) => `<button type="button" data-f="${id}" aria-pressed="${filtro === id}"><b>${conteo[id]}</b>${txt}</button>`;
+  app.innerHTML = `<p class="kick">Equipo VIP${general ? " · Administración general" : ""}</p><h1>Cuentas y accesos</h1>
+    <p class="lead">Un solo lugar para las personas del sistema: su nivel en cada plataforma y los programas que pueden editar en Cursos y en Asignaturas.${general ? "" : " Ves y cambias solo las plataformas que administras."}</p>
+    <p class="msg" id="av" role="status" hidden></p>
+    ${sueltas.length ? `<p class="aviso-b">Hay ${sueltas.length} correo(s) con programas de Asignaturas asignados que no tienen cuenta ni invitación: ${sueltas.map(esc).join(", ")}. No pueden editar hasta que se les invite.</p>` : ""}
+    <div class="resumen">${chip("todos", "Todas")}${chip("cuentas", "Cuentas activas")}${chip("invitaciones", "Invitaciones pendientes")}${chip("suspendidas", "Suspendidas")}${chip("sinacceso", "Sin acceso a nada")}</div>
+    <div class="caja" style="margin-bottom:18px"><details class="inv" id="inv"><summary>＋ Invitar a una persona</summary>
+      <form id="fInv" novalidate>
+        <div class="fila2"><div class="campo"><label for="iN">Nombre</label><input id="iN" autocomplete="off"></div>
+        <div class="campo"><label for="iC">Correo</label><input id="iC" type="email" autocomplete="off" required></div></div>
+        <div class="grid">${PLATS.filter(([k]) => adminDe.has(k)).map(([k, n]) => `<div><label for="i_${k}">${n}</label><select id="i_${k}" data-p="${k}">${NIVELES.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select></div>`).join("")}</div>
+        <p class="nota" style="margin:12px 0">La invitación solo autoriza el correo; la persona crea su contraseña al entrar por primera vez. Los programas se asignan después, desde su tarjeta.</p>
+        <button class="btn" type="submit">Invitar</button>
+      </form></details></div>
+    <div class="buscar"><input type="search" id="q" placeholder="Buscar por nombre o correo" value="${esc(busca)}" aria-label="Buscar"></div>
+    <div id="lista">${visibles.length ? visibles.map(tarjeta).join("") : `<p class="vacio">No hay personas con ese filtro.</p>`}</div>`;
+  app.querySelectorAll(".resumen button").forEach(b => b.onclick = () => { filtro = filtro === b.dataset.f ? "todos" : b.dataset.f; pintar(); });
+  const q = document.getElementById("q"); q.oninput = () => { busca = q.value; const pos = q.selectionStart; pintar(); const n = document.getElementById("q"); n.focus(); n.setSelectionRange(pos, pos); };
+  document.getElementById("fInv").onsubmit = invitar;
+  enlazar(visibles);
+}
+
+function tarjeta(p) {
+  const esYo = p.tipo === "cuenta" && p.id === yo.id, esAdminG = p.rol === "administrador";
+  const nProg = (set) => set.size ? `${set.size} programa${set.size === 1 ? "" : "s"}` : "ninguno";
+  const puedeCursos = adminDe.has("cursos"), puedeAsig = general;
+  const etq = [p.tipo === "invitacion" ? `<span class="etq nar">Invitación pendiente · ${dias(p.creada)}</span>` : p.activo ? `<span class="etq ok">Activa</span>` : `<span class="etq gris">Suspendida</span>`,
+    esAdminG ? `<span class="etq teal">Admin. general</span>` : "", esYo ? `<span class="etq gris">Tú</span>` : ""].join("");
+  const celda = ([k, n]) => {
+    if (esAdminG) return `<div><label>${n}</label><div class="fijo">Administración</div></div>`;
+    if (!adminDe.has(k)) return `<div><label>${n}</label><div class="fijo" title="Solo lo cambia quien administra esta plataforma">${NIVELES.find(x => x[0] === p.niveles[k])?.[1] ?? "—"}</div></div>`;
+    const bloquea = esYo && !general;
+    return `<div><label for="n_${esc(p.id)}_${k}">${n}</label><select id="n_${esc(p.id)}_${k}" data-nivel="${k}" ${bloquea ? "disabled title=\"No puedes cambiar tu propio nivel\"" : ""}>${NIVELES.map(([v, t]) => `<option value="${v}" ${p.niveles[k] === v ? "selected" : ""}>${t}</option>`).join("")}</select></div>`;
+  };
+  return `<article class="caja persona" data-key="${esc(p.tipo + ":" + p.id)}">
+    <div class="p-cab"><div><h2>${esc(p.nombre || "(sin nombre)")}</h2><div class="correo">${esc(p.correo)}</div><div class="etqs">${etq}</div></div>
+      <div class="p-acc">
+        ${general && p.tipo === "cuenta" && !esYo ? `<select data-rol aria-label="Rol general"><option value="editor" ${p.rol === "editor" ? "selected" : ""}>Usuario/a</option><option value="administrador" ${esAdminG ? "selected" : ""}>Admin. general</option></select>` : ""}
+        ${p.tipo === "invitacion" ? `<button class="btn sec chico" data-copiar type="button">Copiar instrucciones</button>` : ""}
+        ${general && p.tipo === "cuenta" && !esYo ? `<button class="btn sec chico" data-susp type="button">${p.activo ? "Suspender" : "Reactivar"}</button>` : ""}
+        ${(general && p.tipo === "cuenta" && !esYo) ? `<button class="btn peligro chico" data-quitar type="button">Quitar</button>` : ""}
+        ${p.tipo === "invitacion" ? `<button class="btn peligro chico" data-anular type="button">Anular</button>` : ""}
+      </div></div>
+    <div class="grid">${PLATS.map(celda).join("")}</div>
+    ${esAdminG ? "" : `<div class="progs"><span class="t">Programas</span>
+      <button class="btn sec chico" data-progs="cursos" type="button" ${puedeCursos ? "" : "disabled"}>Cursos · ${nProg(p.cursos)}</button>
+      <button class="btn sec chico" data-progs="asignaturas" type="button" ${puedeAsig ? "" : "disabled title=\"Solo la administración general asigna programas de Asignaturas\""}>Asignaturas · ${nProg(p.asig)}</button></div>`}
+  </article>`;
+}
+const dias = iso => { const d = Math.floor((Date.now() - new Date(iso)) / 864e5); return d <= 0 ? "hoy" : d === 1 ? "hace 1 día" : `hace ${d} días`; };
+
+function enlazar(visibles) {
+  const porKey = Object.fromEntries(visibles.map(p => [p.tipo + ":" + p.id, p]));
+  app.querySelectorAll(".persona").forEach(el => {
+    const p = porKey[el.dataset.key]; if (!p) return;
+    el.querySelectorAll("[data-nivel]").forEach(s => s.onchange = () => fijarNivel(p, s.dataset.nivel, s.value, s));
+    el.querySelector("[data-rol]")?.addEventListener("change", e => cambiarRol(p, e.target.value, e.target));
+    el.querySelector("[data-susp]")?.addEventListener("click", () => suspender(p));
+    el.querySelector("[data-quitar]")?.addEventListener("click", () => quitar(p));
+    el.querySelector("[data-anular]")?.addEventListener("click", () => anular(p));
+    el.querySelector("[data-copiar]")?.addEventListener("click", () => copiarInstrucciones(p));
+    el.querySelectorAll("[data-progs]").forEach(b => b.onclick = () => dialogoProgramas(p, b.dataset.progs));
+  });
+}
+
+const nombrePlat = k => PLATS.find(x => x[0] === k)[1], nombreNivel = v => NIVELES.find(x => x[0] === v)[1];
+
+async function fijarNivel(p, plat, nivel, sel) {
+  let r;
+  if (p.tipo === "cuenta") {
+    r = nivel === "ninguno" ? await sb.from("accesos").delete().eq("perfil", p.id).eq("plataforma", plat)
+                            : await sb.from("accesos").upsert({ perfil: p.id, plataforma: plat, nivel });
+  } else {
+    r = nivel === "ninguno" ? await sb.from("invit_accesos").delete().eq("correo", p.correo).eq("plataforma", plat)
+                            : await sb.from("invit_accesos").upsert({ correo: p.correo, plataforma: plat, nivel });
+  }
+  if (r.error) { falla(r, "No se pudo cambiar el acceso"); sel.value = p.niveles[plat]; return; }
+  await log("Acceso", `${p.correo} · ${nombrePlat(plat)} → ${nombreNivel(nivel)}`);
+  await cargar(); aviso(`${p.nombre || p.correo}: ${nombrePlat(plat)} → ${nombreNivel(nivel)}.`);
+}
+async function cambiarRol(p, rol, sel) {
+  const r = await sb.from("perfiles").update({ rol }).eq("id", p.id);
+  if (r.error) { falla(r, "No se pudo cambiar el rol"); sel.value = p.rol; return; }
+  await log("Cambio de rol", `${p.correo} → ${rol}`);
+  await cargar(); aviso(`${p.nombre || p.correo}: ${rol === "administrador" ? "ahora es Admin. general" : "ahora es usuario/a"}.`);
+}
+async function suspender(p) {
+  const r = await sb.from("perfiles").update({ activo: !p.activo }).eq("id", p.id);
+  if (r.error) { falla(r, "No se pudo cambiar el estado"); return; }
+  await log(p.activo ? "Suspensión" : "Reactivación", p.correo);
+  await cargar(); aviso(`${p.nombre || p.correo}: ${p.activo ? "suspendida" : "reactivada"}.`);
+}
+async function quitar(p) {
+  if (!confirm(`¿Quitar a ${p.nombre || p.correo}? Pierde todos sus accesos y asignaciones de Cursos. (Las de Asignaturas quedan por correo, por si se la invita de nuevo.)`)) return;
+  const r = await sb.from("perfiles").delete().eq("id", p.id);
+  if (r.error) { falla(r, "No se pudo quitar"); return; }
+  await log("Retiro de acceso", p.correo);
+  await cargar(); aviso(`${p.nombre || p.correo} fue quitada del sistema.`);
+}
+async function anular(p) {
+  if (!confirm(`¿Anular la invitación de ${p.correo}?`)) return;
+  const pasos = [sb.from("invit_accesos").delete().eq("correo", p.correo), sb.from("cf_invit_programas").delete().eq("correo", p.correo)];
+  if (general) pasos.push(sb.from("pa_editores").delete().eq("correo", p.correo.toLowerCase()));
+  const rs = await Promise.all(pasos);
+  const r = await sb.from("invitaciones").delete().eq("correo", p.correo);
+  const e = [...rs, r].find(x => x.error);
+  if (e) { falla(e, "No se pudo anular"); return; }
+  await log("Invitación anulada", p.correo);
+  await cargar(); aviso("Invitación anulada.");
+}
+async function copiarInstrucciones(p) {
+  const t = `Hola${p.nombre ? " " + p.nombre.split(" ")[0] : ""}: te invitamos a las plataformas de gestión del Vicedecanato de Investigación y Postgrado (FAHU USACH).\n\nPara crear tu cuenta:\n1. Abre ${SITIO}/normativa-postgrados/admin.html\n2. Pulsa «Primera vez: crear mi contraseña».\n3. Escribe ${p.correo} (este mismo correo) y define una contraseña de al menos 8 caracteres.\n\nDesde entonces, entra siempre por ${SITIO}/gestion/ y verás tus plataformas.`;
+  await copiarTexto(t); aviso("Instrucciones copiadas. Pégalas en un correo o mensaje.");
+}
+
+async function invitar(e) {
+  e.preventDefault();
+  const correo = document.getElementById("iC").value.trim().toLowerCase(), nombre = document.getElementById("iN").value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) { aviso("Escribe un correo válido.", "err"); return; }
+  if (D.perfiles.some(u => (u.correo || "").toLowerCase() === correo)) { aviso("Ese correo ya tiene cuenta: cambia sus accesos desde su tarjeta.", "err"); filtro = "todos"; busca = correo; pintar(); return; }
+  const niveles = [...document.querySelectorAll("#fInv select")].map(s => [s.dataset.p, s.value]).filter(([, v]) => v !== "ninguno");
+  if (!niveles.length) { aviso("Elige al menos un nivel de acceso para esta persona.", "err"); return; }
+  let r = await sb.from("invitaciones").upsert({ correo, nombre, rol: "editor" });
+  if (r.error) { falla(r, "No se pudo invitar"); return; }
+  for (const [plataforma, nivel] of niveles) {
+    r = await sb.from("invit_accesos").upsert({ correo, plataforma, nivel });
+    if (r.error) { falla(r, "La invitación quedó creada, pero falló " + nombrePlat(plataforma)); await cargar(); return; }
+  }
+  await log("Invitación", `${correo} · ${niveles.map(([k, v]) => nombrePlat(k) + ": " + nombreNivel(v)).join(", ")}`);
+  filtro = "todos"; busca = ""; await cargar();
+  aviso("Invitación creada. Copia las instrucciones desde su tarjeta y envíaselas.");
+}
+
+function dialogoProgramas(p, plat) {
+  const actual = new Set(plat === "cursos" ? p.cursos : p.asig);
+  const activos = D.progs.filter(x => x.activo !== false || actual.has(x.id));
+  dlg.innerHTML = `<h3>${plat === "cursos" ? "Programas de Cursos" : "Programas de Asignaturas"}</h3>
+    <p class="nota" style="margin:0">${esc(p.nombre || p.correo)}. ${plat === "cursos" ? "Edita los cursos de estos programas." : "Edita las asignaturas y documentos de estos programas (con nivel de Edición en Asignaturas)."}</p>
+    ${plat === "asignaturas" && p.niveles.asignaturas !== "edicion" && p.niveles.asignaturas !== "administracion" ? `<p class="aviso-b" style="margin:12px 0 0">Esta persona aún no tiene nivel de Edición en Asignaturas: sin él, los programas asignados no le permiten editar.</p>` : ""}
+    ${plat === "cursos" && p.niveles.cursos !== "edicion" && p.niveles.cursos !== "administracion" ? `<p class="aviso-b" style="margin:12px 0 0">Esta persona aún no tiene nivel de Edición en Cursos: sin él, los programas asignados no le permiten editar.</p>` : ""}
+    <form id="fProg"><div class="lista-p">${activos.map(x => `<label class="check"><input type="checkbox" value="${x.id}" ${actual.has(x.id) ? "checked" : ""}>${esc(x.nombre)}</label>`).join("")}</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sec" type="button" id="cX">Cancelar</button><button class="btn" type="submit">Guardar</button></div></form>`;
+  dlg.showModal();
+  document.getElementById("cX").onclick = () => dlg.close();
+  document.getElementById("fProg").onsubmit = async e => {
+    e.preventDefault();
+    const sel = new Set([...dlg.querySelectorAll("input:checked")].map(i => +i.value));
+    const b = e.target.querySelector("[type=submit]"); b.disabled = true;
+    const r = await guardarProgramas(p, plat, actual, sel);
+    if (r && r.error) { dlg.close(); falla(r, "No se pudieron guardar los programas"); return; }
+    await log("Programas " + nombrePlat(plat), `${p.correo} → ${sel.size} programa(s)`);
+    dlg.close(); await cargar(); aviso(`${p.nombre || p.correo}: ${sel.size} programa(s) en ${nombrePlat(plat)}.`);
+  };
+}
+async function guardarProgramas(p, plat, antes, ahora) {
+  if (plat === "asignaturas") return await sb.rpc("pa_editores_guardar", { p_correo: p.correo, p_programas: [...ahora] });
+  const quitar = [...antes].filter(x => !ahora.has(x)), poner = [...ahora].filter(x => !antes.has(x));
+  const tabla = p.tipo === "cuenta" ? "cf_asignaciones" : "cf_invit_programas", clave = p.tipo === "cuenta" ? ["perfil", p.id] : ["correo", p.correo];
+  if (quitar.length) { const r = await sb.from(tabla).delete().eq(clave[0], clave[1]).in("programa_id", quitar); if (r.error) return r; }
+  if (poner.length) { const r = await sb.from(tabla).insert(poner.map(id => ({ [clave[0]]: clave[1], programa_id: id }))); if (r.error) return r; }
+  return {};
+}
+
+sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT") vistaIngreso(); });
+iniciar();
+</script>
+</body>
+</html>
