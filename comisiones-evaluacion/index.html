@@ -68,6 +68,10 @@
   .det .m span{font-size:13.5px}
   .det .m small{font:400 11.5px/1.5 var(--mono);color:var(--apagado)}
   .det .m .btn{align-self:flex-start;margin-top:8px}
+  /* Integrante suplente: aparte de los cupos titulares */
+  .cupo.sup{border-style:dashed}
+  .pl-sup{grid-column:2/5;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding:6px 0 8px;border-top:1px dashed #E0DCD0}
+  .pl-sup>i{font:600 10px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--apagado)}
   .res{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #F0EDE4;font:400 13px Archivo,sans-serif}
   .controles{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .linea{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 14px;padding:10px 0;border-top:1px solid #F0EDE4;font:400 13px Archivo,sans-serif}
@@ -107,7 +111,7 @@
   @media screen and (max-width:820px){
     .selector{overflow-x:auto;max-width:100%} .selector button{white-space:nowrap}
     .pl-h,.pe-h{display:none}
-    .pl-f{grid-template-columns:minmax(0,1fr);row-gap:8px;padding:12px 12px 12px 15px} .pl-c{display:flex;justify-content:space-between;align-items:baseline;gap:10px} .pl-sin{grid-column:1}
+    .pl-f{grid-template-columns:minmax(0,1fr);row-gap:8px;padding:12px 12px 12px 15px} .pl-c{display:flex;justify-content:space-between;align-items:baseline;gap:10px} .pl-sin{grid-column:1} .pl-sup{grid-column:1}
     .pe-f{grid-template-columns:minmax(0,1fr) auto;row-gap:2px;padding:10px 12px} .pe-j{grid-column:2;grid-row:1;text-align:right;font-size:12px;color:var(--tinta2)} .pe-c{grid-column:1 / 3}
         .des-f{grid-template-columns:minmax(0,1fr)} .des-f > span{display:none}
     .com.cuadro{grid-template-columns:minmax(0,1fr)} .com.cuadro .abajo{grid-column:1} .cupos{grid-template-columns:minmax(0,1fr)}
@@ -144,7 +148,10 @@ const TIPO = {
   especial: { nombre: "Comisión de evaluación especial", modo: "Evalúa por criterios a los miembros de la Comisión de la Facultad", esperado: 3 }
 };
 const JERARQUIAS = ["Profesor Titular", "Profesor Asociado", "Profesor Asistente", "Otra"];
-const ROLES = ["", "Presidente/a", "Secretario/a", "Integrante", "Suplente"];
+const ROLES = ["", "Presidente/a", "Secretario/a", "Integrante"];
+// La suplencia se guarda en la misma columna `rol`. Un suplente no ocupa ninguno de los cupos titulares.
+const SUPLENTE = "Suplente";
+const esSup = m => m.rol === SUPLENTE, titulares = l => l.filter(m => !esSup(m)), suplentes = l => l.filter(esSup);
 const app = document.getElementById("app");
 const st = { pestana: "vigente", com: [], res: [], int: [], unidades: [], nivel: "ninguno", fecha: hoyISO(), comHist: "", vista: vistaGuardada(), abiertas: new Set() };
 // La persona elige cómo ver la composición: «cupos» (cuadro con los tres cupos de cada comisión) o «indice» (una línea por comisión que se despliega).
@@ -219,7 +226,7 @@ async function cargar() {
 /* ---------- Vistas ---------- */
 function pintar() {
   const tabs = [["vigente", "Composición vigente"], ["historial", "Historial"], ["norma", "Norma aplicable"]];
-  const vis = st.com.filter(c => c.activa), nMs = c => st.int.filter(m => m.comision === c.id && vigenteEn(m, st.fecha)).length;
+  const vis = st.com.filter(c => c.activa), nMs = c => st.int.filter(m => m.comision === c.id && vigenteEn(m, st.fecha) && !esSup(m)).length;
   const designados = vis.reduce((n, c) => n + Math.min(nMs(c), TIPO[c.tipo].esperado), 0), cupos = vis.reduce((n, c) => n + TIPO[c.tipo].esperado, 0), incompletas = vis.filter(c => nMs(c) < TIPO[c.tipo].esperado).length;
   const compacta = st.pestana === "vigente" && (st.vista === "planilla" || st.vista === "persona");
   app.innerHTML = '<div class="intro' + (compacta ? " compacta" : "") + '"><div class="kicker">Procesos de Jerarquización</div><h1>Quién evalúa en cada comisión</h1>' +
@@ -240,11 +247,12 @@ function advertencias(c, ms) {
   if (!puede()) return "";
   const a = [];
   const esp = TIPO[c.tipo].esperado;
-  if (ms.length !== esp) a.push(ms.length + " de " + esp + " integrantes");
-  if (c.tipo === "departamento" && ms.length) {
-    const propios = ms.filter(m => m.unidad_origen && m.unidad_origen === c.unidad).length;
-    const externos = ms.filter(m => m.unidad_origen && m.unidad_origen !== c.unidad).length;
-    if (ms.every(m => m.unidad_origen) && (propios !== 2 || externos !== 1)) a.push("la norma pide dos integrantes de la unidad y uno de otra unidad");
+  const tit = titulares(ms);
+  if (tit.length !== esp) a.push(tit.length + " de " + esp + " integrantes titulares");
+  if (c.tipo === "departamento" && tit.length) {
+    const propios = tit.filter(m => m.unidad_origen && m.unidad_origen === c.unidad).length;
+    const externos = tit.filter(m => m.unidad_origen && m.unidad_origen !== c.unidad).length;
+    if (tit.every(m => m.unidad_origen) && (propios !== 2 || externos !== 1)) a.push("la norma pide dos integrantes de la unidad y uno de otra unidad");
   }
   if (ms.some(m => m.jerarquia && !/Titular|Asociado/.test(m.jerarquia))) a.push("hay integrantes que no son Titulares ni Asociados");
   return a.length ? '<div class="aviso av" style="margin:8px 0 0">Revisar: ' + esc(a.join("; ")) + ".</div>" : "";
@@ -267,33 +275,34 @@ const editarInt = m => puede() ? '<button class="btn sec chico" data-editar-int=
 
 function vistaVigente() {
   const f = st.fecha;
-  const msDe = c => st.int.filter(m => m.comision === c.id && vigenteEn(m, f)).sort((a, b) => String(a.rol || "z").localeCompare(String(b.rol || "z")) || a.nombre.localeCompare(b.nombre, "es"));
+  const msDe = c => st.int.filter(m => m.comision === c.id && vigenteEn(m, f)).sort((a, b) => esSup(a) - esSup(b) || String(a.rol || "z").localeCompare(String(b.rol || "z")) || a.nombre.localeCompare(b.nombre, "es"));
   const pieCom = (c, ms) => {
     const ultima = st.res.filter(r => r.comision === c.id)[0];
     return '<div class="res-linea"><span>' + (ultima ? esc(refRes(ultima)) + (ultima.materia ? " · " + esc(ultima.materia) : "") : "Sin resolución publicada") + "</span>" + (ultima ? botonRes(ultima) : "") + "</div>" +
       advertencias(c, ms) +
-      (puede() ? '<div class="controles"><button class="btn chico" data-nuevo-int="' + c.id + '">+ Integrante</button><button class="btn sec chico" data-nueva-res="' + c.id + '">+ Resolución</button></div>' : "");
+      (puede() ? '<div class="controles"><button class="btn chico" data-nuevo-int="' + c.id + '">+ Integrante</button><button class="btn sec chico" data-nuevo-sup="' + c.id + '">+ Suplente</button><button class="btn sec chico" data-nueva-res="' + c.id + '">+ Resolución</button></div>' : "");
   };
   const cabCom = c => "<h2>" + esc(tituloCom(c)) + "</h2>";
   const inactiva = c => c.activa ? "" : '<span class="etq gris">Inactiva</span>';
 
   // Vista 1 · cuadro de cupos: los tres cupos de cada comisión, ocupados o vacantes.
   const filaCupos = c => {
-    const ms = msDe(c), vac = Math.max(0, TIPO[c.tipo].esperado - ms.length);
-    return '<li class="com cuadro ' + c.tipo + '"><div class="quien">' + cabCom(c) + '<span class="modo">' + esc(TIPO[c.tipo].modo) + "</span>" + estadoCom(c, ms.length) + inactiva(c) + "</div>" +
-      '<div class="cupos">' + ms.map(m => '<div class="cupo"><b>' + esc(m.nombre) + "</b>" + (m.rol ? '<span><span class="etq gris">' + esc(m.rol) + "</span></span>" : "") +
+    const ms = msDe(c), tit = titulares(ms), vac = Math.max(0, TIPO[c.tipo].esperado - tit.length);
+    const cupo = m => '<div class="cupo' + (esSup(m) ? " sup" : "") + '"><b>' + esc(m.nombre) + "</b>" + (m.rol ? '<span><span class="etq gris">' + esc(m.rol) + "</span></span>" : "") +
         (m.jerarquia ? "<span>" + esc(m.jerarquia) + "</span>" : "") + (origen(c, m) ? "<small>" + esc(origen(c, m)) + "</small>" : "") +
-        (m.hasta ? "<em>Vigente hasta " + esc(fechaLarga(m.hasta)) + "</em>" : "") + (m.nota ? "<em>" + esc(m.nota) + "</em>" : "") + editarInt(m) + "</div>").join("") +
-        '<div class="cupo vac"><b>Vacante</b><span>Sin designación vigente</span></div>'.repeat(vac) + "</div>" +
+        (m.hasta ? "<em>Vigente hasta " + esc(fechaLarga(m.hasta)) + "</em>" : "") + (m.nota ? "<em>" + esc(m.nota) + "</em>" : "") + editarInt(m) + "</div>";
+    return '<li class="com cuadro ' + c.tipo + '"><div class="quien">' + cabCom(c) + '<span class="modo">' + esc(TIPO[c.tipo].modo) + "</span>" + estadoCom(c, tit.length) + inactiva(c) + "</div>" +
+      '<div class="cupos">' + tit.map(cupo).join("") +
+        '<div class="cupo vac"><b>Vacante</b><span>Sin designación vigente</span></div>'.repeat(vac) + suplentes(ms).map(cupo).join("") + "</div>" +
       '<div class="abajo">' + pieCom(c, ms) + "</div></li>";
   };
 
   // Vista 2 · índice desplegable: una línea por comisión; el detalle se abre al pulsarla.
   const filaIndice = c => {
-    const ms = msDe(c), esp = TIPO[c.tipo].esperado, ab = st.abiertas.has(c.id);
+    const ms = msDe(c), nt = titulares(ms).length, esp = TIPO[c.tipo].esperado, ab = st.abiertas.has(c.id);
     return '<li class="com indice ' + c.tipo + '"><button class="cab2" data-abrir="' + c.id + '" aria-expanded="' + ab + '">' + cabCom(c) +
-      '<span class="nombres">' + (ms.length ? ms.map(m => esc(m.nombre)).join(" · ") : "Sin integrantes designados a esta fecha") + (c.activa ? "" : " · comisión inactiva") + "</span>" +
-      '<span class="puntos" aria-hidden="true">' + '<i class="p"></i>'.repeat(Math.min(ms.length, esp)) + "<i></i>".repeat(Math.max(0, esp - ms.length)) + "</span>" + estadoCom(c, ms.length) +
+      '<span class="nombres">' + (ms.length ? ms.map(m => (esSup(m) ? "Suplente: " : "") + esc(m.nombre)).join(" · ") : "Sin integrantes designados a esta fecha") + (c.activa ? "" : " · comisión inactiva") + "</span>" +
+      '<span class="puntos" aria-hidden="true">' + '<i class="p"></i>'.repeat(Math.min(nt, esp)) + "<i></i>".repeat(Math.max(0, esp - nt)) + "</span>" + estadoCom(c, nt) +
       '<span class="mas" aria-hidden="true">' + (ab ? "–" : "+") + "</span></button>" +
       (ab ? '<div class="det"><span class="modo">' + esc(c.tipo === "departamento" ? TIPO.departamento.nombre + " · " + TIPO.departamento.modo : TIPO[c.tipo].nombre + " · " + TIPO[c.tipo].modo) + "</span>" +
         (ms.length ? '<div class="tres">' + ms.map(m => { const r = resDe(m.resolucion);
@@ -315,15 +324,16 @@ function vistaVigente() {
 
   // Vista 3 · planilla: una fila por comisión y una columna por cupo.
   if (st.vista === "planilla") {
-    const celda = (c, m) => '<span class="pl-m"><b>' + esc(m.nombre) + "</b><small>" + esc([(m.jerarquia || "").replace("Profesor ", ""), m.rol, c.tipo !== "departamento" ? cortoU(m.unidad_origen) : (m.unidad_origen && m.unidad_origen !== c.unidad ? "externo, " + cortoU(m.unidad_origen) : "")].filter(Boolean).join(" · ")) + "</small>" +
+    const celda = (c, m) => '<span class="pl-m"><b>' + esc(m.nombre) + "</b><small>" + esc([(m.jerarquia || "").replace("Profesor ", ""), esSup(m) ? "" : m.rol, c.tipo !== "departamento" ? cortoU(m.unidad_origen) : (m.unidad_origen && m.unidad_origen !== c.unidad ? "externo, " + cortoU(m.unidad_origen) : "")].filter(Boolean).join(" · ")) + "</small>" +
       (puede() ? '<button class="pl-ed" data-editar-int="' + m.id + '" title="Editar integrante" aria-label="Editar a ' + esc(m.nombre) + '">Editar</button>' : "") + "</span>";
     const filaPl = c => {
-      const ms = msDe(c), esp = TIPO[c.tipo].esperado, ultima = st.res.filter(r => r.comision === c.id)[0];
+      const todos = msDe(c), ms = titulares(todos), sups = suplentes(todos), esp = TIPO[c.tipo].esperado, ultima = st.res.filter(r => r.comision === c.id)[0];
       const resCol = '<span class="pl-r">' + (ultima ? (ultima.archivo ? '<button class="pl-ref" data-ver-res="' + ultima.id + '" title="Ver la resolución">' + esc(refCorta(ultima)) + "</button>" : urlSegura(ultima.enlace) ? '<a class="pl-ref" href="' + esc(ultima.enlace) + '" target="_blank" rel="noopener">' + esc(refCorta(ultima)) + " ↗</a>" : "<span>" + esc(refCorta(ultima)) + "</span>") +
           (ultima.fecha ? "<small>" + esc(fechaCorta(ultima.fecha)) + "</small>" : "") : "<small>Sin resolución</small>") +
-        (puede() ? (ms.length ? '<span class="pl-acc"><button class="pl-ed" data-nuevo-int="' + c.id + '">+ Integrante</button><button class="pl-ed" data-nueva-res="' + c.id + '">+ Resolución</button></span>' : '<button class="btn chico" data-designar="' + c.id + '">Registrar designación</button>') : "") + "</span>";
+        (puede() ? (todos.length ? '<span class="pl-acc"><button class="pl-ed" data-nuevo-int="' + c.id + '">+ Integrante</button><button class="pl-ed" data-nuevo-sup="' + c.id + '">+ Suplente</button><button class="pl-ed" data-nueva-res="' + c.id + '">+ Resolución</button></span>' : '<button class="btn chico" data-designar="' + c.id + '">Registrar designación</button>') : "") + "</span>";
       return '<div class="pl-f ' + c.tipo + (ms.length < esp ? " inc" : "") + '"><span class="pl-c"><b>' + esc(tituloCom(c)) + "</b><small>" + Math.min(ms.length, esp) + " de " + esp + (c.activa ? "" : " · inactiva") + "</small></span>" +
-        (ms.length ? ms.map(m => celda(c, m)).join("") + '<span class="pl-m vac"><b>Vacante</b><small>sin designación</small></span>'.repeat(Math.max(0, esp - ms.length)) : '<span class="pl-sin">Sin designación vigente</span>') + resCol + "</div>";
+        (todos.length ? ms.map(m => celda(c, m)).join("") + '<span class="pl-m vac"><b>Vacante</b><small>sin designación</small></span>'.repeat(Math.max(0, esp - ms.length)) : '<span class="pl-sin">Sin designación vigente</span>') + resCol +
+        (sups.length ? '<div class="pl-sup"><i>Suplente' + (sups.length > 1 ? "s" : "") + "</i>" + sups.map(m => celda(c, m)).join("") + "</div>" : "") + "</div>";
     };
     const grupo = (rot, l) => l.length ? '<div class="pl-sep">' + rot + "</div>" + l.map(filaPl).join("") : "";
     const fac = visibles.filter(c => c.tipo !== "departamento"), dep = visibles.filter(c => c.tipo === "departamento");
@@ -337,11 +347,11 @@ function vistaVigente() {
     visibles.forEach(c => msDe(c).forEach(m => filas.push({ c, m })));
     filas.sort((a, b) => a.m.nombre.localeCompare(b.m.nombre, "es"));
     const veces = {}; filas.forEach(x => { const k = x.m.nombre.trim().toLowerCase(); veces[k] = (veces[k] || 0) + 1; });
-    const vacantes = visibles.map(c => [tituloCom(c), TIPO[c.tipo].esperado - msDe(c).length]).filter(x => x[1] > 0);
+    const vacantes = visibles.map(c => [tituloCom(c), TIPO[c.tipo].esperado - titulares(msDe(c)).length]).filter(x => x[1] > 0);
     return barra + sinDatos + (filas.length ? '<div class="pe"><div class="pe-h"><span>Integrante</span><span>Jerarquía</span><span>Unidad de origen</span><span>Comisión</span><span>Desde</span><span>Resolución</span></div>' +
       filas.map(({ c, m }) => { const r = resDe(m.resolucion), ext = c.tipo === "departamento" && m.unidad_origen && m.unidad_origen !== c.unidad;
         return '<div class="pe-f"><b>' + esc(m.nombre) + (veces[m.nombre.trim().toLowerCase()] > 1 ? '<em class="pe-e">en ' + veces[m.nombre.trim().toLowerCase()] + " comisiones</em>" : "") + '</b><span class="pe-j">' + esc((m.jerarquia || "—").replace("Profesor ", "")) + '</span><span class="pe-u">' + esc(cortoU(m.unidad_origen) || "—") +
-          '</span><span class="pe-c ' + c.tipo + '">' + esc(tituloCom(c)) + (ext ? '<em class="pe-e">externo</em>' : "") + '</span><span class="pe-m">' + esc(fechaCorta(m.desde)) + '</span><span class="pe-m">' +
+          '</span><span class="pe-c ' + c.tipo + '">' + esc(tituloCom(c)) + (ext ? '<em class="pe-e">externo</em>' : "") + (esSup(m) ? '<em class="pe-e">suplente</em>' : "") + '</span><span class="pe-m">' + esc(fechaCorta(m.desde)) + '</span><span class="pe-m">' +
           (r ? (r.archivo ? '<button class="pl-ref" data-ver-res="' + r.id + '">' + esc(refCorta(r)) + "</button>" : esc(refCorta(r))) : "—") + (puede() ? ' <button class="pl-ed" data-editar-int="' + m.id + '">Editar</button>' : "") + "</span></div>"; }).join("") + "</div>" : "") +
       (hayVigentes && vacantes.length ? '<div class="aviso av" style="margin-top:14px"><b>' + vacantes.reduce((n, x) => n + x[1], 0) + " cupos sin designar:</b> " + esc(vacantes.map(x => x[0] + " (" + x[1] + ")").join(", ")) + ".</div>" : "");
   }
@@ -364,8 +374,8 @@ function vistaHistorial() {
   const bloques = sel.map(c => {
     const eventos = [];
     st.int.filter(m => m.comision === c.id).forEach(m => {
-      eventos.push({ f: m.desde, html: "Ingresa <b>" + esc(m.nombre) + "</b>" + (m.jerarquia ? " (" + esc(m.jerarquia) + ")" : "") + (resDe(m.resolucion) ? " · " + esc(refRes(resDe(m.resolucion))) : "") });
-      if (m.hasta) eventos.push({ f: m.hasta, html: "Termina <b>" + esc(m.nombre) + "</b>" + (resDe(m.resolucion_termino) ? " · " + esc(refRes(resDe(m.resolucion_termino))) : "") });
+      eventos.push({ f: m.desde, html: "Ingresa <b>" + esc(m.nombre) + "</b>" + (esSup(m) ? " como suplente" : "") + (m.jerarquia ? " (" + esc(m.jerarquia) + ")" : "") + (resDe(m.resolucion) ? " · " + esc(refRes(resDe(m.resolucion))) : "") });
+      if (m.hasta) eventos.push({ f: m.hasta, html: "Termina <b>" + esc(m.nombre) + "</b>" + (esSup(m) ? " (suplente)" : "") + (resDe(m.resolucion_termino) ? " · " + esc(refRes(resDe(m.resolucion_termino))) : "") });
     });
     st.res.filter(r => r.comision === c.id && r.fecha).forEach(r => eventos.push({ f: r.fecha, html: esc(refRes(r)) + (r.materia ? ": " + esc(r.materia) : "") + " " + botonRes(r), res: true }));
     eventos.sort((a, b) => b.f.localeCompare(a.f));
@@ -393,7 +403,7 @@ function vistaNorma() {
     "<li>Cada año se renueva <b>por sorteo un miembro</b> de cada comisión (art. 39).</li>" +
     "<li>No pueden integrar las comisiones de Departamento, de Facultad ni de Apelación quienes ejerzan funciones directivas, desde Director de Departamento hasta Rector, ni quienes sean miembros del Consejo de Facultad o del Consejo Académico (art. 40).</li>" +
     "<li>Ningún académico puede participar en su propia evaluación, en ninguna instancia (art. 41).</li></ul>" +
-    '<p class="nota">El reglamento no regula cargos internos (presidente, secretario) ni suplentes; el campo «rol» de esta plataforma se completa solo si la resolución lo indica.</p>' +
+    '<p class="nota">El reglamento no regula cargos internos (presidente, secretario) ni suplentes: en esta plataforma se registran solo si la resolución los indica. Un integrante suplente no cuenta entre los tres titulares.</p>' +
     "</div>";
 }
 
@@ -413,16 +423,20 @@ function formIntegrante(m) {
     '<div class="campo"><label for="hasta">Hasta (vacío = vigente)</label><input id="hasta" type="date" value="' + esc(m.hasta) + '"></div></div>' +
     '<div class="fila2"><div class="campo"><label for="resolucion">Resolución de nombramiento</label><select id="resolucion">' + opcionesRes(c.id, m.resolucion) + "</select></div>" +
     '<div class="campo"><label for="resolucion_termino">Resolución de término</label><select id="resolucion_termino">' + opcionesRes(c.id, m.resolucion_termino) + "</select></div></div>" +
+    '<div class="fila2"><div class="campo"><label for="calidad">Calidad</label><select id="calidad"><option value="">Titular</option><option value="' + SUPLENTE + '"' + (esSup(m) ? " selected" : "") + '>Suplente</option></select></div></div>' +
     '<div class="fila2"><div class="campo"><label for="rol">Rol (solo si la resolución lo indica)</label><select id="rol">' + ROLES.map(r => '<option value="' + r + '"' + (r === (m.rol || "") ? " selected" : "") + ">" + (r || "—") + "</option>").join("") + "</select></div>" +
     '<div class="campo"><label for="nota">Nota</label><input id="nota" value="' + esc(m.nota) + '"></div></div>' +
     '<p class="nota">¿Falta la resolución en la lista? Regístrala primero con «+ Resolución» en la tarjeta de la comisión.</p>' +
     '<div class="pie">' + (m.id ? '<button class="btn peligro" type="button" id="borrar">Eliminar registro</button>' : "") + '<button class="btn sec" type="button" id="cancelar">Cancelar</button><button class="btn" type="submit">Guardar</button></div></form>');
   dlg.querySelector("#cancelar").onclick = cerrarModal;
+  // Un suplente no lleva cargo interno.
+  const cal = dlg.querySelector("#calidad"), rolSel = dlg.querySelector("#rol"), verCal = () => { rolSel.disabled = !!cal.value; if (cal.value) rolSel.value = ""; };
+  cal.onchange = verCal; verCal();
   dlg.querySelector("#fInt").onsubmit = async e => {
     e.preventDefault();
     const v = id => dlg.querySelector("#" + id).value.trim() || null;
     const fila = { comision: c.id, nombre: v("nombre"), jerarquia: v("jerarquia"), unidad_origen: v("unidad_origen"), desde: v("desde"), hasta: v("hasta"),
-      resolucion: v("resolucion") ? Number(v("resolucion")) : null, resolucion_termino: v("resolucion_termino") ? Number(v("resolucion_termino")) : null, rol: v("rol"), nota: v("nota") };
+      resolucion: v("resolucion") ? Number(v("resolucion")) : null, resolucion_termino: v("resolucion_termino") ? Number(v("resolucion_termino")) : null, rol: v("calidad") || v("rol"), nota: v("nota") };
     if (fila.hasta && fila.hasta < fila.desde) { avisar("La fecha de término no puede ser anterior a la de inicio.", "err"); return; }
     const r = m.id ? await sb.from("ce_integrantes").update(fila).eq("id", m.id) : await sb.from("ce_integrantes").insert(fila);
     if (r.error) { avisar(traducir(r.error.message), "err"); return; }
@@ -487,14 +501,14 @@ function formResolucion(r) {
 // Designación en un paso: la resolución y hasta tres integrantes que nombra.
 function formDesignacion(c) {
   const uni = [...new Set(st.unidades.concat(st.com.map(x => x.unidad).filter(Boolean)))];
-  const filaInt = n => '<div class="des-f"><span>' + n + '</span><input id="dn' + n + '" placeholder="Nombre completo" aria-label="Nombre del integrante ' + n + '"><select id="dj' + n + '" aria-label="Jerarquía del integrante ' + n + '">' + JERARQUIAS.map(j => "<option>" + j + "</option>").join("") +
+  const filaInt = n => '<div class="des-f"><span>' + (n === 4 ? "S" : n) + '</span><input id="dn' + n + '" placeholder="Nombre completo" aria-label="Nombre del integrante ' + n + '"><select id="dj' + n + '" aria-label="Jerarquía del integrante ' + n + '">' + JERARQUIAS.map(j => "<option>" + j + "</option>").join("") +
     '</select><input id="du' + n + '" list="uniDes" placeholder="Unidad de origen" aria-label="Unidad de origen del integrante ' + n + '" value="' + esc(c.tipo === "departamento" && n < 3 ? c.unidad : "") + '"></div>';
   const dlg = modal('<div class="kicker">' + esc(nombreCom(c)) + '</div><h2>Registrar designación</h2><form id="fDes">' +
     '<div class="fila3"><div class="campo"><label for="acto">Acto</label><select id="acto">' + ["Resolución exenta", "Resolución", "Decreto universitario"].map(a => "<option>" + a + "</option>").join("") + "</select></div>" +
     '<div class="campo"><label for="numero">Número</label><input id="numero"></div>' +
     '<div class="campo"><label for="fecha">Fecha *</label><input id="fecha" type="date" required></div></div>' +
     '<div class="campo"><label for="archivo">Archivo de la resolución (PDF, opcional)</label><input id="archivo" type="file" accept="application/pdf"></div>' +
-    '<label style="margin-top:6px">Integrantes que designa</label>' + [1, 2, 3].map(filaInt).join("") + '<datalist id="uniDes">' + uni.map(u => "<option>" + esc(u) + "</option>").join("") + "</datalist>" +
+    '<label style="margin-top:6px">Integrantes que designa</label>' + [1, 2, 3].map(filaInt).join("") + '<label style="margin-top:8px">Integrante suplente (opcional)</label>' + filaInt(4) + '<datalist id="uniDes">' + uni.map(u => "<option>" + esc(u) + "</option>").join("") + "</datalist>" +
     '<p class="nota">La fecha de la resolución se registra como inicio de cada integrante. Deja en blanco las filas que no correspondan; puedes agregar o corregir integrantes después.</p>' +
     '<div class="pie"><button class="btn sec" type="button" id="cancelar">Cancelar</button><button class="btn" type="submit" id="guardar">Guardar designación</button></div></form>');
   dlg.querySelector("#cancelar").onclick = cerrarModal;
@@ -504,8 +518,8 @@ function formDesignacion(c) {
     const v = id => dlg.querySelector("#" + id).value.trim() || null;
     let resGuardada = false;
     try {
-      const ints = [1, 2, 3].filter(n => v("dn" + n)).map(n => ({ comision: c.id, nombre: v("dn" + n), jerarquia: v("dj" + n), unidad_origen: v("du" + n), desde: v("fecha") }));
-      if (!ints.length) throw new Error("Indica al menos un integrante.");
+      const ints = [1, 2, 3, 4].filter(n => v("dn" + n)).map(n => ({ comision: c.id, nombre: v("dn" + n), jerarquia: v("dj" + n), unidad_origen: v("du" + n), desde: v("fecha"), rol: n === 4 ? SUPLENTE : null }));
+      if (!titulares(ints).length) throw new Error("Indica al menos un integrante titular.");
       const fila = { comision: c.id, acto: v("acto"), numero: v("numero"), fecha: v("fecha"), materia: "Designa integrantes" };
       const f = dlg.querySelector("#archivo").files[0];
       if (f) {
@@ -573,12 +587,13 @@ document.addEventListener("click", e => {
   if (v) { st.vista = v.dataset.vista; try { localStorage.setItem("ce_vista", st.vista); } catch (err) { /* sin almacenamiento: vale solo para esta visita */ } pintar(); const b = app.querySelector('[data-vista="' + st.vista + '"]'); if (b) b.focus(); return; }
   const ab = e.target.closest("[data-abrir]");
   if (ab) { const id = Number(ab.dataset.abrir); st.abiertas.has(id) ? st.abiertas.delete(id) : st.abiertas.add(id); pintar(); const b = app.querySelector('[data-abrir="' + id + '"]'); if (b) b.focus(); return; }
-  const t = e.target.closest("[data-designar],[data-nuevo-int],[data-editar-int],[data-nueva-res],[data-editar-res],[data-ver-res],[data-nueva-com],[data-copiar-res]");
+  const t = e.target.closest("[data-designar],[data-nuevo-int],[data-nuevo-sup],[data-editar-int],[data-nueva-res],[data-editar-res],[data-ver-res],[data-nueva-com],[data-copiar-res]");
   if (!t) return;
   if (t.dataset.copiarRes) return copiarEnlace(enlaceRes(Number(t.dataset.copiarRes)), NOTA_ENLACE);
   if (t.dataset.verRes) return verResolucion(Number(t.dataset.verRes));
   if (!puede()) return;
   if (t.dataset.designar) return formDesignacion(st.com.find(x => x.id === Number(t.dataset.designar)));
+  if (t.dataset.nuevoSup) return formIntegrante({ comision: Number(t.dataset.nuevoSup), jerarquia: "Profesor Titular", desde: hoyISO(), rol: SUPLENTE });
   if (t.dataset.nuevoInt) return formIntegrante({ comision: Number(t.dataset.nuevoInt), jerarquia: "Profesor Titular", desde: hoyISO() });
   if (t.dataset.editarInt) return formIntegrante(st.int.find(x => x.id === Number(t.dataset.editarInt)));
   if (t.dataset.nuevaRes) return formResolucion({ comision: Number(t.dataset.nuevaRes), acto: "Resolución" });

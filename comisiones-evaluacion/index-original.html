@@ -65,7 +65,10 @@ const TIPO = {
   especial: { nombre: "Comisión de evaluación especial", modo: "Evalúa por criterios a los miembros de la Comisión de la Facultad", esperado: 3 }
 };
 const JERARQUIAS = ["Profesor Titular", "Profesor Asociado", "Profesor Asistente", "Otra"];
-const ROLES = ["", "Presidente/a", "Secretario/a", "Integrante", "Suplente"];
+const ROLES = ["", "Presidente/a", "Secretario/a", "Integrante"];
+// La suplencia se guarda en la misma columna `rol`. Un suplente no ocupa ninguno de los cupos titulares.
+const SUPLENTE = "Suplente";
+const esSup = m => m.rol === SUPLENTE, titulares = l => l.filter(m => !esSup(m)), suplentes = l => l.filter(esSup);
 const app = document.getElementById("app");
 const st = { pestana: "vigente", com: [], res: [], int: [], unidades: [], nivel: "ninguno", fecha: hoyISO(), comHist: "" };
 let sb, cfg, googleActivo = false;
@@ -153,11 +156,12 @@ function advertencias(c, ms) {
   if (!puede()) return "";
   const a = [];
   const esp = TIPO[c.tipo].esperado;
-  if (ms.length !== esp) a.push(ms.length + " de " + esp + " integrantes");
-  if (c.tipo === "departamento" && ms.length) {
-    const propios = ms.filter(m => m.unidad_origen && m.unidad_origen === c.unidad).length;
-    const externos = ms.filter(m => m.unidad_origen && m.unidad_origen !== c.unidad).length;
-    if (ms.every(m => m.unidad_origen) && (propios !== 2 || externos !== 1)) a.push("la norma pide dos integrantes de la unidad y uno de otra unidad");
+  const tit = titulares(ms);
+  if (tit.length !== esp) a.push(tit.length + " de " + esp + " integrantes titulares");
+  if (c.tipo === "departamento" && tit.length) {
+    const propios = tit.filter(m => m.unidad_origen && m.unidad_origen === c.unidad).length;
+    const externos = tit.filter(m => m.unidad_origen && m.unidad_origen !== c.unidad).length;
+    if (tit.every(m => m.unidad_origen) && (propios !== 2 || externos !== 1)) a.push("la norma pide dos integrantes de la unidad y uno de otra unidad");
   }
   if (ms.some(m => m.jerarquia && !/Titular|Asociado/.test(m.jerarquia))) a.push("hay integrantes que no son Titulares ni Asociados");
   return a.length ? '<div class="aviso av" style="margin:8px 0 0">Revisar: ' + esc(a.join("; ")) + ".</div>" : "";
@@ -176,14 +180,14 @@ function miembroHtml(m, conFechas) {
 function vistaVigente() {
   const f = st.fecha;
   const tarjeta = c => {
-    const ms = st.int.filter(m => m.comision === c.id && vigenteEn(m, f)).sort((a, b) => String(a.rol || "z").localeCompare(String(b.rol || "z")) || a.nombre.localeCompare(b.nombre, "es"));
+    const ms = st.int.filter(m => m.comision === c.id && vigenteEn(m, f)).sort((a, b) => esSup(a) - esSup(b) || String(a.rol || "z").localeCompare(String(b.rol || "z")) || a.nombre.localeCompare(b.nombre, "es"));
     const ultima = st.res.filter(r => r.comision === c.id)[0];
     return '<article class="com ' + c.tipo + '"><header><div><h2>' + esc(nombreCom(c)) + '</h2><div class="sub">' + esc(c.tipo === "departamento" ? TIPO.departamento.nombre + " · " + TIPO.departamento.modo : TIPO[c.tipo].modo) + "</div></div>" +
       (c.activa ? "" : '<span class="etq gris">Inactiva</span>') + "</header>" +
       (ms.length ? ms.map(m => miembroHtml(m, false)).join("") : '<p class="nota">Sin integrantes registrados a esta fecha.</p>') +
       advertencias(c, ms) +
       (ultima ? '<div class="res"><span class="nota">Última resolución: ' + esc(refRes(ultima)) + (ultima.materia ? " · " + esc(ultima.materia) : "") + "</span>" + botonRes(ultima) + "</div>" : "") +
-      (puede() ? '<div class="controles"><button class="btn chico" data-nuevo-int="' + c.id + '">+ Integrante</button><button class="btn sec chico" data-nueva-res="' + c.id + '">+ Resolución</button></div>' : "") +
+      (puede() ? '<div class="controles"><button class="btn chico" data-nuevo-int="' + c.id + '">+ Integrante</button><button class="btn sec chico" data-nuevo-sup="' + c.id + '">+ Suplente</button><button class="btn sec chico" data-nueva-res="' + c.id + '">+ Resolución</button></div>' : "") +
       "</article>";
   };
   const visibles = st.com.filter(c => c.activa || puede());
@@ -205,8 +209,8 @@ function vistaHistorial() {
   const bloques = sel.map(c => {
     const eventos = [];
     st.int.filter(m => m.comision === c.id).forEach(m => {
-      eventos.push({ f: m.desde, html: "Ingresa <b>" + esc(m.nombre) + "</b>" + (m.jerarquia ? " (" + esc(m.jerarquia) + ")" : "") + (resDe(m.resolucion) ? " · " + esc(refRes(resDe(m.resolucion))) : "") });
-      if (m.hasta) eventos.push({ f: m.hasta, html: "Termina <b>" + esc(m.nombre) + "</b>" + (resDe(m.resolucion_termino) ? " · " + esc(refRes(resDe(m.resolucion_termino))) : "") });
+      eventos.push({ f: m.desde, html: "Ingresa <b>" + esc(m.nombre) + "</b>" + (esSup(m) ? " como suplente" : "") + (m.jerarquia ? " (" + esc(m.jerarquia) + ")" : "") + (resDe(m.resolucion) ? " · " + esc(refRes(resDe(m.resolucion))) : "") });
+      if (m.hasta) eventos.push({ f: m.hasta, html: "Termina <b>" + esc(m.nombre) + "</b>" + (esSup(m) ? " (suplente)" : "") + (resDe(m.resolucion_termino) ? " · " + esc(refRes(resDe(m.resolucion_termino))) : "") });
     });
     st.res.filter(r => r.comision === c.id && r.fecha).forEach(r => eventos.push({ f: r.fecha, html: esc(refRes(r)) + (r.materia ? ": " + esc(r.materia) : "") + " " + botonRes(r), res: true }));
     eventos.sort((a, b) => b.f.localeCompare(a.f));
@@ -234,7 +238,7 @@ function vistaNorma() {
     "<li>Cada año se renueva <b>por sorteo un miembro</b> de cada comisión (art. 39).</li>" +
     "<li>No pueden integrar las comisiones de Departamento, de Facultad ni de Apelación quienes ejerzan funciones directivas, desde Director de Departamento hasta Rector, ni quienes sean miembros del Consejo de Facultad o del Consejo Académico (art. 40).</li>" +
     "<li>Ningún académico puede participar en su propia evaluación, en ninguna instancia (art. 41).</li></ul>" +
-    '<p class="nota">El reglamento no regula cargos internos (presidente, secretario) ni suplentes; el campo «rol» de esta plataforma se completa solo si la resolución lo indica.</p>' +
+    '<p class="nota">El reglamento no regula cargos internos (presidente, secretario) ni suplentes: en esta plataforma se registran solo si la resolución los indica. Un integrante suplente no cuenta entre los tres titulares.</p>' +
     "</div>";
 }
 
@@ -254,16 +258,20 @@ function formIntegrante(m) {
     '<div class="campo"><label for="hasta">Hasta (vacío = vigente)</label><input id="hasta" type="date" value="' + esc(m.hasta) + '"></div></div>' +
     '<div class="fila2"><div class="campo"><label for="resolucion">Resolución de nombramiento</label><select id="resolucion">' + opcionesRes(c.id, m.resolucion) + "</select></div>" +
     '<div class="campo"><label for="resolucion_termino">Resolución de término</label><select id="resolucion_termino">' + opcionesRes(c.id, m.resolucion_termino) + "</select></div></div>" +
+    '<div class="fila2"><div class="campo"><label for="calidad">Calidad</label><select id="calidad"><option value="">Titular</option><option value="' + SUPLENTE + '"' + (esSup(m) ? " selected" : "") + '>Suplente</option></select></div></div>' +
     '<div class="fila2"><div class="campo"><label for="rol">Rol (solo si la resolución lo indica)</label><select id="rol">' + ROLES.map(r => '<option value="' + r + '"' + (r === (m.rol || "") ? " selected" : "") + ">" + (r || "—") + "</option>").join("") + "</select></div>" +
     '<div class="campo"><label for="nota">Nota</label><input id="nota" value="' + esc(m.nota) + '"></div></div>' +
     '<p class="nota">¿Falta la resolución en la lista? Regístrala primero con «+ Resolución» en la tarjeta de la comisión.</p>' +
     '<div class="pie">' + (m.id ? '<button class="btn peligro" type="button" id="borrar">Eliminar registro</button>' : "") + '<button class="btn sec" type="button" id="cancelar">Cancelar</button><button class="btn" type="submit">Guardar</button></div></form>');
   dlg.querySelector("#cancelar").onclick = cerrarModal;
+  // Un suplente no lleva cargo interno.
+  const cal = dlg.querySelector("#calidad"), rolSel = dlg.querySelector("#rol"), verCal = () => { rolSel.disabled = !!cal.value; if (cal.value) rolSel.value = ""; };
+  cal.onchange = verCal; verCal();
   dlg.querySelector("#fInt").onsubmit = async e => {
     e.preventDefault();
     const v = id => dlg.querySelector("#" + id).value.trim() || null;
     const fila = { comision: c.id, nombre: v("nombre"), jerarquia: v("jerarquia"), unidad_origen: v("unidad_origen"), desde: v("desde"), hasta: v("hasta"),
-      resolucion: v("resolucion") ? Number(v("resolucion")) : null, resolucion_termino: v("resolucion_termino") ? Number(v("resolucion_termino")) : null, rol: v("rol"), nota: v("nota") };
+      resolucion: v("resolucion") ? Number(v("resolucion")) : null, resolucion_termino: v("resolucion_termino") ? Number(v("resolucion_termino")) : null, rol: v("calidad") || v("rol"), nota: v("nota") };
     if (fila.hasta && fila.hasta < fila.desde) { avisar("La fecha de término no puede ser anterior a la de inicio.", "err"); return; }
     const r = m.id ? await sb.from("ce_integrantes").update(fila).eq("id", m.id) : await sb.from("ce_integrantes").insert(fila);
     if (r.error) { avisar(traducir(r.error.message), "err"); return; }
@@ -362,11 +370,12 @@ function abrirCompartido() {
 }
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-nuevo-int],[data-editar-int],[data-nueva-res],[data-editar-res],[data-ver-res],[data-nueva-com],[data-copiar-res]");
+  const t = e.target.closest("[data-nuevo-int],[data-nuevo-sup],[data-editar-int],[data-nueva-res],[data-editar-res],[data-ver-res],[data-nueva-com],[data-copiar-res]");
   if (!t) return;
   if (t.dataset.copiarRes) return copiarEnlace(enlaceRes(Number(t.dataset.copiarRes)), NOTA_ENLACE);
   if (t.dataset.verRes) return verResolucion(Number(t.dataset.verRes));
   if (!puede()) return;
+  if (t.dataset.nuevoSup) return formIntegrante({ comision: Number(t.dataset.nuevoSup), jerarquia: "Profesor Titular", desde: hoyISO(), rol: SUPLENTE });
   if (t.dataset.nuevoInt) return formIntegrante({ comision: Number(t.dataset.nuevoInt), jerarquia: "Profesor Titular", desde: hoyISO() });
   if (t.dataset.editarInt) return formIntegrante(st.int.find(x => x.id === Number(t.dataset.editarInt)));
   if (t.dataset.nuevaRes) return formResolucion({ comision: Number(t.dataset.nuevaRes), acto: "Resolución" });
