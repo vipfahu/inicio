@@ -830,8 +830,7 @@ window.addEventListener("hashchange", route);
 (async function init(){
   try{
     await load();
-    const ys = S.revs.map(r=>r.anio);
-    S.year = ys.length ? Math.max(...ys) : thisYear;
+    S.year = thisYear;
     const m = /^#p\/(\d+)/.exec(location.hash); S.route = m ? +m[1] : null;
     const { data } = await sb.auth.getSession();
     await applySession(data.session);
