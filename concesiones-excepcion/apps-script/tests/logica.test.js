@@ -39,10 +39,9 @@ test('folios: el correlativo sigue después del 99 y el año nuevo parte en 01',
   assert.equal(L.normalizarFolio('100 / 2027'), '100/2027');
 });
 
-test('folios: ningún archivo vigente exige exactamente dos dígitos', () => {
+test('folios: ningún archivo exige exactamente dos dígitos', () => {
   const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '..');
-  // Las copias «Original» se conservan tal cual; ahí el enlace directo solo abre folios de dos dígitos.
-  fs.readdirSync(dir).filter(f => /\.(gs|html)$/.test(f) && !/Original\.html$/.test(f)).forEach(f => {
+  fs.readdirSync(dir).filter(f => /\.(gs|html)$/.test(f)).forEach(f => {
     assert.ok(!fs.readFileSync(path.join(dir, f), 'utf8').includes('\\d{2}\\/'), f + ' limita el folio a dos dígitos');
   });
 });

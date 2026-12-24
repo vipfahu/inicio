@@ -7,6 +7,7 @@ Tipo: decisión
   Se le ofreció un formato nuevo y decidió **mantener `NN/AAAA`**.
 - **Corrección:** el enlace directo del panel (`?folio=`) y la migración solo aceptaban dos dígitos; desde la solicitud 100 del
   año el enlace no abría el expediente. Ahora aceptan dos o más (`\d{2,}`), y la clave de orden por folio usa año × 100000.
-- **Cómo aplicar:** validar folios con `^\d{2,}\/\d{4}$`. Una prueba en `tests/logica.test.js` falla si un archivo vigente vuelve
-  a contener `\d{2}\/`. Los `…Original.html` no se tocan: ahí el enlace directo sigue limitado a dos dígitos.
+- **Cómo aplicar:** validar folios con `^\d{2,}\/\d{4}$`. Una prueba en `tests/logica.test.js` falla si un archivo vuelve
+  a contener `\d{2}\/`. La persona autorizó aplicar la misma corrección en `PanelOriginal.html` (excepción puntual a
+  «la Original no se toca»): solo esas dos líneas.
 - **Sin probar:** el cambio de año en producción; el año es el de la fecha de recepción, no el del semestre solicitado.

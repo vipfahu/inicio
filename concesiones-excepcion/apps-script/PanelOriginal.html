@@ -248,7 +248,7 @@ function entrar() {
   // El Vicedecano/a parte con la planilla completa (todos los estados); «Pendiente V°B°» queda como filtro y en el resumen.
   if (r.usuario.rol === 'Vicedecano/a') S.filtro.grupo = 'todas';
   pintarNav();
-  cargarBandeja().then(() => { if (/^\d{2}\/\d{4}$/.test(FOLIO_INICIAL)) abrir(FOLIO_INICIAL); });
+  cargarBandeja().then(() => { if (/^\d{2,}\/\d{4}$/.test(FOLIO_INICIAL)) abrir(FOLIO_INICIAL); });
 }
 
 function dialogoSalir() {
@@ -301,7 +301,7 @@ function filtrar() {
 }
 /* Columnas por las que se ordena la Bandeja (clic en el encabezado; segundo clic invierte). */
 const ORDENES = {
-  folio: { titulo: 'Folio', clave: s => { const m = /^(\d+)\/(\d{4})$/.exec(s.folio || ''); return m ? Number(m[2]) * 1000 + Number(m[1]) : 0; } },
+  folio: { titulo: 'Folio', clave: s => { const m = /^(\d+)\/(\d{4})$/.exec(s.folio || ''); return m ? Number(m[2]) * 100000 + Number(m[1]) : 0; } },
   nombre: { titulo: 'Solicitante', clave: s => String(s.nombre || '').toLowerCase() },
   programa: { titulo: 'Programa · tipo', clave: s => String(s.programa || '').toLowerCase() + '|' + String(s.tipo || '').toLowerCase() },
   estado: { titulo: 'Estado', clave: s => { const i = S.ini.estados.findIndex(e => e.id === s.estado); return i < 0 ? 999 : i; } },
