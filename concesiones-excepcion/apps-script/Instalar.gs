@@ -269,7 +269,7 @@ function rastrosFolios_() {
       }
     }
   } catch (e) { /* sin carpeta raíz aún */ }
-  const num = f => { const m = /^(\d+)\/(\d{4})$/.exec(f); return Number(m[2]) * 1000 + Number(m[1]); };
+  const num = f => { const m = /^(\d+)\/(\d{4})$/.exec(f); return Number(m[2]) * 100000 + Number(m[1]); };
   return Object.keys(por).map(k => por[k]).sort((a, b) => num(a.folio) - num(b.folio));
 }
 
@@ -567,7 +567,7 @@ function solicitudDesdeFila_(c, r, fila, ahora) {
   let revisar = false;
   let folio = normalizarFolio(r[0]);
   if (r[0] instanceof Date) notas.push('Folio guardado como fecha por Sheets; corregido a ' + folio + '.');
-  if (folio && !/^\d{2}\/\d{4}$/.test(folio)) { notas.push('Folio no reconocido «' + folio + '».'); folio = ''; }
+  if (folio && !/^\d{2,}\/\d{4}$/.test(folio)) { notas.push('Folio no reconocido «' + folio + '».'); folio = ''; }
   const comentarios = [val(r, J.com), val(r, J.ext)].concat(c.extrasSinNombre.map(j => r[j])).join(' ');
   const m = estadoMigrado(val(r, J.pres), val(r, J.est), val(r, J.act), comentarios);
   if (m.nota) notas.push(m.nota);

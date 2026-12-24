@@ -60,3 +60,4 @@ Mantenimiento: actualizar la nota existente en vez de duplicar; borrar las que r
 - [vb-exclusivo-con-otro-medio](vb-exclusivo-con-otro-medio.md) — El V°B° a la respuesta del Comité es exclusivo del Vicedecano/a, con salida «aprueba por otro medio» para la analista (medio y fecha obligatorios) y recordatorio automático.
 - [visor-archivos](visor-archivos.md) — Visor de archivos del panel: PDF/imagen/texto en el navegador (pdf.js), Word → PDF en el servidor (Drive avanzado), ZIP por documento (Utilities.unzip). Pendiente verificar en producción.
 - [vista-original-en-apps-script.md](vista-original-en-apps-script.md) — CAE: `?vista=original` sirve los `…Original.html`; etapas del rediseño 3 → 1 → 2.
+- [folio-nn-aaaa-sin-tope](folio-nn-aaaa-sin-tope.md) — El folio es `NN/AAAA`, se reinicia cada año y puede pasar de 99; validar con `\d{2,}`. Decisión del 2026-12-24: no cambiar el formato.
